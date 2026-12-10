@@ -515,7 +515,7 @@ function Enemies.spawn(kind, position, room)
 	end
 	local def = KINDS[kind] or KINDS.Goblin
 	local growth = Config.enemyHPGrowth(room or 1)
-	local hp = def.hp * (def.boss and 1 or growth)
+	local hp = def.hp * (def.boss and (1 + 0.12 * ((room or 1) - 5)) or growth)
 	local scale = def.scale
 	local groundY = 0.9
 	local center = Vector3.new(position.X, groundY + 3.7 * scale, position.Z)

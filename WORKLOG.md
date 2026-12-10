@@ -186,3 +186,14 @@ being covered by the browser during checks, so only successful place loading is 
   class-specific hints.
 - Fixed a real bug found during the edit: efreshWeapon was calling itself recursively
   (a bad bulk replace), which would have stack-overflowed on every respawn.
+
+## 2026-12-10 — longer dungeon: 10 rooms, 20 boons
+
+- Config.MaxRooms 5 -> 10. Rooms 1-9 are fights, room 10 is the boss.
+- RoomSwordTier extended to { 1,1,2,2,3,3,4,4,4,4 } so the sword ladder spans the longer run.
+- Enemy HP growth softened from 1.4x to 1.32x per room (room 10 is now ~3.9x, not 5.9x).
+- Enemy count per room caps at 20 (math.min(6 + room * 2, 20)).
+- Boss HP now scales with room number (x1.6 by room 10) so the finale keeps up with nine
+  boon picks.
+- Boon pool doubled from 12 to 20: Brutality, Frenzy, Long Arm, Titan Blood, Stone Skin,
+  Bloodthirst, Headsman, Swiftness. Nine picks per run can no longer exhaust the pool.

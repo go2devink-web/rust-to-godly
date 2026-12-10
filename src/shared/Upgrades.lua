@@ -113,6 +113,78 @@ Upgrades.list = {
 			stats.executeBonus = stats.executeBonus + 0.7
 		end,
 	},
+	{
+		id = "brutality",
+		name = "Brutality",
+		desc = "+40% sword damage",
+		color = Color3.fromRGB(255, 90, 70),
+		apply = function(stats)
+			stats.damageMul = stats.damageMul * 1.4
+		end,
+	},
+	{
+		id = "frenzy",
+		name = "Frenzy",
+		desc = "+20% swing speed",
+		color = Color3.fromRGB(255, 190, 120),
+		apply = function(stats)
+			stats.cooldownMul = stats.cooldownMul * 0.8
+		end,
+	},
+	{
+		id = "longarm",
+		name = "Long Arm",
+		desc = "+3 sword range",
+		color = Color3.fromRGB(160, 200, 255),
+		apply = function(stats)
+			stats.rangeBonus = stats.rangeBonus + 3
+		end,
+	},
+	{
+		id = "titan",
+		name = "Titan Blood",
+		desc = "+400 max HP",
+		color = Color3.fromRGB(120, 220, 150),
+		apply = function(stats)
+			stats.maxHp = stats.maxHp + 400
+		end,
+	},
+	{
+		id = "stone",
+		name = "Stone Skin",
+		desc = "Take 15% less damage",
+		color = Color3.fromRGB(160, 170, 190),
+		apply = function(stats)
+			stats.damageTakenMul = stats.damageTakenMul * 0.85
+		end,
+	},
+	{
+		id = "bloodthirst",
+		name = "Bloodthirst",
+		desc = "Heal 15 HP per kill",
+		color = Color3.fromRGB(230, 70, 110),
+		apply = function(stats)
+			stats.lifesteal = stats.lifesteal + 15
+		end,
+	},
+	{
+		id = "headsman",
+		name = "Headsman",
+		desc = "+100% damage to wounded enemies",
+		color = Color3.fromRGB(255, 40, 40),
+		apply = function(stats)
+			stats.executeBonus = stats.executeBonus + 1
+		end,
+	},
+	{
+		id = "swiftness",
+		name = "Swiftness",
+		desc = "+4 walk speed",
+		color = Color3.fromRGB(150, 255, 210),
+		apply = function(stats)
+			stats.walkSpeed = stats.walkSpeed + 4
+		end,
+	},
 }
 
 function Upgrades.byId(id)

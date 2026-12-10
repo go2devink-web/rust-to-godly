@@ -2,7 +2,7 @@
 -- Change a number, press Play again, and the game plays differently.
 local Config = {}
 
-Config.MaxRooms = 5
+Config.MaxRooms = 10
 Config.LobbyTime = 9
 Config.UpgradeTime = 18
 Config.EndTime = 9
@@ -70,8 +70,8 @@ Config.Swords = {
 	},
 }
 
--- Which sword the room gives you. Room 5 (boss) keeps the radioactive sword.
-Config.RoomSwordTier = { 1, 2, 3, 4, 4 }
+-- Which sword the room gives you. The boss rooms keep the radioactive sword.
+Config.RoomSwordTier = { 1, 1, 2, 2, 3, 3, 4, 4, 4, 4 }
 
 Config.SwingDuration = 0.22
 Config.SwingHitDelay = 0.08
@@ -93,11 +93,11 @@ Config.EnemySpawnPoints = {
 Config.PlayerSpawn = Vector3.new(0, 5, 58)
 
 function Config.roomEnemyCount(room)
-	return 6 + room * 2
+	return math.min(6 + room * 2, 20)
 end
 
 function Config.enemyHPGrowth(room)
-	return 1 + 0.4 * (room - 1)
+	return 1 + 0.32 * (room - 1)
 end
 
 function Config.swordForTier(tier)

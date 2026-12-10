@@ -1,9 +1,9 @@
 # Rust to Godly
 
 A medieval boss-rush dungeon for Roblox. You start with a **Rusty Sword**, fight through
-five rooms of goblins, skeletons, knights and archers, and your blade upgrades every
+ten rooms of goblins, skeletons, knights and archers, and your blade upgrades every
 room: **Rusty → Silver → Diamond → Radioactive → Godly**. After each room you pick one of
-three upgrade cards (called "boons"). Room 5 is a boss fight against the **Castle Ogre**.
+three upgrade cards (called "boons"). Room 10 is the boss fight - the Castle Ogre, or the Bone Lord if he is finished.
 
 Made to be played solo or with friends in the same server (co-op: enemies chase whoever
 is closest, everyone gets their own boons).
@@ -37,7 +37,7 @@ use your abilities, and tapping the world also swings.
 ## How a run works
 
 - **Lobby** (9s) → **Room 1** → boons → **Room 2** → … → **Room 5: boss** → Victory.
-- Every room you survive, your sword upgrades automatically. Room 5 keeps you on the
+- Every room you survive, your sword upgrades automatically. The boss room keeps you on the
   Radioactive Sword so the boss still takes effort.
 - Enemies: Goblins (fast, weak), Goblin Warriors (shield + sword, 50 damage), Goblin
   Brutes (huge club, 100 damage), Skeletons (tougher), Archers (shoot arrows — close the
@@ -134,7 +134,7 @@ Everything worth changing lives in `src/shared/Config.lua` (or `ReplicatedStorag
 
 | Setting | What it does |
 |---------|--------------|
-| `MaxRooms` | How many rooms a run has (5 by default, boss is the last room) |
+| `MaxRooms` | How many rooms a run has (10 by default, boss is the last room) |
 | `Swords` | Every sword's damage, swing speed, range and colour |
 | `RoomSwordTier` | Which sword each room gives you |
 | `Abilities` | Cooldowns, damage, radius of dash/spin/slam/rally |
