@@ -225,7 +225,7 @@ swingButton.Activated:Connect(function()
 end)
 
 -- hint
-local hint = makeLabel(gui, "LMB swing   -   SHIFT dash   -   E spin   -   Q slam   -   R rally", UDim2.fromOffset(760, 20), UDim2.new(0.5, 0, 1, -12), 12, MUTED)
+local hint = makeLabel(gui, "LMB swing (3-hit combo)   -   SHIFT dash   -   E spin   -   Q slam   -   R rally", UDim2.fromOffset(760, 20), UDim2.new(0.5, 0, 1, -12), 12, MUTED)
 hint.AnchorPoint = Vector2.new(0.5, 1)
 hint.TextTransparency = 0.25
 

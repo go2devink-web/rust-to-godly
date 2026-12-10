@@ -119,6 +119,8 @@ function Fighters.onCharacter(player, character)
 	f.down = false
 	f.downUntil = 0
 	f.boostUntil = nil
+	f.comboStep = 0
+	f.comboExpire = 0
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		humanoid.MaxHealth = f.stats.maxHp
@@ -302,7 +304,7 @@ function Fighters.aliveCount()
 	return count
 end
 
-local function spawnSlash(origin, look, range, color)
+local function spawnSlash(origin, look, range, color, vertical)
 	local slash = Instance.new("Part")
 	slash.Name = "Slash"
 	slash.Anchored = true
@@ -313,8 +315,12 @@ local function spawnSlash(origin, look, range, color)
 	slash.Color = color
 	slash.Transparency = 0.35
 	slash.Size = Vector3.new(range * 1.2, 0.35, 1.6)
-	slash.CFrame = CFrame.lookAt(origin + look * (range * 0.55), origin + look * (range * 0.55) + look)
+	local slashCF = CFrame.lookAt(origin + look * (range * 0.55), origin + look * (range * 0.55) + look)
 		* CFrame.Angles(0, 0, math.rad(20))
+	if vertical then
+		slashCF = slashCF * CFrame.Angles(0, 0, math.rad(90))
+	end
+	slash.CFrame = slashCF
 	slash.Parent = workspace
 
 	TweenService:Create(slash, TweenInfo.new(0.22), {
@@ -371,7 +377,28 @@ function Fighters.swing(player, dir)
 
 	local sword = Fighters.swordFor(player)
 	f.nextSwing = now + sword.cooldown * f.stats.cooldownMul
-	Swords.swing(character, Config.SwingDuration)
+
+	-- three-hit combo: left slash, right slash, overhead chop
+	if now > (f.comboExpire or 0) then
+		f.comboStep = 0
+	end
+	f.comboStep = ((f.comboStep or 0) % 3) + 1
+	f.comboExpire = now + 1.2
+
+	local style = "left"
+	local damageMul = 1
+	local arcDegrees = Config.SwingArcDegrees
+	local hitDelay = Config.SwingHitDelay
+	if f.comboStep == 2 then
+		style = "right"
+	elseif f.comboStep == 3 then
+		style = "overhead"
+		damageMul = 1.6
+		arcDegrees = 150
+		hitDelay = 0.14
+	end
+
+	Swords.swing(character, Config.SwingDuration, style)
 
 	local look = root.CFrame.LookVector
 	if dir and dir.Magnitude > 0.1 then
@@ -383,10 +410,15 @@ function Fighters.swing(player, dir)
 	end
 	local flatLook = Vector3.new(look.X, 0, look.Z).Unit
 	local origin = root.Position
+	local slashColor = sword.glow
+	if style == "overhead" then
+		slashColor = sword.glow:Lerp(Color3.new(1, 1, 1), 0.35)
+		root.AssemblyLinearVelocity = root.AssemblyLinearVelocity + flatLook * 10
+	end
 
-	spawnSlash(origin + Vector3.new(0, 1, 0), flatLook, sword.range + f.stats.rangeBonus, sword.glow)
+	spawnSlash(origin + Vector3.new(0, 1, 0), flatLook, sword.range + f.stats.rangeBonus, slashColor, style == "overhead")
 
-	task.delay(Config.SwingHitDelay, function()
+	task.delay(hitDelay, function()
 		if not character.Parent then
 			return
 		end
@@ -395,7 +427,7 @@ function Fighters.swing(player, dir)
 			return
 		end
 		local range = sword.range + f.stats.rangeBonus
-		local cosLimit = math.cos(math.rad(Config.SwingArcDegrees * 0.5))
+		local cosLimit = math.cos(math.rad(arcDegrees * 0.5))
 		local flatRootLook = Vector3.new(currentRoot.CFrame.LookVector.X, 0, currentRoot.CFrame.LookVector.Z).Unit
 
 		for _, enemy in ipairs(Enemies.list()) do
@@ -405,7 +437,7 @@ function Fighters.swing(player, dir)
 				local dist = flat.Magnitude
 				if dist <= range + enemy.hitRadius then
 					if dist < 0.5 or flat.Unit:Dot(flatRootLook) >= cosLimit then
-						local amount = sword.damage * f.stats.damageMul
+						local amount = sword.damage * f.stats.damageMul * damageMul
 						if enemy.hp / enemy.maxHp <= 0.3 then
 							amount = amount * (1 + f.stats.executeBonus)
 						end

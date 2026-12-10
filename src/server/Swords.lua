@@ -78,7 +78,7 @@ function Swords.equip(character, tier)
 	end
 
 	local sword = Config.swordForTier(tier)
-	local base = swordBase(mount, 4.6)
+	local base = swordBase(mount, 3.4)
 	local gripOffset = mount.CFrame:Inverse() * base
 	local trailColor = sword.color:Lerp(Color3.new(1, 1, 1), 0.45)
 
@@ -88,7 +88,7 @@ function Swords.equip(character, tier)
 
 	local blade = newSwordPart({
 		Name = "Blade",
-		Size = Vector3.new(0.45, 6.4, 1.4),
+		Size = Vector3.new(0.36, 4.8, 1.05),
 		Color = sword.color,
 		Material = (tier >= 2) and Enum.Material.Neon or Enum.Material.Metal,
 		CFrame = base,
@@ -98,28 +98,28 @@ function Swords.equip(character, tier)
 
 	local guard = newSwordPart({
 		Name = "Guard",
-		Size = Vector3.new(0.95, 0.55, 4.2),
+		Size = Vector3.new(0.8, 0.45, 3.2),
 		Color = Color3.fromRGB(206, 172, 84),
 		Material = Enum.Material.Metal,
-		CFrame = base * CFrame.new(0, -3.35, 0),
+		CFrame = base * CFrame.new(0, -2.55, 0),
 	})
 	guard.Parent = model
 
 	local grip = newSwordPart({
 		Name = "Grip",
-		Size = Vector3.new(0.62, 2.4, 0.62),
+		Size = Vector3.new(0.5, 1.9, 0.5),
 		Color = Color3.fromRGB(74, 48, 34),
 		Material = Enum.Material.Wood,
-		CFrame = base * CFrame.new(0, -4.65, 0),
+		CFrame = base * CFrame.new(0, -3.5, 0),
 	})
 	grip.Parent = model
 
 	local pommel = newSwordPart({
 		Name = "Pommel",
-		Size = Vector3.new(1, 1, 1),
+		Size = Vector3.new(0.8, 0.8, 0.8),
 		Color = Color3.fromRGB(228, 192, 100),
 		Material = Enum.Material.Metal,
-		CFrame = base * CFrame.new(0, -6, 0),
+		CFrame = base * CFrame.new(0, -4.55, 0),
 	})
 	pommel.Parent = model
 
@@ -139,7 +139,7 @@ function Swords.equip(character, tier)
 
 		local edge = newSwordPart({
 			Name = "Edge",
-			Size = Vector3.new(0.12, 6.2, 0.22),
+			Size = Vector3.new(0.1, 4.6, 0.18),
 			Color = sword.glow,
 			Material = Enum.Material.Neon,
 			CFrame = base,
@@ -153,12 +153,12 @@ function Swords.equip(character, tier)
 
 	local top = Instance.new("Attachment")
 	top.Name = "TrailTop"
-	top.Position = Vector3.new(0, 2.6, 0)
+	top.Position = Vector3.new(0, 1.9, 0)
 	top.Parent = blade
 
 	local bottom = Instance.new("Attachment")
 	bottom.Name = "TrailBottom"
-	bottom.Position = Vector3.new(0, -2.6, 0)
+	bottom.Position = Vector3.new(0, -1.9, 0)
 	bottom.Parent = blade
 
 	local trail = Instance.new("Trail")
@@ -195,11 +195,11 @@ function Swords.realign(character)
 	if not motor then
 		return
 	end
-	motor.C0 = mount.CFrame:Inverse() * swordBase(mount, 4.6)
+	motor.C0 = mount.CFrame:Inverse() * swordBase(mount, 3.4)
 	swings[mount] = nil
 end
 
-function Swords.swing(character, swingDuration)
+function Swords.swing(character, swingDuration, style)
 	local mount = findMount(character)
 	if not mount then
 		return
@@ -214,6 +214,7 @@ function Swords.swing(character, swingDuration)
 		base = motor.C0,
 		elapsed = 0,
 		duration = swingDuration or Config.SwingDuration,
+		style = style or "left",
 	}
 end
 
@@ -225,9 +226,22 @@ function Swords.update(dt)
 			state.elapsed = state.elapsed + dt
 			local t = math.clamp(state.elapsed / state.duration, 0, 1)
 			local arc = math.sin(t * math.pi)
-			local yaw = math.rad(-55 + 120 * t)
-			local pitch = math.rad(-18 * arc)
-			state.motor.C0 = state.base * CFrame.Angles(pitch, yaw, 0)
+
+			if state.style == "overhead" then
+				-- raise the blade overhead, then chop straight down
+				local pitch = math.rad(-125 + 165 * t)
+				local yaw = math.rad(-8 + 16 * t)
+				state.motor.C0 = state.base * CFrame.Angles(pitch, yaw, 0)
+			elseif state.style == "right" then
+				local yaw = math.rad(95 - 190 * t)
+				local pitch = math.rad(-18 * arc)
+				state.motor.C0 = state.base * CFrame.Angles(pitch, yaw, 0)
+			else
+				local yaw = math.rad(-95 + 190 * t)
+				local pitch = math.rad(-18 * arc)
+				state.motor.C0 = state.base * CFrame.Angles(pitch, yaw, 0)
+			end
+
 			if t >= 1 then
 				state.motor.C0 = state.base
 				swings[mount] = nil

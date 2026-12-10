@@ -114,3 +114,15 @@ being covered by the browser during checks, so only successful place loading is 
 - Room spawn table is now a weighted pick (pickKind) so the new types mix in by room.
 - Balance note: enemy HP was left alone, so with 1000 HP the player survives far longer than
   before. If rooms feel too easy, raise Config.enemyHPGrowth or the per-kind hp values.
+
+## 2026-12-10 — smaller sword, three-hit combo
+
+- Sword scaled down about 25%: blade 6.4 -> 4.8 studs, guard/grip/pommel smaller, and the
+  whole weapon sits closer to the body (4.6 -> 3.4 studs forward).
+- Three-hit combo: every swing inside a 1.2s window chains to the next step.
+  1. left-to-right slash, 2. right-to-left slash, 3. overhead chop with 1.6x damage,
+  150 degree arc, a vertical slash effect and a small forward lunge.
+- Swing animation now takes a style ("left" / "right" / "overhead") so the sword sweeps in
+  the matching direction instead of always the same arc.
+- Combo resets on respawn and when you stop swinging for 1.2s.
+- HUD hint mentions the combo.
