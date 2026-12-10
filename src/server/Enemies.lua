@@ -34,6 +34,7 @@ local OGRE_DARK = Color3.fromRGB(120, 88, 58)
 local SHADOW = Color3.fromRGB(26, 22, 24)
 local LEATHER = Color3.fromRGB(110, 82, 54)
 local CLOTH = Color3.fromRGB(58, 84, 62)
+local MOSS = Color3.fromRGB(86, 124, 70)
 
 local function newRigPart(name, size, color, material, transparency)
 	local piece = Instance.new("Part")
@@ -263,6 +264,12 @@ local KINDS = {
 			attach(body.upperTorso, "Cape", Vector3.new(1.7, 1.9, 0.1), Vector3.new(0, 0.1, 0.6), Color3.fromRGB(52, 44, 60), Enum.Material.Fabric)
 			local sword = attach(body.handR, "RustyBlade", Vector3.new(0.24, 2.9, 0.5), Vector3.new(0, -1.2, -0.1), Color3.fromRGB(150, 132, 106), Enum.Material.Metal)
 			attach(sword, "Hilt", Vector3.new(0.7, 0.2, 0.9), Vector3.new(0, -1.35, 0), Color3.fromRGB(96, 78, 58), Enum.Material.Metal)
+			-- ancient vibes: moss patches and exactly one mushroom
+			attach(body.head, "MossSkull", Vector3.new(0.72, 0.08, 0.58), Vector3.new(-0.22, 0.76, -0.12), MOSS, Enum.Material.Fabric)
+			attach(body.upperTorso, "MossChest", Vector3.new(0.85, 0.07, 0.45), Vector3.new(0.34, 0.92, -0.54), MOSS, Enum.Material.Fabric)
+			attach(body.upperLegL, "MossLeg", Vector3.new(0.68, 0.07, 0.34), Vector3.new(0, 0.6, -0.42), MOSS, Enum.Material.Fabric)
+			local stem = attach(body.head, "MushroomStem", Vector3.new(0.13, 0.2, 0.13), Vector3.new(0.4, 0.9, 0.06), Color3.fromRGB(236, 228, 204), Enum.Material.SmoothPlastic)
+			attach(stem, "MushroomCap", Vector3.new(0.32, 0.15, 0.32), Vector3.new(0, 0.14, 0), Color3.fromRGB(178, 62, 66), Enum.Material.SmoothPlastic)
 		end,
 	},
 	Knight = {
@@ -335,6 +342,8 @@ local KINDS = {
 		material = Enum.Material.Slate,
 		barHeight = 4.8,
 		boss = true,
+		bossType = "ogre",
+		displayName = "Castle Ogre",
 		dress = function(body)
 			local attach = body.attach
 			attach(body.upperTorso, "Belly", Vector3.new(2.3, 1.3, 1.2), Vector3.new(0, -0.35, -0.05), OGRE)
@@ -349,6 +358,41 @@ local KINDS = {
 			attach(body.head, "Teeth", Vector3.new(1.1, 0.18, 0.12), Vector3.new(0, -0.42, -0.78), Color3.fromRGB(250, 246, 230))
 			local club = attach(body.handR, "Club", Vector3.new(0.9, 3.6, 0.9), Vector3.new(0, -1.2, 0), WOOD, Enum.Material.Wood)
 			attach(club, "ClubHead", Vector3.new(2.0, 1.8, 2.0), Vector3.new(0, 2.1, 0), WOOD, Enum.Material.Wood)
+		end,
+	},
+	BoneLord = {
+		hp = 2400,
+		speed = 9,
+		damage = 90,
+		reward = 220,
+		reach = 7,
+		scale = 2.2,
+		skin = BONE,
+		torsoColor = BONE,
+		legColor = BONE_DARK,
+		material = Enum.Material.Slate,
+		barHeight = 4.8,
+		boss = true,
+		bossType = "bone",
+		displayName = "Bone Lord",
+		dress = function(body)
+			local attach = body.attach
+			for i = 1, 3 do
+				attach(body.upperTorso, "Rib" .. i, Vector3.new(2.0, 0.16, 0.16), Vector3.new(0, 0.55 - (i - 1) * 0.42, -0.55), BONE_DARK)
+			end
+			attach(body.upperTorso, "Cape", Vector3.new(1.9, 2.6, 0.12), Vector3.new(0, 0.2, 0.62), Color3.fromRGB(58, 40, 80), Enum.Material.Fabric)
+			attach(body.upperTorso, "PauldronL", Vector3.new(0.9, 0.4, 1.0), Vector3.new(-1.3, 1.2, 0), BONE_DARK)
+			attach(body.upperTorso, "PauldronR", Vector3.new(0.9, 0.4, 1.0), Vector3.new(1.3, 1.2, 0), BONE_DARK)
+			attach(body.head, "Crown", Vector3.new(1.72, 0.3, 1.72), Vector3.new(0, 0.8, 0), Color3.fromRGB(232, 190, 90), Enum.Material.Metal)
+			for i = 1, 4 do
+				local a = (i / 4) * math.pi * 2
+				attach(body.head, "Spike" .. i, Vector3.new(0.22, 0.45, 0.22), Vector3.new(math.cos(a) * 0.6, 1.05, math.sin(a) * 0.6), Color3.fromRGB(232, 190, 90), Enum.Material.Metal)
+			end
+			attach(body.head, "EyeL", Vector3.new(0.34, 0.34, 0.14), Vector3.new(-0.32, 0.18, -0.76), Color3.fromRGB(120, 240, 255), Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.34, 0.34, 0.14), Vector3.new(0.32, 0.18, -0.76), Color3.fromRGB(120, 240, 255), Enum.Material.Neon)
+			attach(body.head, "Jaw", Vector3.new(0.9, 0.24, 0.55), Vector3.new(0, -0.52, -0.35), BONE_DARK)
+			local blade = attach(body.handR, "GreatBlade", Vector3.new(0.5, 5.2, 0.9), Vector3.new(0, -2.2, -0.2), Color3.fromRGB(225, 235, 245), Enum.Material.Metal)
+			attach(blade, "BladeGlow", Vector3.new(0.14, 5.0, 0.2), Vector3.new(0, 0, -0.48), Color3.fromRGB(120, 240, 255), Enum.Material.Neon)
 		end,
 	},
 }

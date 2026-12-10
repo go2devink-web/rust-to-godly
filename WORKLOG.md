@@ -126,3 +126,8 @@ being covered by the browser during checks, so only successful place loading is 
   the matching direction instead of always the same arc.
 - Combo resets on respawn and when you stop swinging for 1.2s.
 - HUD hint mentions the combo.
+
+## 2026-12-10 — skeletal moss
+
+- Skeleton enemy got three moss patches (skull, chest, left thigh) and exactly one
+  red-capped mushroom growing on the right of its skull, for ancient-ruin vibes.
