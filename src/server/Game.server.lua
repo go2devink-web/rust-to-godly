@@ -45,6 +45,7 @@ local ShopResult = makeRemote("ShopResult")
 local ShopEquip = makeRemote("ShopEquip")
 local BuySword = makeRemote("BuySword")
 local BuyArmor = makeRemote("BuyArmor")
+local SelectDungeon = makeRemote("SelectDungeon")
 
 Fighters.init({ Flash = Flash, Toast = Toast })
 
@@ -53,6 +54,7 @@ local rng = Random.new(9001)
 local phase = "Lobby"
 local timeLeft = Config.LobbyTime
 local room = 0
+local currentDungeon = Config.DefaultDungeon
 local queue = {}
 local queueIndex = 1
 local queueElapsed = 0
@@ -169,6 +171,7 @@ local function stateFor(player)
 		tier = Fighters.tierFor(player),
 		armorTier = fighter and (fighter.armorTier or 0) or 0,
 		combo = Fighters.combo(player),
+		dungeon = currentDungeon,
 		alive = Fighters.aliveCount(),
 		total = #Players:GetPlayers(),
 		coins = (PlayerData.get(player) and PlayerData.get(player).coins) or 0,
@@ -694,6 +697,24 @@ BuyArmor.OnServerEvent:Connect(function(player, tier)
 	fighter.scrap = fighter.scrap - def.price
 	Fighters.setArmor(player, tier)
 	Toast:FireClient(player, def.name .. " equipped!  +" .. def.hp .. " max HP")
+end)
+
+SelectDungeon.OnServerEvent:Connect(function(player, id)
+	if typeof(id) ~= "string" then
+		return
+	end
+	for _, dungeon in ipairs(Config.Dungeons) do
+		if dungeon.id == id then
+			if not dungeon.unlocked then
+				Toast:FireClient(player, dungeon.name .. " is not open yet")
+				return
+			end
+			currentDungeon = id
+			Toast:FireAllClients("Dungeon set to " .. dungeon.name)
+			broadcast()
+			return
+		end
+	end
 end)
 
 local stateClock = 0

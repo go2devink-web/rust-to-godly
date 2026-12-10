@@ -28,6 +28,7 @@ That is the whole game. Nothing to install, no plugins, no assets to upload.
 | Jump | `Space` (press again mid-air for a double jump) |
 | Sprint | `Shift` (burst of speed, 3s cooldown) |
 | Shift lock | on by default, toggle with `X` or the SET panel |
+| Dungeon list | `M` or the MAP button (top right) |
 | Sword Spin (damage everything around you) | `E` |
 | Ground Slam (leap and smash) | `Q` |
 | Rally (heal yourself) | `R` |

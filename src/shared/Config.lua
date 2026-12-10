@@ -2,6 +2,13 @@
 -- Change a number, press Play again, and the game plays differently.
 local Config = {}
 
+-- Dungeons. Only the keep is open today; the selector in the HUD is wired for future ones.
+Config.Dungeons = {
+	{ id = "keep", name = "The Keep", desc = "Ten rooms, ending with the Castle Ogre.", unlocked = true },
+	{ id = "crypt", name = "Frozen Crypt", desc = "A colder dungeon. Coming later.", unlocked = false },
+}
+Config.DefaultDungeon = "keep"
+
 Config.MaxRooms = 10
 Config.LobbyTime = 9
 Config.UpgradeTime = 18

@@ -21,6 +21,7 @@ local ToastRemote = remotes:WaitForChild("Toast")
 local FlashRemote = remotes:WaitForChild("Flash")
 local BuySword = remotes:WaitForChild("BuySword")
 local ShopEquipRemote = remotes:WaitForChild("ShopEquip")
+local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
 
 local GOLD = Color3.fromRGB(232, 190, 96)
 local PARCHMENT = Color3.fromRGB(236, 224, 196)
@@ -529,6 +530,60 @@ comboToggle.Activated:Connect(function()
 	end
 end)
 
+-- dungeon selector (M)
+local dungeonButton = Instance.new("TextButton")
+dungeonButton.Size = UDim2.fromOffset(46, 46)
+dungeonButton.AnchorPoint = Vector2.new(1, 0)
+dungeonButton.Position = UDim2.new(1, -74, 0, 16)
+dungeonButton.BackgroundColor3 = STONE
+dungeonButton.BackgroundTransparency = 0.15
+dungeonButton.Text = "MAP"
+dungeonButton.TextColor3 = GOLD
+dungeonButton.Font = Enum.Font.GothamBold
+dungeonButton.TextSize = 13
+dungeonButton.BorderSizePixel = 0
+dungeonButton.Parent = gui
+corner(dungeonButton, 10)
+stroke(dungeonButton, GOLD, 1.3)
+
+local dungeonPanel = makeFrame(gui, UDim2.fromOffset(300, 178), UDim2.new(1, -74, 0, 70), STONE, 0.04, 10)
+dungeonPanel.AnchorPoint = Vector2.new(1, 0)
+stroke(dungeonPanel, GOLD, 1.3)
+dungeonPanel.Visible = false
+makeLabel(dungeonPanel, "DUNGEON   (M to close)", UDim2.new(1, -24, 0, 22), UDim2.fromOffset(12, 6), 13, GOLD, Enum.Font.Antique)
+
+local dungeonRows = {}
+for index, dungeon in ipairs(GameConfig.Dungeons) do
+	local row = Instance.new("TextButton")
+	row.Size = UDim2.fromOffset(276, 58)
+	row.Position = UDim2.fromOffset(12, 34 + (index - 1) * 64)
+	row.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
+	row.BackgroundTransparency = dungeon.unlocked and 0.1 or 0.45
+	row.Text = ""
+	row.BorderSizePixel = 0
+	row.Parent = dungeonPanel
+	corner(row, 8)
+	local border = stroke(row, dungeon.unlocked and GOLD or MUTED, 1.3)
+
+	local name = makeLabel(row, dungeon.name, UDim2.new(1, -90, 0, 22), UDim2.fromOffset(10, 6), 15, dungeon.unlocked and GOLD or MUTED, Enum.Font.Antique)
+	name.TextXAlignment = Enum.TextXAlignment.Left
+
+	local desc = makeLabel(row, dungeon.desc, UDim2.new(1, -90, 0, 18), UDim2.fromOffset(10, 30), 10, MUTED)
+	desc.TextXAlignment = Enum.TextXAlignment.Left
+
+	local badge = makeLabel(row, dungeon.unlocked and "OPEN" or "LOCKED", UDim2.fromOffset(70, 18), UDim2.new(1, -80, 0.5, -9), 10, dungeon.unlocked and GOLD or MUTED, Enum.Font.GothamBold)
+
+	row.Activated:Connect(function()
+		SelectDungeonRemote:FireServer(dungeon.id)
+	end)
+
+	dungeonRows[dungeon.id] = { row = row, border = border, badge = badge, unlocked = dungeon.unlocked }
+end
+
+dungeonButton.Activated:Connect(function()
+	dungeonPanel.Visible = not dungeonPanel.Visible
+end)
+
 -- crosshair
 local crosshair = Instance.new("Frame")
 crosshair.Size = UDim2.fromOffset(6, 6)
@@ -754,6 +809,22 @@ StateRemote.OnClientEvent:Connect(function(state)
 
 	gearCoins.Text = "MONSTER " .. tostring(state.scrap or 0)
 
+	for id, entry in pairs(dungeonRows) do
+		if id == (state.dungeon or "keep") then
+			entry.border.Color = GREEN
+			entry.badge.Text = "ACTIVE"
+			entry.badge.TextColor3 = GREEN
+		elseif entry.unlocked then
+			entry.border.Color = GOLD
+			entry.badge.Text = "OPEN"
+			entry.badge.TextColor3 = GOLD
+		else
+			entry.border.Color = MUTED
+			entry.badge.Text = "LOCKED"
+			entry.badge.TextColor3 = MUTED
+		end
+	end
+
 	local combo = state.combo or 0
 	if comboVisible and combo >= 2 then
 		if combo >= 20 then
@@ -871,6 +942,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		classPanel.Visible = not classPanel.Visible
 	elseif input.KeyCode == Enum.KeyCode.X then
 		toggleShiftLock()
+	elseif input.KeyCode == Enum.KeyCode.M then
+		dungeonPanel.Visible = not dungeonPanel.Visible
 	end
 end)
 
@@ -916,6 +989,7 @@ RunService.RenderStepped:Connect(function(dt)
 		or gearPanel.Visible
 		or classPanel.Visible
 		or settingsPanel.Visible
+		or dungeonPanel.Visible
 		or cardsVisible
 
 	if shiftLockOn and not panelOpen then

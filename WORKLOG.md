@@ -375,3 +375,15 @@ oAttackUntil.
 - Progress inside the room is lost; sword tier, armor tier, boons and monster coins are kept,
   so it is a room reset rather than a run reset.
 - Guarded by phase: if the room got cleared in the meantime the restart is skipped.
+
+## 2026-12-10 — dungeon selector in the HUD
+
+- Config.Dungeons lists the dungeons (the keep is open, a Frozen Crypt is listed as locked) and
+  Config.DefaultDungeon picks the starting one.
+- New **MAP** button (top right) and **M** key open a dungeon panel showing every dungeon with
+  OPEN / ACTIVE / LOCKED badges. Clicking sends SelectDungeon; the server validates the id and
+  the unlocked flag, then broadcasts the change.
+- The state payload now carries dungeon, so the panel highlights whatever the server has set.
+  Selection is server-wide because everyone shares one arena.
+- The arena still builds as the keep; when a second dungeon exists, World.build takes the id
+  and lays out a different map. This pass only wires the choice through.
