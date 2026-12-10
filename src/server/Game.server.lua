@@ -442,6 +442,8 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 		end
 	elseif action == "dash" then
 		Fighters.dash(player, dir)
+	elseif action == "doublejump" then
+		Fighters.doubleJump(player)
 	elseif allowed[action] then
 		if action == "spin" then
 			Fighters.spin(player)

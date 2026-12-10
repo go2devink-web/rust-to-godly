@@ -734,6 +734,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		end
 	elseif input.KeyCode == Enum.KeyCode.LeftShift then
 		Action:FireServer("dash", aimDir())
+	elseif input.KeyCode == Enum.KeyCode.Space then
+		Action:FireServer("doublejump")
 	elseif input.KeyCode == Enum.KeyCode.E then
 		local entry = abilityUI[2]
 		if entry then

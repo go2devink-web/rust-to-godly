@@ -25,6 +25,7 @@ Config.GodlyFreeForTesting = false
 Config.PlayerMaxHP = 500 -- base health before armor and class bonuses
 Config.PlayerWalkSpeed = 20
 Config.PlayerJumpPower = 52
+Config.PlayerDoubleJumpPower = 58
 Config.HealBetweenRooms = 300
 
 -- Armor tiers, bought with monster coins during a run. hp is the bonus it adds.

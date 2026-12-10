@@ -25,6 +25,7 @@ That is the whole game. Nothing to install, no plugins, no assets to upload.
 | Action | Key / input |
 |--------|-------------|
 | Swing sword | Left mouse button (hold to keep swinging) |
+| Jump | `Space` (press again mid-air for a double jump) |
 | Dash | `Shift` |
 | Sword Spin (damage everything around you) | `E` |
 | Ground Slam (leap and smash) | `Q` |

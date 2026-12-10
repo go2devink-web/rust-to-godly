@@ -322,3 +322,11 @@ oAttackUntil.
 
 - Angelic class is priced at **500 Robux**. Recorded as Config.GamePassClassPrice for
   reference; the real price is set when the pass is created on create.roblox.com.
+
+## 2026-12-10 — double jump
+
+- Jump already existed (Space, Config.PlayerJumpPower 52). Added a second jump in mid-air:
+  press Space again while airborne for a 58-power boost with a small burst.
+- Fighters.doubleJump only fires when off the ground and the charge is ready; the charge
+  refills on landing (FloorMaterial ~= Air), tracked in Fighters.update.
+- Client sends a doublejump action on Space; server validates.

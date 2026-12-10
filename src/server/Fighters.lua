@@ -190,6 +190,7 @@ function Fighters.setup(player)
 		scrap = 0,
 		noAttackUntil = 0,
 		killCount = 0,
+		doubleJumpReady = true,
 		aggro = {},
 		invulnUntil = 0,
 		spinningUntil = 0,
@@ -1519,6 +1520,26 @@ function Fighters.ascension(player, dir)
 	end)
 end
 
+function Fighters.doubleJump(player)
+	local f = fighters[player]
+	if not f or not f.doubleJumpReady then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	if humanoid.FloorMaterial ~= Enum.Material.Air then
+		return
+	end
+
+	f.doubleJumpReady = false
+	local velocity = root.AssemblyLinearVelocity
+	root.AssemblyLinearVelocity = Vector3.new(velocity.X, Config.PlayerDoubleJumpPower, velocity.Z)
+	spawnBurst(root.Position, Color3.fromRGB(200, 230, 255), 4)
+end
+
 function Fighters.dash(player, dir)
 	local f = fighters[player]
 	if not f then
@@ -1821,8 +1842,14 @@ function Fighters.update(dt)
 			teleportToSpawn(player, 0)
 		end
 
-		if f.boostUntil and now > f.boostUntil then
-			f.boostUntil = nil
+		if not f.doubleJumpReady then
+			local humanoid = getHumanoid(player)
+			if humanoid and humanoid.FloorMaterial ~= Enum.Material.Air then
+				f.doubleJumpReady = true
+			end
+		end
+
+		if f.boostUntil and now > f.boostUntil then			f.boostUntil = nil
 			local humanoid = getHumanoid(player)
 			if humanoid then
 				humanoid.WalkSpeed = f.stats.walkSpeed

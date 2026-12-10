@@ -231,6 +231,7 @@ Config.GodlyFreeForTesting = false
 Config.PlayerMaxHP = 500 -- base health before armor and class bonuses
 Config.PlayerWalkSpeed = 20
 Config.PlayerJumpPower = 52
+Config.PlayerDoubleJumpPower = 58
 Config.HealBetweenRooms = 300
 
 -- Armor tiers, bought with monster coins during a run. hp is the bonus it adds.
@@ -1207,6 +1208,8 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 		end
 	elseif action == "dash" then
 		Fighters.dash(player, dir)
+	elseif action == "doublejump" then
+		Fighters.doubleJump(player)
 	elseif allowed[action] then
 		if action == "spin" then
 			Fighters.spin(player)
@@ -3956,6 +3959,7 @@ function Fighters.setup(player)
 		scrap = 0,
 		noAttackUntil = 0,
 		killCount = 0,
+		doubleJumpReady = true,
 		aggro = {},
 		invulnUntil = 0,
 		spinningUntil = 0,
@@ -5285,6 +5289,26 @@ function Fighters.ascension(player, dir)
 	end)
 end
 
+function Fighters.doubleJump(player)
+	local f = fighters[player]
+	if not f or not f.doubleJumpReady then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	if humanoid.FloorMaterial ~= Enum.Material.Air then
+		return
+	end
+
+	f.doubleJumpReady = false
+	local velocity = root.AssemblyLinearVelocity
+	root.AssemblyLinearVelocity = Vector3.new(velocity.X, Config.PlayerDoubleJumpPower, velocity.Z)
+	spawnBurst(root.Position, Color3.fromRGB(200, 230, 255), 4)
+end
+
 function Fighters.dash(player, dir)
 	local f = fighters[player]
 	if not f then
@@ -5587,8 +5611,14 @@ function Fighters.update(dt)
 			teleportToSpawn(player, 0)
 		end
 
-		if f.boostUntil and now > f.boostUntil then
-			f.boostUntil = nil
+		if not f.doubleJumpReady then
+			local humanoid = getHumanoid(player)
+			if humanoid and humanoid.FloorMaterial ~= Enum.Material.Air then
+				f.doubleJumpReady = true
+			end
+		end
+
+		if f.boostUntil and now > f.boostUntil then			f.boostUntil = nil
 			local humanoid = getHumanoid(player)
 			if humanoid then
 				humanoid.WalkSpeed = f.stats.walkSpeed
@@ -7017,6 +7047,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		end
 	elseif input.KeyCode == Enum.KeyCode.LeftShift then
 		Action:FireServer("dash", aimDir())
+	elseif input.KeyCode == Enum.KeyCode.Space then
+		Action:FireServer("doublejump")
 	elseif input.KeyCode == Enum.KeyCode.E then
 		local entry = abilityUI[2]
 		if entry then
