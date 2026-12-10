@@ -283,8 +283,6 @@ Config.Swords = {
 }
 
 -- Which sword the room gives you. The boss rooms keep the radioactive sword.
-Config.RoomSwordTier = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }
-
 Config.SwingDuration = 0.22
 Config.SwingHitDelay = 0.08
 Config.SwingArcDegrees = 110

@@ -209,3 +209,11 @@ being covered by the browser during checks, so only successful place loading is 
 - Monster coins are per player and reset at the start of every run; the sword you bought
   stays with you for that run.
 - HUD gained a monster-coin badge, and every class hint line mentions the B key.
+
+## 2026-12-10 — confirmation: sword purchases are per-run only
+
+- Monster coins and the bought sword tier live on the fighter, and esetAll sets 	ier = 1
+  and clears scrap at the start of every run. Nothing about swords is saved to the
+  DataStore: PlayerData only stores coins, unlocked classes/items and the equipped class.
+- Removed the now-unused Config.RoomSwordTier table (nothing referenced it after the shop
+  replaced automatic upgrades).
