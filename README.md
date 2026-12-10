@@ -36,6 +36,8 @@ That is the whole game. Nothing to install, no plugins, no assets to upload.
 
 Dungeons unlock in order: beating **The Keep** unlocks the **Frozen Crypt** (saved per player). Locked dungeons show LOCKED and the server rejects the request until you clear the one before it.
 
+The **MAP** panel shows one dungeon at a time as a small birds-eye castle. The `<` and `>` arrows walk the chain - left is an easier dungeon, right is a harder one - and the button under it enters the one you are looking at. The Frozen Crypt already has its own ice-blue icon, so when its rooms exist it will slot straight in.
+
 On phones/tablets: the on-screen **SLASH** button attacks, the four buttons on the right
 use your abilities, and tapping the world also swings.
 

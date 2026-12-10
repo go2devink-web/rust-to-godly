@@ -7212,42 +7212,254 @@ dungeonButton.Parent = gui
 corner(dungeonButton, 10)
 stroke(dungeonButton, GOLD, 1.3)
 
-local dungeonPanel = makeFrame(gui, UDim2.fromOffset(300, 178), UDim2.new(1, -74, 0, 70), STONE, 0.04, 10)
+-- dungeon selector (M): a small birds-eye castle, arrows move along the dungeon chain
+-- left = easier, right = harder. Order comes from Config.Dungeons.
+local DUNGEON_ICONS = {
+	keep = {
+		ground = Color3.fromRGB(56, 50, 42),
+		court = Color3.fromRGB(98, 116, 76),
+		stone = Color3.fromRGB(126, 120, 110),
+		tower = Color3.fromRGB(150, 144, 132),
+		roof = Color3.fromRGB(126, 64, 66),
+		accent = GOLD,
+	},
+	crypt = {
+		ground = Color3.fromRGB(28, 36, 52),
+		court = Color3.fromRGB(122, 178, 206),
+		stone = Color3.fromRGB(94, 110, 134),
+		tower = Color3.fromRGB(132, 152, 178),
+		roof = Color3.fromRGB(66, 92, 128),
+		accent = Color3.fromRGB(150, 225, 255),
+	},
+}
+local DEFAULT_ICON = DUNGEON_ICONS.keep
+
+local function iconPart(parent, color, px, py, sx, sy, shape)
+	local f = Instance.new("Frame")
+	f.BackgroundColor3 = color
+	f.BorderSizePixel = 0
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = UDim2.fromScale(px, py)
+	f.Size = UDim2.fromScale(sx, sy)
+	f.Parent = parent
+	if shape == "circle" then
+		corner(f, 100)
+	elseif shape == "square" then
+		corner(f, 2)
+	end
+	return f
+end
+
+local function iconDot(parent, color, px, py, diameter)
+	-- fixed pixel size so towers stay round inside a wide box
+	local f = Instance.new("Frame")
+	f.BackgroundColor3 = color
+	f.BorderSizePixel = 0
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = UDim2.fromScale(px, py)
+	f.Size = UDim2.fromOffset(diameter, diameter)
+	f.Parent = parent
+	corner(f, diameter)
+	return f
+end
+
+local function makeCastleIcon(parent, palette)
+	local holder = Instance.new("Frame")
+	holder.Size = UDim2.fromScale(1, 1)
+	holder.BackgroundColor3 = palette.ground
+	holder.BorderSizePixel = 0
+	holder.Parent = parent
+	corner(holder, 10)
+
+	-- courtyard, then the outer wall (open in the middle at the bottom for the gate)
+	iconPart(holder, palette.court, 0.5, 0.52, 0.6, 0.56, "square")
+	iconPart(holder, palette.stone, 0.5, 0.16, 0.84, 0.07)
+	iconPart(holder, palette.stone, 0.27, 0.84, 0.3, 0.07)
+	iconPart(holder, palette.stone, 0.73, 0.84, 0.3, 0.07)
+	iconPart(holder, palette.stone, 0.15, 0.5, 0.07, 0.62)
+	iconPart(holder, palette.stone, 0.85, 0.5, 0.07, 0.62)
+
+	for i = 0, 6 do
+		iconPart(holder, palette.stone, 0.17 + i * 0.11, 0.1, 0.05, 0.04)
+	end
+
+	for _, spot in ipairs({ { 0.15, 0.16 }, { 0.85, 0.16 }, { 0.15, 0.84 }, { 0.85, 0.84 } }) do
+		iconDot(holder, palette.tower, spot[1], spot[2], 26)
+		iconDot(holder, palette.roof, spot[1], spot[2], 15)
+		iconDot(holder, palette.accent, spot[1], spot[2], 7)
+	end
+
+	local keep = iconPart(holder, palette.tower, 0.5, 0.5, 0.26, 0.26, "square")
+	local roof = iconPart(keep, palette.roof, 0.5, 0.5, 0.72, 0.72, "square")
+	roof.Rotation = 45
+	iconPart(keep, palette.accent, 0.5, 0.5, 0.3, 0.3, "circle")
+
+	iconPart(holder, palette.accent, 0.5, 0.84, 0.12, 0.08, "square")
+	iconPart(holder, palette.court, 0.5, 0.95, 0.09, 0.1)
+	stroke(holder, GOLD, 1.2)
+	return holder
+end
+
+local dungeonPanel = makeFrame(gui, UDim2.fromOffset(320, 312), UDim2.new(1, -74, 0, 70), STONE, 0.04, 10)
 dungeonPanel.AnchorPoint = Vector2.new(1, 0)
 stroke(dungeonPanel, GOLD, 1.3)
 dungeonPanel.Visible = false
-makeLabel(dungeonPanel, "DUNGEON   (M to close)", UDim2.new(1, -24, 0, 22), UDim2.fromOffset(12, 6), 13, GOLD, Enum.Font.Antique)
+makeLabel(dungeonPanel, "DUNGEONS   (M to close)", UDim2.new(1, -24, 0, 20), UDim2.fromOffset(12, 6), 13, GOLD, Enum.Font.Antique)
 
-local dungeonRows = {}
-for index, dungeon in ipairs(GameConfig.Dungeons) do
-	local row = Instance.new("TextButton")
-	row.Size = UDim2.fromOffset(276, 58)
-	row.Position = UDim2.fromOffset(12, 34 + (index - 1) * 64)
-	row.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
-	row.BackgroundTransparency = 0.1
-	row.Text = ""
-	row.BorderSizePixel = 0
-	row.Parent = dungeonPanel
-	corner(row, 8)
-	local border = stroke(row, GOLD, 1.3)
-
-	local name = makeLabel(row, dungeon.name, UDim2.new(1, -90, 0, 22), UDim2.fromOffset(10, 6), 15, GOLD, Enum.Font.Antique)
-	name.TextXAlignment = Enum.TextXAlignment.Left
-
-	local desc = makeLabel(row, dungeon.desc, UDim2.new(1, -90, 0, 18), UDim2.fromOffset(10, 30), 10, MUTED)
-	desc.TextXAlignment = Enum.TextXAlignment.Left
-
-	local badge = makeLabel(row, "", UDim2.fromOffset(70, 18), UDim2.new(1, -80, 0.5, -9), 10, GOLD, Enum.Font.GothamBold)
-
-	row.Activated:Connect(function()
-		SelectDungeonRemote:FireServer(dungeon.id)
-	end)
-
-	dungeonRows[dungeon.id] = { row = row, border = border, badge = badge, requires = dungeon.requires }
+local function dungeonArrow(parent, text, x)
+	local button = Instance.new("TextButton")
+	button.Size = UDim2.fromOffset(30, 118)
+	button.Position = UDim2.fromOffset(x, 32)
+	button.BackgroundColor3 = Color3.fromRGB(30, 25, 21)
+	button.BackgroundTransparency = 0.25
+	button.Text = text
+	button.TextColor3 = GOLD
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 26
+	button.BorderSizePixel = 0
+	button.Parent = parent
+	corner(button, 8)
+	stroke(button, GOLD, 1.1)
+	return button
 end
+
+local dungeonIconHolder = Instance.new("Frame")
+dungeonIconHolder.Size = UDim2.fromOffset(206, 118)
+dungeonIconHolder.Position = UDim2.fromOffset(57, 32)
+dungeonIconHolder.BackgroundTransparency = 1
+dungeonIconHolder.Parent = dungeonPanel
+
+local leftArrow = dungeonArrow(dungeonPanel, "<", 10)
+local rightArrow = dungeonArrow(dungeonPanel, ">", 280)
+
+local dungeonName = makeLabel(dungeonPanel, "", UDim2.new(1, -24, 0, 26), UDim2.fromOffset(12, 154), 19, GOLD, Enum.Font.Antique)
+local dungeonIndexLabel = makeLabel(dungeonPanel, "", UDim2.fromOffset(44, 18), UDim2.fromOffset(12, 178), 10, MUTED, Enum.Font.GothamBold)
+dungeonIndexLabel.TextXAlignment = Enum.TextXAlignment.Left
+local dungeonBadge = makeLabel(dungeonPanel, "", UDim2.new(1, -70, 0, 18), UDim2.fromOffset(12, 178), 10, GOLD, Enum.Font.GothamBold)
+local dungeonDesc = makeLabel(dungeonPanel, "", UDim2.new(1, -30, 0, 34), UDim2.fromOffset(15, 198), 11, MUTED)
+dungeonDesc.TextWrapped = true
+dungeonDesc.TextYAlignment = Enum.TextYAlignment.Top
+
+local enterButton = Instance.new("TextButton")
+enterButton.Size = UDim2.fromOffset(296, 34)
+enterButton.Position = UDim2.fromOffset(12, 240)
+enterButton.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
+enterButton.BackgroundTransparency = 0.15
+enterButton.Text = "ENTER DUNGEON"
+enterButton.TextColor3 = GOLD
+enterButton.Font = Enum.Font.GothamBold
+enterButton.TextSize = 13
+enterButton.BorderSizePixel = 0
+enterButton.Parent = dungeonPanel
+corner(enterButton, 8)
+stroke(enterButton, GOLD, 1.2)
+
+makeLabel(dungeonPanel, "easier", UDim2.fromOffset(40, 14), UDim2.fromOffset(8, 286), 10, MUTED)
+makeLabel(dungeonPanel, "harder", UDim2.fromOffset(40, 14), UDim2.new(1, -48, 0, 286), 10, MUTED)
+
+local dungeonIndex = 1
+local lastState = nil
+local shownIconId = nil
+
+local function dungeonSelected()
+	return GameConfig.Dungeons[dungeonIndex]
+end
+
+local function dungeonUnlocked(dungeon, cleared)
+	if not dungeon.requires then
+		return true
+	end
+	for _, clearedId in ipairs(cleared or {}) do
+		if clearedId == dungeon.requires then
+			return true
+		end
+	end
+	return false
+end
+
+local function showDungeonIcon(dungeon)
+	if shownIconId == dungeon.id then
+		return
+	end
+	shownIconId = dungeon.id
+	for _, child in ipairs(dungeonIconHolder:GetChildren()) do
+		if child:IsA("Frame") then
+			child:Destroy()
+		end
+	end
+	makeCastleIcon(dungeonIconHolder, DUNGEON_ICONS[dungeon.id] or DEFAULT_ICON)
+end
+
+local function refreshDungeonPanel()
+	local state = lastState or {}
+	local dungeon = dungeonSelected()
+	if not dungeon then
+		return
+	end
+	local cleared = state.cleared or {}
+	local total = #GameConfig.Dungeons
+	local unlocked = dungeonUnlocked(dungeon, cleared)
+	local active = (state.dungeon or GameConfig.DefaultDungeon) == dungeon.id
+
+	dungeonName.Text = string.upper(dungeon.name)
+	dungeonIndexLabel.Text = dungeonIndex .. " / " .. total
+	dungeonDesc.Text = dungeon.desc
+	leftArrow.TextTransparency = dungeonIndex > 1 and 0 or 0.7
+	rightArrow.TextTransparency = dungeonIndex < total and 0 or 0.7
+
+	if not unlocked then
+		local required = dungeon.requires or ""
+		for _, other in ipairs(GameConfig.Dungeons) do
+			if other.id == dungeon.requires then
+				required = string.upper(other.name)
+			end
+		end
+		dungeonBadge.Text = "LOCKED"
+		dungeonBadge.TextColor3 = MUTED
+		enterButton.Text = "LOCKED - CLEAR " .. required .. " FIRST"
+		enterButton.TextColor3 = MUTED
+	elseif active then
+		dungeonBadge.Text = "ACTIVE"
+		dungeonBadge.TextColor3 = GREEN
+		enterButton.Text = "CURRENT DUNGEON"
+		enterButton.TextColor3 = GREEN
+	else
+		dungeonBadge.Text = "READY"
+		dungeonBadge.TextColor3 = GOLD
+		enterButton.Text = "ENTER THIS DUNGEON"
+		enterButton.TextColor3 = GOLD
+	end
+
+	showDungeonIcon(dungeon)
+end
+
+leftArrow.Activated:Connect(function()
+	if dungeonIndex > 1 then
+		dungeonIndex = dungeonIndex - 1
+		refreshDungeonPanel()
+	end
+end)
+
+rightArrow.Activated:Connect(function()
+	if dungeonIndex < #GameConfig.Dungeons then
+		dungeonIndex = dungeonIndex + 1
+		refreshDungeonPanel()
+	end
+end)
+
+enterButton.Activated:Connect(function()
+	local dungeon = dungeonSelected()
+	if dungeon then
+		-- the server re-checks the unlock chain and answers with a toast if it refuses
+		SelectDungeonRemote:FireServer(dungeon.id)
+	end
+end)
 
 dungeonButton.Activated:Connect(function()
 	dungeonPanel.Visible = not dungeonPanel.Visible
+	if dungeonPanel.Visible then
+		refreshDungeonPanel()
+	end
 end)
 
 -- crosshair
@@ -7475,36 +7687,18 @@ StateRemote.OnClientEvent:Connect(function(state)
 
 	gearCoins.Text = "MONSTER " .. tostring(state.scrap or 0)
 
-	for id, entry in pairs(dungeonRows) do
-		local cleared = state.cleared or {}
-		local unlocked = true
-		if entry.requires then
-			unlocked = false
-			for _, clearedId in ipairs(cleared) do
-				if clearedId == entry.requires then
-					unlocked = true
-					break
-				end
+	lastState = state
+	if not dungeonPanel.Visible then
+		-- follow whatever the server has selected, but never fight the player mid-browse
+		local activeId = state.dungeon or GameConfig.DefaultDungeon
+		for index, dungeon in ipairs(GameConfig.Dungeons) do
+			if dungeon.id == activeId then
+				dungeonIndex = index
+				break
 			end
 		end
-
-		if not unlocked then
-			entry.border.Color = MUTED
-			entry.badge.Text = "LOCKED"
-			entry.badge.TextColor3 = MUTED
-			entry.row.BackgroundTransparency = 0.45
-		elseif id == (state.dungeon or "keep") then
-			entry.border.Color = GREEN
-			entry.badge.Text = "ACTIVE"
-			entry.badge.TextColor3 = GREEN
-			entry.row.BackgroundTransparency = 0.1
-		else
-			entry.border.Color = GOLD
-			entry.badge.Text = "OPEN"
-			entry.badge.TextColor3 = GOLD
-			entry.row.BackgroundTransparency = 0.1
-		end
 	end
+	refreshDungeonPanel()
 
 	local combo = state.combo or 0
 	if comboVisible and combo >= 2 then

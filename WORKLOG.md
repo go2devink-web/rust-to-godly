@@ -476,3 +476,26 @@ oAttackUntil.
   the client waits for is created.
 - What this does NOT prove: no playtest has happened. Logic bugs (wrong damage number, an ability
   that can be spammed) cannot be found by a static checker.
+
+## 2026-12-10 - MAP panel rebuilt as a castle carousel
+
+- The dungeon list is gone. The MAP panel now shows one dungeon at a time as a small
+  birds-eye castle drawn entirely from UI frames: courtyard, crenellated outer wall with a
+  gate gap, four round corner towers with roof caps, central keep with a rotated roof, and a
+  path out of the gate. No image upload needed.
+- `<` and `>` arrows on the left and right of the picture walk the chain: left = easier,
+  right = harder. They grey out at the ends. Order comes from Config.Dungeons, so a new
+  dungeon only has to be added to that table to appear in the carousel.
+- Under the picture: name, "1 / 2" position, ACTIVE / READY / LOCKED badge, description, and
+  a button that enters the dungeon you are looking at. Locked entries show
+  "LOCKED - CLEAR THE KEEP FIRST" but still send the request so the server's refusal toast
+  explains itself.
+- Each dungeon has its own palette: the Keep is warm stone and green courtyard, the Frozen
+  Crypt is blue stone and an iced-over courtyard. It is already visible as the right-hand
+  entry in the carousel, greyed out as LOCKED.
+- The panel follows whatever the server has selected while it is closed, and stops following
+  the moment the player starts browsing, so clicking arrows does not fight the state updates.
+- Added `tools/preview-map-icon.js` to render the icon shape at 3x outside Studio
+  (preview/map-icons.png). It caught the first version drawing towers as ellipses, because
+  percentage sizes on a wide box are not square - they are fixed pixel sizes now.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt from clean source.
