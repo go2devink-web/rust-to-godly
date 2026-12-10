@@ -289,3 +289,14 @@ oAttackUntil.
 
 - Class weights rebalanced to sum to 100 again: Archer 42, Mage 32, Paladin 22, Soldier 3,
   Necromancer 1. The Necromancer is now the rarest result in the chest.
+
+## 2026-12-10 — next session plan (written down so it is not forgotten)
+
+**Queued: one more class, sold as a game pass.**
+- Decide the concept: weapon + 3 abilities + passive, like the other classes.
+- Game pass class should NOT be in the chest roll pool. Instead it unlocks permanently for
+  pass owners, exactly like Config.GodlyGamePassID does for the Godly Sword:
+  MarketplaceService:UserOwnsGamePassAsync on join, then grant the class in PlayerData.owned.
+- Needs: a new pass created on create.roblox.com, its id pasted into Config, and a
+  Config.GamePassClassID field mirroring the sword's pattern (0 = off, testing flag optional).
+- It should still equip through the C class switcher, so no new UI work.
