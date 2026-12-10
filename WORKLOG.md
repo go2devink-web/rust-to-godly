@@ -231,3 +231,17 @@ being covered by the browser during checks, so only successful place loading is 
   states and the monster-coin balance.
 - Server-validated BuyArmor remote: checks order, price, and refuses the Godly tier
   (game-pass only).
+
+## 2026-12-10 — Paladin class
+
+- Greatsword: Swords.equipGreatsword (0.6x7.6x1.9 blade, gold guard, bigger pommel, own
+  trail) mounted like the other weapons.
+- E Rapid Strikes: 7 slashes over 3s, 80 damage each in a 10-stud radius, 12s cooldown,
+  alternating left/right swing animations.
+- Q Consecration: 4s holy field, 0.5s ticks of ~25 damage in an 11-stud circle, heals the
+  player 15 per tick, 14s cooldown.
+- R Aegis: 4s damage immunity (reuses invulnUntil) + 30% max-HP heal + golden bubble, 30s.
+- Ability dispatch now validates against the class's own ability table instead of hard-coded
+  class checks, so each class can only fire its own kit.
+- Necromancer is still on the sword kit and keeps E spin / Q slam / R rally until its own
+  pass. Servants.lua (summoned skeleton servants) is written but not wired into the build.

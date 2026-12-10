@@ -246,6 +246,9 @@ local COOLDOWN_KEY = {
 	nova = "Nova",
 	meteor = "Meteor",
 	chain = "Chain",
+	rush = "Rush",
+	consecrate = "Consecrate",
+	aegis = "Aegis",
 }
 
 local function isChargedClass(id)
@@ -523,8 +526,11 @@ StateRemote.OnClientEvent:Connect(function(state)
 	elseif currentClass == "Mage" then
 		hint.Text = "Hold LMB to charge a spell, release to cast   -   SHIFT dash   -   E frost nova   -   Q meteor   -   R chain lightning   -   B weapon shop"
 		swingButton.Text = "CAST"
+	elseif currentClass == "Paladin" then
+		hint.Text = "Greatsword combo   -   SHIFT dash   -   E rapid strikes   -   Q consecration   -   R aegis   -   B gear shop"
+		swingButton.Text = "SLASH"
 	else
-		hint.Text = "LMB swing (3-hit combo)   -   SHIFT dash   -   E spin   -   Q slam   -   R rally   -   B weapon shop"
+		hint.Text = "LMB swing (3-hit combo)   -   SHIFT dash   -   E spin   -   Q slam   -   R rally   -   B gear shop"
 		swingButton.Text = "SLASH"
 	end
 

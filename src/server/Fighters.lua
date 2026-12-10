@@ -75,6 +75,8 @@ local function refreshWeapon(player)
 		Swords.equipBow(character)
 	elseif f.classId == "Mage" then
 		Swords.equipStaff(character)
+	elseif f.classId == "Paladin" then
+		Swords.equipGreatsword(character, Fighters.tierFor(player))
 	else
 		Swords.equip(character, Fighters.tierFor(player))
 	end
@@ -182,7 +184,7 @@ function Fighters.setup(player)
 		nextSpinTick = 0,
 		down = false,
 		downUntil = 0,
-		cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0 },
+		cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0 },
 	}
 	fighters[player] = f
 
@@ -196,7 +198,7 @@ function Fighters.setup(player)
 		if fighter then
 			fighter.nextSwing = 0
 			fighter.spinningUntil = 0
-			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0 }
+			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0 }
 		end
 	end)
 
@@ -842,6 +844,143 @@ function Fighters.chainLightning(player)
 	end
 end
 
+-- ------------------------------ paladin kit ------------------------------
+function Fighters.rapidStrikes(player)
+	local f = fighters[player]
+	if not f or f.classId ~= "Paladin" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Rush or 0) > now then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not root or not humanoid or humanoid.Health <= 0 then
+		return
+	end
+	f.cooldowns.Rush = now + 12
+
+	local damage = 80 * f.stats.damageMul * f.classDamageMul
+	local radius = 10
+
+	task.spawn(function()
+		for i = 1, 7 do
+			local character = player.Character
+			local currentRoot = getRoot(player)
+			local currentHumanoid = getHumanoid(player)
+			if not character or not currentRoot or not currentHumanoid or currentHumanoid.Health <= 0 then
+				break
+			end
+
+			Swords.swing(character, 0.24, (i % 2 == 0) and "right" or "left")
+			Enemies.damageInRadius(currentRoot.Position, radius, damage, player)
+			spawnBurst(currentRoot.Position + Vector3.new(0, 1, 0), Color3.fromRGB(255, 225, 160), 5)
+			task.wait(3 / 7)
+		end
+	end)
+end
+
+function Fighters.consecrate(player)
+	local f = fighters[player]
+	if not f or f.classId ~= "Paladin" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Consecrate or 0) > now then
+		return
+	end
+	local root = getRoot(player)
+	local humanoid = getHumanoid(player)
+	if not root or not humanoid or humanoid.Health <= 0 then
+		return
+	end
+	f.cooldowns.Consecrate = now + 14
+
+	local radius = 11
+	local center = Vector3.new(root.Position.X, 1.2, root.Position.Z)
+
+	local field = Instance.new("Part")
+	field.Name = "Consecration"
+	field.Shape = Enum.PartType.Ball
+	field.Anchored = true
+	field.CanCollide = false
+	field.CanQuery = false
+	field.CanTouch = false
+	field.Material = Enum.Material.Neon
+	field.Color = Color3.fromRGB(255, 235, 170)
+	field.Transparency = 0.6
+	field.Size = Vector3.new(4, 0.8, 4)
+	field.Position = center
+	field.Parent = workspace
+	TweenService:Create(field, TweenInfo.new(0.4), {
+		Size = Vector3.new(radius * 2, 0.8, radius * 2),
+	}):Play()
+
+	local tickDamage = 25 * f.stats.damageMul * f.classDamageMul
+	for i = 1, 8 do
+		task.delay((i - 1) * 0.5, function()
+			if field.Parent then
+				Enemies.damageInRadius(center, radius, tickDamage, player)
+				Fighters.heal(player, 15)
+			end
+		end)
+	end
+
+	task.delay(4, function()
+		if field.Parent then
+			field:Destroy()
+		end
+	end)
+end
+
+function Fighters.aegis(player)
+	local f = fighters[player]
+	if not f or f.classId ~= "Paladin" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Aegis or 0) > now then
+		return
+	end
+	local root = getRoot(player)
+	local humanoid = getHumanoid(player)
+	if not root or not humanoid or humanoid.Health <= 0 then
+		return
+	end
+	f.cooldowns.Aegis = now + 30
+	f.invulnUntil = now + 4
+
+	Fighters.heal(player, math.floor(humanoid.MaxHealth * 0.3))
+
+	local bubble = Instance.new("Part")
+	bubble.Name = "Aegis"
+	bubble.Shape = Enum.PartType.Ball
+	bubble.Anchored = true
+	bubble.CanCollide = false
+	bubble.CanQuery = false
+	bubble.CanTouch = false
+	bubble.Material = Enum.Material.Neon
+	bubble.Color = Color3.fromRGB(255, 235, 170)
+	bubble.Transparency = 0.55
+	bubble.Size = Vector3.new(8, 8, 8)
+	bubble.Position = root.Position
+	bubble.Parent = workspace
+
+	TweenService:Create(bubble, TweenInfo.new(0.3), {
+		Size = Vector3.new(12, 12, 12),
+	}):Play()
+	task.delay(4, function()
+		if bubble.Parent then
+			bubble:Destroy()
+		end
+	end)
+
+	if Fighters.toastRemote then
+		Fighters.toastRemote:FireClient(player, "AEGIS - 4s of immunity")
+	end
+end
+
 function Fighters.dash(player, dir)
 	local f = fighters[player]
 	if not f then
@@ -1071,7 +1210,7 @@ end
 function Fighters.cooldowns(player)
 	local f = fighters[player]
 	local now = os.clock()
-	local out = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0 }
+	local out = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0 }
 	if not f then
 		return out
 	end
@@ -1117,7 +1256,7 @@ function Fighters.resetAll()
 		f.spinningUntil = 0
 		f.down = false
 		f.downUntil = 0
-		f.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0 }
+		f.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0 }
 
 		local humanoid, character = getHumanoid(player)
 		if humanoid and character then

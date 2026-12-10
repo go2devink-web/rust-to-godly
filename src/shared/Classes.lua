@@ -81,12 +81,19 @@ Classes.abilityInfo = {
 	nova = { label = "FROST NOVA", hotkey = "E", color = Color3.fromRGB(150, 240, 255) },
 	meteor = { label = "METEOR", hotkey = "Q", color = Color3.fromRGB(255, 140, 60) },
 	chain = { label = "CHAIN LIGHTNING", hotkey = "R", color = Color3.fromRGB(180, 200, 255) },
+	bash = { label = "SHIELD BASH", hotkey = "E", color = Color3.fromRGB(255, 215, 120) },
+	consecrate = { label = "CONSECRATION", hotkey = "Q", color = Color3.fromRGB(255, 235, 170) },
+	aegis = { label = "AEGIS", hotkey = "R", color = Color3.fromRGB(230, 210, 140) },
+	rush = { label = "RAPID STRIKES", hotkey = "E", color = Color3.fromRGB(255, 190, 110) },
+	drain = { label = "SOUL DRAIN", hotkey = "E", color = Color3.fromRGB(160, 255, 150) },
+	deathnova = { label = "DEATH NOVA", hotkey = "Q", color = Color3.fromRGB(200, 120, 255) },
+	raise = { label = "RAISE DEAD", hotkey = "R", color = Color3.fromRGB(150, 255, 140) },
 }
 
 Classes.list.Knight.abilities = { E = "spin", Q = "slam", R = "rally" }
 Classes.list.Archer.abilities = { E = "hunter", Q = "rain", R = "berserk" }
 Classes.list.Mage.abilities = { E = "nova", Q = "meteor", R = "chain" }
-Classes.list.Paladin.abilities = { E = "spin", Q = "slam", R = "rally" }
+Classes.list.Paladin.abilities = { E = "rush", Q = "consecrate", R = "aegis" }
 Classes.list.Necromancer.abilities = { E = "spin", Q = "slam", R = "rally" }
 
 function Classes.get(id)

@@ -155,8 +155,108 @@ function Swords.equipBow(character)
 	return model
 end
 
-function Swords.equipStaff(character)
+function Swords.equipGreatsword(character, tier)
 	Swords.remove(character)
+	local mount = findMount(character)
+	if not mount then
+		return nil
+	end
+
+	local sword = Config.swordForTier(tier)
+	local base = swordBase(mount, 4.8)
+	local gripOffset = mount.CFrame:Inverse() * base
+	local trailColor = sword.color:Lerp(Color3.new(1, 1, 1), 0.4)
+
+	local model = Instance.new("Model")
+	model.Name = "EquippedSword"
+	model.Parent = character
+
+	local blade = newSwordPart({
+		Name = "Blade",
+		Size = Vector3.new(0.6, 7.6, 1.9),
+		Color = sword.color,
+		Material = (tier >= 2) and Enum.Material.Neon or Enum.Material.Metal,
+		CFrame = base,
+	})
+	blade.Parent = model
+	model.PrimaryPart = blade
+
+	local guard = newSwordPart({
+		Name = "Guard",
+		Size = Vector3.new(1.3, 0.6, 4.8),
+		Color = Color3.fromRGB(232, 196, 100),
+		Material = Enum.Material.Metal,
+		CFrame = base * CFrame.new(0, -3.15, 0),
+	})
+	guard.Parent = model
+
+	local grip = newSwordPart({
+		Name = "Grip",
+		Size = Vector3.new(0.7, 2.8, 0.7),
+		Color = Color3.fromRGB(74, 48, 34),
+		Material = Enum.Material.Wood,
+		CFrame = base * CFrame.new(0, -4.5, 0),
+	})
+	grip.Parent = model
+
+	local pommel = newSwordPart({
+		Name = "Pommel",
+		Size = Vector3.new(1.1, 1.1, 1.1),
+		Color = Color3.fromRGB(232, 196, 100),
+		Material = Enum.Material.Metal,
+		CFrame = base * CFrame.new(0, -5.9, 0),
+	})
+	pommel.Parent = model
+
+	for _, part in ipairs({ guard, grip, pommel }) do
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = blade
+		weld.Part1 = part
+		weld.Parent = part
+	end
+
+	if tier >= 2 then
+		local light = Instance.new("PointLight")
+		light.Color = sword.glow
+		light.Range = 12 + tier * 4
+		light.Brightness = 0.9 + tier * 0.5
+		light.Parent = blade
+	end
+
+	local top = Instance.new("Attachment")
+	top.Name = "TrailTop"
+	top.Position = Vector3.new(0, 3.4, 0)
+	top.Parent = blade
+
+	local bottom = Instance.new("Attachment")
+	bottom.Name = "TrailBottom"
+	bottom.Position = Vector3.new(0, -3.4, 0)
+	bottom.Parent = blade
+
+	local trail = Instance.new("Trail")
+	trail.Attachment0 = top
+	trail.Attachment1 = bottom
+	trail.Lifetime = 0.18
+	trail.MinLength = 0.2
+	trail.Color = ColorSequence.new(trailColor)
+	trail.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.25),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	trail.Parent = blade
+
+	local motor = Instance.new("Motor6D")
+	motor.Name = "SwordMotor"
+	motor.Part0 = mount
+	motor.Part1 = blade
+	motor.C0 = gripOffset
+	motor.C1 = CFrame.new()
+	motor.Parent = mount
+
+	return model
+end
+
+function Swords.equipStaff(character)	Swords.remove(character)
 	local mount = findMount(character)
 	if not mount then
 		return nil

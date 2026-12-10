@@ -88,6 +88,19 @@ no armor; press **B** and pick up the next tier:
 Armor, like swords, is **per run only** - it resets when a new run starts. Your class adds its
 own HP bonus on top (see the class table above).
 
+## The Paladin (greatsword class)
+
+Equipping the Paladin swaps in a oversized greatsword (bigger blade, gold guard) - same
+3-hit combo swing, heavier look.
+
+- **E - Rapid Strikes** (12s): 7 slashes over 3 seconds, each hitting everything within
+  10 studs for ~80 damage (scaled by your boons). It roots nothing, so you can keep moving.
+- **Q - Consecration** (14s): plants holy ground for 4 seconds. Every 0.5s it damages
+  enemies inside an 11-stud circle for ~25 and heals you 15.
+- **R - Aegis** (30s): 4 seconds of damage immunity plus a 30% heal. The "I am not dying
+  here" button.
+- Passive: +200 max HP (the tankiest class) at 18 walk speed.
+
 ## The Archer (bow class)
 
 Equip the Archer at the chest and your sword is replaced with a bow.
