@@ -26,7 +26,7 @@ That is the whole game. Nothing to install, no plugins, no assets to upload.
 |--------|-------------|
 | Swing sword | Left mouse button (hold to keep swinging) |
 | Jump | `Space` (press again mid-air for a double jump) |
-| Dash | `Shift` |
+| Sprint | `Shift` (burst of speed, 3s cooldown) |
 | Sword Spin (damage everything around you) | `E` |
 | Ground Slam (leap and smash) | `Q` |
 | Rally (heal yourself) | `R` |
@@ -154,7 +154,7 @@ Equip the Archer at the chest and your sword is replaced with a bow.
 - **Q - Arrow Rain** (18s cooldown): 10-20 arrows fall from the sky around you, each hitting
   a small area on impact.
 - **R - Berserk** (26s cooldown): +40% fire rate for 10 seconds.
-- **Shift - Dash** still works.
+- **Shift - Sprint** still works.
 - The arrow damage scales with your sword tier, boons and class multiplier, so the class
   keeps up as rooms get harder.
 - On touch screens the SLASH button becomes SHOOT and fires a half-charged arrow.
@@ -172,7 +172,7 @@ Equip the Mage and your sword becomes a glowing staff.
   second later for huge area damage across 16 studs.
 - **R - Chain Lightning** (16s): a bolt jumps to up to 5 enemies, losing 15% damage per jump,
   with a visible arc between each target.
-- **Shift - Dash** still works.
+- **Shift - Sprint** still works.
 - Trade-off: the slowest class (speed 16). Everything hits hard, but getting cornered hurts.
 
 ## The Godly Sword (300 Robux)

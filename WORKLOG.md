@@ -330,3 +330,9 @@ oAttackUntil.
 - Fighters.doubleJump only fires when off the ground and the charge is ready; the charge
   refills on landing (FloorMaterial ~= Air), tracked in Fighters.update.
 - Client sends a doublejump action on Space; server validates.
+
+## 2026-12-10 — Dash renamed to Sprint
+
+- The Shift ability now reads **SPRINT** everywhere: ability button, every class hint line, and
+  the README controls table. Internal action id stays dash, so nothing about the behaviour
+  changed - it is still the 3s burst with i-frames and speed streaks.

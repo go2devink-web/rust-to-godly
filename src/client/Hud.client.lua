@@ -431,7 +431,7 @@ swingButton.Activated:Connect(function()
 end)
 
 -- hint
-local hint = makeLabel(gui, "LMB swing (3-hit combo)   -   SHIFT dash   -   E spin   -   Q slam   -   R rally", UDim2.fromOffset(760, 20), UDim2.new(0.5, 0, 1, -12), 12, MUTED)
+local hint = makeLabel(gui, "LMB swing (3-hit combo)   -   SHIFT sprint   -   E spin   -   Q slam   -   R rally", UDim2.fromOffset(760, 20), UDim2.new(0.5, 0, 1, -12), 12, MUTED)
 hint.AnchorPoint = Vector2.new(0.5, 1)
 hint.TextTransparency = 0.25
 
@@ -605,25 +605,25 @@ StateRemote.OnClientEvent:Connect(function(state)
 
 	applyClassUI(state.classId or "Knight")
 	if currentClass == "Archer" then
-		hint.Text = "Hold LMB to charge, release to shoot   -   SHIFT dash   -   E hunter's shot   -   Q arrow rain   -   R berserk   -   B weapon shop"
+		hint.Text = "Hold LMB to charge, release to shoot   -   SHIFT sprint   -   E hunter's shot   -   Q arrow rain   -   R berserk   -   B weapon shop"
 		swingButton.Text = "SHOOT"
 	elseif currentClass == "Mage" then
-		hint.Text = "Hold LMB to charge a spell, release to cast   -   SHIFT dash   -   E frost nova   -   Q meteor   -   R chain lightning   -   B weapon shop"
+		hint.Text = "Hold LMB to charge a spell, release to cast   -   SHIFT sprint   -   E frost nova   -   Q meteor   -   R chain lightning   -   B weapon shop"
 		swingButton.Text = "CAST"
 	elseif currentClass == "Paladin" then
-		hint.Text = "Greatsword combo   -   SHIFT dash   -   E rapid strikes   -   Q consecration   -   R aegis   -   B gear shop"
+		hint.Text = "Greatsword combo   -   SHIFT sprint   -   E rapid strikes   -   Q consecration   -   R aegis   -   B gear shop"
 		swingButton.Text = "SLASH"
 	elseif currentClass == "Soldier" then
-		hint.Text = "Hold LMB to fire   -   SHIFT dash   -   E frag grenade   -   Q reinforcements   -   R airstrike   -   B gear shop"
+		hint.Text = "Hold LMB to fire   -   SHIFT sprint   -   E frag grenade   -   Q reinforcements   -   R airstrike   -   B gear shop"
 		swingButton.Text = "FIRE"
 	elseif currentClass == "Necromancer" then
-		hint.Text = "Scythe combo   -   SHIFT dash   -   E scythe dash   -   Q soul harvest   -   R army of the dead   -   B gear shop"
+		hint.Text = "Scythe combo   -   SHIFT sprint   -   E scythe dash   -   Q soul harvest   -   R army of the dead   -   B gear shop"
 		swingButton.Text = "SLASH"
 	elseif currentClass == "Angelic" then
-		hint.Text = "Greatsword combo   -   SHIFT dash   -   E divine judgement (executes)   -   Q ascension   -   R divine realm   -   B gear shop"
+		hint.Text = "Greatsword combo   -   SHIFT sprint   -   E divine judgement (executes)   -   Q ascension   -   R divine realm   -   B gear shop"
 		swingButton.Text = "SLASH"
 	else
-		hint.Text = "LMB swing (3-hit combo)   -   SHIFT dash   -   E spin   -   Q slam   -   R rally   -   B gear shop"
+		hint.Text = "LMB swing (3-hit combo)   -   SHIFT sprint   -   E spin   -   Q slam   -   R rally   -   B gear shop"
 		swingButton.Text = "SLASH"
 	end
 

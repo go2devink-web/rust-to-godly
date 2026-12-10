@@ -94,7 +94,7 @@ Classes.rollable = { "Archer", "Mage", "Paladin", "Necromancer", "Soldier" }
 
 -- Which ability sits on E / Q / R for each class.
 Classes.abilityInfo = {
-	Dash = { label = "DASH", hotkey = "SHIFT", color = Color3.fromRGB(120, 210, 255) },
+	Dash = { label = "SPRINT", hotkey = "SHIFT", color = Color3.fromRGB(120, 210, 255) },
 	spin = { label = "SWORD SPIN", hotkey = "E", color = Color3.fromRGB(200, 180, 255) },
 	slam = { label = "GROUND SLAM", hotkey = "Q", color = Color3.fromRGB(255, 175, 90) },
 	rally = { label = "RALLY", hotkey = "R", color = Color3.fromRGB(140, 240, 160) },
