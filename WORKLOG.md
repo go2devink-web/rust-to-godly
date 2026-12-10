@@ -348,3 +348,10 @@ oAttackUntil.
 - HUD shows "COMBO 12x" bottom-centre, turning into "COMBO 20x - 1.5x DAMAGE" in gold at the
   cap; hidden below 2x.
 - Named hitCombo internally because comboExpire was already taken by the 3-hit sword combo.
+
+## 2026-12-10 — settings button with a combo toggle
+
+- New **SET** button in the top-right corner opens a small settings panel.
+- Only setting so far: "Combo counter ON/OFF". Turning it off hides the combo text but the
+  server-side combo and the 1.5x damage at 20x keep working - the panel says so.
+- Preference is per session (client-side only); it is not saved to the DataStore.

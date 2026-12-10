@@ -6799,6 +6799,62 @@ local comboLabel = makeLabel(gui, "", UDim2.fromOffset(640, 44), UDim2.new(0.5, 
 comboLabel.AnchorPoint = Vector2.new(0.5, 1)
 comboLabel.TextTransparency = 1
 
+-- settings button (top right) + combo visibility toggle
+local comboVisible = true
+
+local settingsButton = Instance.new("TextButton")
+settingsButton.Size = UDim2.fromOffset(46, 46)
+settingsButton.AnchorPoint = Vector2.new(1, 0)
+settingsButton.Position = UDim2.new(1, -20, 0, 16)
+settingsButton.BackgroundColor3 = STONE
+settingsButton.BackgroundTransparency = 0.15
+settingsButton.Text = "SET"
+settingsButton.TextColor3 = GOLD
+settingsButton.Font = Enum.Font.GothamBold
+settingsButton.TextSize = 13
+settingsButton.BorderSizePixel = 0
+settingsButton.Parent = gui
+corner(settingsButton, 10)
+stroke(settingsButton, GOLD, 1.3)
+
+local settingsPanel = makeFrame(gui, UDim2.fromOffset(260, 108), UDim2.new(1, -20, 0, 70), STONE, 0.04, 10)
+settingsPanel.AnchorPoint = Vector2.new(1, 0)
+stroke(settingsPanel, GOLD, 1.3)
+settingsPanel.Visible = false
+
+makeLabel(settingsPanel, "SETTINGS", UDim2.new(1, -20, 0, 20), UDim2.fromOffset(10, 6), 13, GOLD, Enum.Font.Antique)
+
+local comboSettingsLabel = makeLabel(settingsPanel, "Combo counter", UDim2.new(1, -120, 0, 24), UDim2.fromOffset(12, 34), 13, PARCHMENT)
+comboSettingsLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local comboToggle = Instance.new("TextButton")
+comboToggle.Size = UDim2.fromOffset(74, 26)
+comboToggle.Position = UDim2.new(1, -86, 0, 33)
+comboToggle.BackgroundColor3 = Color3.fromRGB(58, 44, 28)
+comboToggle.Text = "ON"
+comboToggle.TextColor3 = GREEN
+comboToggle.Font = Enum.Font.GothamBold
+comboToggle.TextSize = 12
+comboToggle.BorderSizePixel = 0
+comboToggle.Parent = settingsPanel
+corner(comboToggle, 6)
+
+local comboNote = makeLabel(settingsPanel, "Hiding it does not remove the 1.5x buff", UDim2.new(1, -24, 0, 18), UDim2.fromOffset(12, 66), 10, MUTED)
+comboNote.TextXAlignment = Enum.TextXAlignment.Left
+
+settingsButton.Activated:Connect(function()
+	settingsPanel.Visible = not settingsPanel.Visible
+end)
+
+comboToggle.Activated:Connect(function()
+	comboVisible = not comboVisible
+	comboToggle.Text = comboVisible and "ON" or "OFF"
+	comboToggle.TextColor3 = comboVisible and GREEN or MUTED
+	if not comboVisible then
+		comboLabel.TextTransparency = 1
+	end
+end)
+
 -- crosshair
 local crosshair = Instance.new("Frame")
 crosshair.Size = UDim2.fromOffset(6, 6)
@@ -7025,7 +7081,7 @@ StateRemote.OnClientEvent:Connect(function(state)
 	gearCoins.Text = "MONSTER " .. tostring(state.scrap or 0)
 
 	local combo = state.combo or 0
-	if combo >= 2 then
+	if comboVisible and combo >= 2 then
 		if combo >= 20 then
 			comboLabel.Text = "COMBO 20x   -   1.5x DAMAGE"
 			comboLabel.TextColor3 = Color3.fromRGB(255, 215, 90)
