@@ -27,6 +27,7 @@ That is the whole game. Nothing to install, no plugins, no assets to upload.
 | Swing sword | Left mouse button (hold to keep swinging) |
 | Jump | `Space` (press again mid-air for a double jump) |
 | Sprint | `Shift` (burst of speed, 3s cooldown) |
+| Shift lock | on by default, toggle with `X` or the SET panel |
 | Sword Spin (damage everything around you) | `E` |
 | Ground Slam (leap and smash) | `Q` |
 | Rally (heal yourself) | `R` |

@@ -458,7 +458,7 @@ settingsButton.Parent = gui
 corner(settingsButton, 10)
 stroke(settingsButton, GOLD, 1.3)
 
-local settingsPanel = makeFrame(gui, UDim2.fromOffset(260, 108), UDim2.new(1, -20, 0, 70), STONE, 0.04, 10)
+local settingsPanel = makeFrame(gui, UDim2.fromOffset(260, 156), UDim2.new(1, -20, 0, 70), STONE, 0.04, 10)
 settingsPanel.AnchorPoint = Vector2.new(1, 0)
 stroke(settingsPanel, GOLD, 1.3)
 settingsPanel.Visible = false
@@ -483,9 +483,42 @@ corner(comboToggle, 6)
 local comboNote = makeLabel(settingsPanel, "Hiding it does not remove the 1.5x buff", UDim2.new(1, -24, 0, 18), UDim2.fromOffset(12, 66), 10, MUTED)
 comboNote.TextXAlignment = Enum.TextXAlignment.Left
 
+-- shift lock row
+local shiftLockLabel = makeLabel(settingsPanel, "Shift lock  (X)", UDim2.new(1, -120, 0, 24), UDim2.fromOffset(12, 96), 13, PARCHMENT)
+shiftLockLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local shiftLockOn = true
+
+local shiftLockToggle = Instance.new("TextButton")
+shiftLockToggle.Size = UDim2.fromOffset(74, 26)
+shiftLockToggle.Position = UDim2.new(1, -86, 0, 95)
+shiftLockToggle.BackgroundColor3 = Color3.fromRGB(58, 44, 28)
+shiftLockToggle.Text = "ON"
+shiftLockToggle.TextColor3 = GREEN
+shiftLockToggle.Font = Enum.Font.GothamBold
+shiftLockToggle.TextSize = 12
+shiftLockToggle.BorderSizePixel = 0
+shiftLockToggle.Parent = settingsPanel
+corner(shiftLockToggle, 6)
+
+local shiftLockNote = makeLabel(settingsPanel, "Locks the camera behind you", UDim2.new(1, -24, 0, 18), UDim2.fromOffset(12, 128), 10, MUTED)
+shiftLockNote.TextXAlignment = Enum.TextXAlignment.Left
+
 settingsButton.Activated:Connect(function()
 	settingsPanel.Visible = not settingsPanel.Visible
 end)
+
+local function refreshShiftLockButton()
+	shiftLockToggle.Text = shiftLockOn and "ON" or "OFF"
+	shiftLockToggle.TextColor3 = shiftLockOn and GREEN or MUTED
+end
+
+local function toggleShiftLock()
+	shiftLockOn = not shiftLockOn
+	refreshShiftLockButton()
+end
+
+shiftLockToggle.Activated:Connect(toggleShiftLock)
 
 comboToggle.Activated:Connect(function()
 	comboVisible = not comboVisible
@@ -836,6 +869,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		gearPanel.Visible = not gearPanel.Visible
 	elseif input.KeyCode == Enum.KeyCode.C then
 		classPanel.Visible = not classPanel.Visible
+	elseif input.KeyCode == Enum.KeyCode.X then
+		toggleShiftLock()
 	end
 end)
 
@@ -874,6 +909,22 @@ end
 RunService.RenderStepped:Connect(function(dt)
 	local location = UserInputService:GetMouseLocation()
 	crosshair.Position = UDim2.fromOffset(location.X, location.Y)
+
+	-- shift lock: hold the mouse at the centre unless a panel is open
+	local shopPanel = playerGui:FindFirstChild("RustToGodlyShop")
+	local panelOpen = (shopPanel and shopPanel.Enabled)
+		or gearPanel.Visible
+		or classPanel.Visible
+		or settingsPanel.Visible
+		or cardsVisible
+
+	if shiftLockOn and not panelOpen then
+		if UserInputService.MouseBehavior ~= Enum.MouseBehavior.LockCenter then
+			UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+		end
+	elseif UserInputService.MouseBehavior ~= Enum.MouseBehavior.Default then
+		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+	end
 
 	local now = os.clock()
 	if holdFire and not cardsVisible and not shopOpen and now - lastFire > 0.07 then

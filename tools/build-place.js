@@ -43,11 +43,15 @@ function scriptItem(className, name, file) {
   ].join("\n");
 }
 
-function serviceItem(className, name, children) {
+function serviceItem(className, name, children, extraProps) {
+  const props = [`<string name="Name">${name}</string>`];
+  if (extraProps) {
+    for (const prop of extraProps) props.push(prop);
+  }
   return [
     `<Item class="${className}" referent="${nextRef()}">`,
     "<Properties>",
-    `<string name="Name">${name}</string>`,
+    ...props,
     "</Properties>",
     children.join("\n"),
     "</Item>",
@@ -75,7 +79,10 @@ const starterPlayerScripts = serviceItem("StarterPlayerScripts", "StarterPlayerS
   scriptItem("LocalScript", "Hud", FILES.hud),
 ]);
 
-const starterPlayer = serviceItem("StarterPlayer", "StarterPlayer", [starterPlayerScripts]);
+const starterPlayer = serviceItem("StarterPlayer", "StarterPlayer", [starterPlayerScripts], [
+  // custom shift lock lives in the HUD; the built-in one is bound to Shift, which is Sprint
+  '<bool name="EnableMouseLockOption">false</bool>',
+]);
 
 // --- static preview of the keep, so the place is not an empty sky in Studio ---
 // The real arena is built by World.lua at runtime; this folder is destroyed on Play.

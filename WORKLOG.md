@@ -355,3 +355,13 @@ oAttackUntil.
 - Only setting so far: "Combo counter ON/OFF". Turning it off hides the combo text but the
   server-side combo and the 1.5x damage at 20x keep working - the panel says so.
 - Preference is per session (client-side only); it is not saved to the DataStore.
+
+## 2026-12-10 — shift lock
+
+- Shift lock is ON by default: UserInputService.MouseBehavior = LockCenter, so the camera stays
+  behind the character and the cursor is pinned to the middle (aim still reads from the centre).
+- Toggle with **X** or the second row in the SET panel.
+- It releases automatically whenever a panel is open (chest, gear, class, cards, settings) so
+  the cursor is usable, then re-locks when the panel closes.
+- The place now sets StarterPlayer.EnableMouseLockOption = false, because Roblox's built-in
+  shift lock is bound to Shift and would fight with the Sprint ability.
