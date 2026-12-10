@@ -64,10 +64,22 @@ Classes.list = {
 		swingMul = 1.05,
 		weight = 10,
 	},
+	Soldier = {
+		id = "Soldier",
+		name = "Soldier",
+		rarity = "Epic",
+		color = Color3.fromRGB(140, 170, 120),
+		desc = "Modern operator. Rifle, grenades, airstrikes.",
+		hpBonus = -100,
+		speed = 22,
+		damageMul = 1,
+		swingMul = 1,
+		weight = 15,
+	},
 }
 
 -- Everything the chest can roll (Knight is the free starter).
-Classes.rollable = { "Archer", "Mage", "Paladin", "Necromancer" }
+Classes.rollable = { "Archer", "Mage", "Paladin", "Necromancer", "Soldier" }
 
 -- Which ability sits on E / Q / R for each class.
 Classes.abilityInfo = {
@@ -88,6 +100,9 @@ Classes.abilityInfo = {
 	drain = { label = "SOUL DRAIN", hotkey = "E", color = Color3.fromRGB(160, 255, 150) },
 	deathnova = { label = "DEATH NOVA", hotkey = "Q", color = Color3.fromRGB(200, 120, 255) },
 	raise = { label = "RAISE DEAD", hotkey = "R", color = Color3.fromRGB(150, 255, 140) },
+	grenade = { label = "FRAG GRENADE", hotkey = "E", color = Color3.fromRGB(255, 170, 90) },
+	reinforce = { label = "REINFORCEMENTS", hotkey = "Q", color = Color3.fromRGB(150, 200, 255) },
+	airstrike = { label = "AIRSTRIKE", hotkey = "R", color = Color3.fromRGB(255, 120, 80) },
 }
 
 Classes.list.Knight.abilities = { E = "spin", Q = "slam", R = "rally" }
@@ -95,6 +110,7 @@ Classes.list.Archer.abilities = { E = "hunter", Q = "rain", R = "berserk" }
 Classes.list.Mage.abilities = { E = "nova", Q = "meteor", R = "chain" }
 Classes.list.Paladin.abilities = { E = "rush", Q = "consecrate", R = "aegis" }
 Classes.list.Necromancer.abilities = { E = "spin", Q = "slam", R = "rally" }
+Classes.list.Soldier.abilities = { E = "grenade", Q = "reinforce", R = "airstrike" }
 
 function Classes.get(id)
 	return Classes.list[id]
@@ -119,10 +135,15 @@ function Classes.roll(rng)
 end
 
 function Classes.oddsText()
+	local total = 0
+	for _, id in ipairs(Classes.rollable) do
+		total = total + Classes.list[id].weight
+	end
+
 	local parts = {}
 	for _, id in ipairs(Classes.rollable) do
 		local def = Classes.list[id]
-		parts[#parts + 1] = def.name .. " " .. def.weight .. "%"
+		parts[#parts + 1] = def.name .. " " .. math.floor(def.weight / total * 100 + 0.5) .. "%"
 	end
 	return table.concat(parts, "   -   ")
 end

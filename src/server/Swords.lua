@@ -10,6 +10,9 @@ local Swords = {}
 
 local swings = {}
 
+local GUNMETAL_RIFLE = Color3.fromRGB(44, 46, 48)
+local OLIVE_RIFLE = Color3.fromRGB(66, 78, 52)
+
 local function newSwordPart(props)
 	local p = Instance.new("Part")
 	p.Anchored = false
@@ -250,6 +253,96 @@ function Swords.equipGreatsword(character, tier)
 	motor.Part0 = mount
 	motor.Part1 = blade
 	motor.C0 = gripOffset
+	motor.C1 = CFrame.new()
+	motor.Parent = mount
+
+	return model
+end
+
+function Swords.equipRifle(character)
+	Swords.remove(character)
+	local mount = findMount(character)
+	if not mount then
+		return nil
+	end
+
+	local basePosition = mount.CFrame.Position
+		+ mount.CFrame.LookVector * 1.6
+		+ mount.CFrame.RightVector * 0.85
+		+ Vector3.new(0, 1.1, 0)
+	local base = CFrame.new(basePosition) * CFrame.Angles(0, math.rad(-90), 0)
+
+	local model = Instance.new("Model")
+	model.Name = "EquippedRifle"
+	model.Parent = character
+
+	local receiver = newSwordPart({
+		Name = "Receiver",
+		Size = Vector3.new(0.35, 0.42, 1.9),
+		Color = GUNMETAL_RIFLE,
+		Material = Enum.Material.Metal,
+		CFrame = base,
+	})
+	receiver.Parent = model
+	model.PrimaryPart = receiver
+
+	local barrel = newSwordPart({
+		Name = "Barrel",
+		Size = Vector3.new(0.16, 0.16, 1.7),
+		Color = GUNMETAL_RIFLE,
+		Material = Enum.Material.Metal,
+		CFrame = base * CFrame.new(0, 0.06, -1.7),
+	})
+	barrel.Parent = model
+
+	local stock = newSwordPart({
+		Name = "Stock",
+		Size = Vector3.new(0.3, 0.36, 1.0),
+		Color = OLIVE_RIFLE,
+		Material = Enum.Material.SmoothPlastic,
+		CFrame = base * CFrame.new(0, -0.06, 1.2),
+	})
+	stock.Parent = model
+
+	local magazine = newSwordPart({
+		Name = "Magazine",
+		Size = Vector3.new(0.24, 0.72, 0.34),
+		Color = GUNMETAL_RIFLE,
+		Material = Enum.Material.Metal,
+		CFrame = base * CFrame.new(0, -0.46, 0.15) * CFrame.Angles(math.rad(8), 0, 0),
+	})
+	magazine.Parent = model
+
+	local gripPart = newSwordPart({
+		Name = "Grip",
+		Size = Vector3.new(0.2, 0.5, 0.24),
+		Color = GUNMETAL_RIFLE,
+		Material = Enum.Material.SmoothPlastic,
+		CFrame = base * CFrame.new(0, -0.38, 0.62),
+	})
+	gripPart.Parent = model
+
+	local scope = newSwordPart({
+		Name = "Scope",
+		Size = Vector3.new(0.18, 0.18, 0.55),
+		Color = GUNMETAL_RIFLE,
+		Material = Enum.Material.Metal,
+		CFrame = base * CFrame.new(0, 0.32, -0.2),
+	})
+	scope.Parent = model
+
+	for _, part in ipairs({ barrel, stock, magazine, gripPart, scope }) do
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = receiver
+		weld.Part1 = part
+		weld.Parent = part
+	end
+
+	local motor = Instance.new("Motor6D")
+	motor.Name = "GunMotor"
+	motor.Part0 = mount
+	motor.Part1 = receiver
+	motor.C0 = mount.CFrame:Inverse() * base
 	motor.C1 = CFrame.new()
 	motor.Parent = mount
 

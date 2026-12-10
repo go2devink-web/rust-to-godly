@@ -52,7 +52,7 @@ Beating the boss awards **120 coins**, saved to your account. There is a chest n
 pad - walk up to it and press **E** (or tap the prompt) to open the class reel.
 
 - A roll costs **75 coins** and spins a left-to-right reel that lands on a class.
-- Odds are shown in the panel: Archer 40%, Mage 30%, Paladin 20%, Necromancer 10%.
+- Odds are shown in the panel: Archer 35%, Mage 26%, Paladin 17%, Soldier 13%, Necromancer 9%.
 - A class you already own pays back **25 coins**, so repeats are not a total loss.
 
 | Class | Rarity | HP bonus (500 base) | Speed | Damage | Swing |
@@ -62,6 +62,7 @@ pad - walk up to it and press **E** (or tap the prompt) to open the class reel.
 | Mage | Rare | +100 (600 HP) | 16 | 1.3x | 0.85x slower |
 | Paladin | Epic | +200 (700 HP) | 18 | 1.05x | 0.95x |
 | Necromancer | Legendary | +50 (550 HP) | 21 | 1.45x | 1.05x |
+| Soldier | Epic | -100 (400 HP) | 22 | 1.0x | 1.0x |
 
 - Any owned class can be equipped from the panel; your choice saves and applies to the
   next run (health, walk speed, damage and swing speed).
@@ -100,6 +101,18 @@ Equipping the Paladin swaps in a oversized greatsword (bigger blade, gold guard)
 - **R - Aegis** (30s): 4 seconds of damage immunity plus a 30% heal. The "I am not dying
   here" button.
 - Passive: +200 max HP (the tankiest class) at 18 walk speed.
+
+## The Soldier (modern class)
+
+The joke class: a modern operator in a medieval keep. Olive gear, rifle, grenades.
+
+- **M1 - rifle:** hold to fire. Tracers fly at 220 studs/s for about half a sword hit each,
+  roughly 6 shots a second. No ammo, no reload.
+- **E - Frag Grenade** (10s): arcs 14 studs ahead, 2 second fuse, 6-stud blast for 2x damage.
+- **Q - Reinforcements** (30s): two paratroopers drop from the sky and fight for **4 seconds**.
+  While they are out **your gun is disabled** - you call them in, they do the shooting.
+- **R - Airstrike** (40s): five bombs fall in a line ahead of you, 9-stud blast each, 3x damage.
+- Passive: fastest class (speed 22), weakest health (-100 HP), so 400 base before armor.
 
 ## The Archer (bow class)
 

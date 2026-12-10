@@ -11,6 +11,7 @@ local Swords = require(script.Parent.Swords)
 local Fighters = require(script.Parent.Fighters)
 local PlayerData = require(script.Parent.PlayerData)
 local Shots = require(script.Parent.Shots)
+local Servants = require(script.Parent.Servants)
 local Classes = require(ReplicatedStorage:WaitForChild("Classes"))
 
 Players.CharacterAutoLoads = false
@@ -18,6 +19,7 @@ Players.CharacterAutoLoads = false
 local arena = World.build()
 Enemies.init(workspace)
 Shots.init(workspace)
+Servants.init(workspace)
 
 local remotes = Instance.new("Folder")
 remotes.Name = "Remotes"
@@ -195,6 +197,8 @@ local function startLobby()
 	room = 0
 	resetRoomState()
 	Enemies.clear()
+	Servants.clear()
+	Servants.clear()
 	World.setBossMode(false)
 	World.setRoom(0)
 	Cards:FireAllClients({})
@@ -214,6 +218,7 @@ local function startRoom()
 	timeLeft = 0
 	resetRoomState()
 	Enemies.clear()
+	Servants.clear()
 	queue = buildQueue(room)
 	World.setRoom(room)
 	World.setBossMode(room >= Config.MaxRooms)
@@ -221,7 +226,7 @@ local function startRoom()
 	for _, player in ipairs(Players:GetPlayers()) do
 		local fighter = Fighters.get(player)
 		if fighter then
-			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0 }
+			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0 }
 			Fighters.revive(player)
 			teleportPlayer(player)
 		end
@@ -379,8 +384,16 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 		end
 	end
 
+	if (fighter.noAttackUntil or 0) > now then
+		if action == "swing" or action == "shoot" then
+			return
+		end
+	end
+
 	if action == "swing" then
-		if not isArcher and not isMage then
+		if fighter.classId == "Soldier" then
+			Fighters.rifle(player, dir)
+		elseif not isArcher and not isMage then
 			Fighters.swing(player, dir)
 		end
 	elseif action == "shoot" then
@@ -416,6 +429,12 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 			Fighters.consecrate(player)
 		elseif action == "aegis" then
 			Fighters.aegis(player)
+		elseif action == "grenade" then
+			Fighters.grenade(player, dir)
+		elseif action == "reinforce" then
+			Fighters.reinforce(player)
+		elseif action == "airstrike" then
+			Fighters.airstrike(player, dir)
 		end
 	end
 end)
@@ -602,6 +621,7 @@ RunService.Heartbeat:Connect(function(dt)
 
 		Enemies.update(dt)
 		Shots.update(dt)
+		Servants.update(dt)
 
 		if #Players:GetPlayers() > 0 and queueIndex > #queue and Enemies.count() == 0 then
 			roomCleared()

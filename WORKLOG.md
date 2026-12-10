@@ -245,3 +245,19 @@ being covered by the browser during checks, so only successful place loading is 
   class checks, so each class can only fire its own kit.
 - Necromancer is still on the sword kit and keeps E spin / Q slam / R rally until its own
   pass. Servants.lua (summoned skeleton servants) is written but not wired into the build.
+
+## 2026-12-10 — Soldier class
+
+- New class: Soldier (Epic, weight 15). Adds a fifth rollable class to the chest; odds are
+  now computed as real percentages instead of raw weights.
+- Swords.equipRifle: part-built rifle (receiver, barrel, stock, magazine, grip, scope) on a
+  Motor6D, held at the chest.
+- M1 fires fast projectiles (220 speed, half a sword hit, 0.16s between shots).
+- E Frag Grenade: tweened throw, 2.2s fuse, 6-stud blast, 10s cooldown.
+- Q Reinforcements: two paratrooper allies (Servants.spawn(..., "soldier")) with canopy
+  drop, rifle tracers and 4s lifetime. The caster's attacks are disabled for those 4s via
+  
+oAttackUntil.
+- R Airstrike: five delayed meteors in a line ahead, 9-stud blasts, 40s cooldown.
+- Servants.lua is now wired into the game (init, update, clear on room reset) and supports
+  both bone servants (melee) and soldiers (ranged).

@@ -1,13 +1,13 @@
 <roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
-<Item class="Workspace" referent="RBX36">
+<Item class="Workspace" referent="RBX37">
 <Properties>
 <string name="Name">Workspace</string>
 </Properties>
-<Item class="Folder" referent="RBX34">
+<Item class="Folder" referent="RBX35">
 <Properties>
 <string name="Name">ArenaPreview</string>
 </Properties>
-<Item class="Part" referent="RBX15">
+<Item class="Part" referent="RBX16">
 <Properties>
 <string name="Name">Courtyard</string>
 <bool name="Anchored">true</bool>
@@ -16,7 +16,7 @@
 <Color3uint8 name="Color3uint8">5396572</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX16">
+<Item class="Part" referent="RBX17">
 <Properties>
 <string name="Name">Wall</string>
 <bool name="Anchored">true</bool>
@@ -25,7 +25,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX17">
+<Item class="Part" referent="RBX18">
 <Properties>
 <string name="Name">Wall</string>
 <bool name="Anchored">true</bool>
@@ -34,7 +34,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX18">
+<Item class="Part" referent="RBX19">
 <Properties>
 <string name="Name">Wall</string>
 <bool name="Anchored">true</bool>
@@ -43,7 +43,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX19">
+<Item class="Part" referent="RBX20">
 <Properties>
 <string name="Name">Wall</string>
 <bool name="Anchored">true</bool>
@@ -52,7 +52,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX20">
+<Item class="Part" referent="RBX21">
 <Properties>
 <string name="Name">Tower</string>
 <bool name="Anchored">true</bool>
@@ -61,7 +61,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX21">
+<Item class="Part" referent="RBX22">
 <Properties>
 <string name="Name">Tower</string>
 <bool name="Anchored">true</bool>
@@ -70,7 +70,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX22">
+<Item class="Part" referent="RBX23">
 <Properties>
 <string name="Name">Tower</string>
 <bool name="Anchored">true</bool>
@@ -79,7 +79,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX23">
+<Item class="Part" referent="RBX24">
 <Properties>
 <string name="Name">Tower</string>
 <bool name="Anchored">true</bool>
@@ -88,7 +88,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX24">
+<Item class="Part" referent="RBX25">
 <Properties>
 <string name="Name">Gate</string>
 <bool name="Anchored">true</bool>
@@ -98,7 +98,7 @@
 <float name="Transparency">0.15</float>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX25">
+<Item class="Part" referent="RBX26">
 <Properties>
 <string name="Name">Gate</string>
 <bool name="Anchored">true</bool>
@@ -108,7 +108,7 @@
 <float name="Transparency">0.15</float>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX26">
+<Item class="Part" referent="RBX27">
 <Properties>
 <string name="Name">Gate</string>
 <bool name="Anchored">true</bool>
@@ -118,7 +118,7 @@
 <float name="Transparency">0.15</float>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX27">
+<Item class="Part" referent="RBX28">
 <Properties>
 <string name="Name">Gate</string>
 <bool name="Anchored">true</bool>
@@ -128,7 +128,7 @@
 <float name="Transparency">0.15</float>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX28">
+<Item class="Part" referent="RBX29">
 <Properties>
 <string name="Name">Pillar</string>
 <bool name="Anchored">true</bool>
@@ -137,7 +137,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX29">
+<Item class="Part" referent="RBX30">
 <Properties>
 <string name="Name">Pillar</string>
 <bool name="Anchored">true</bool>
@@ -146,7 +146,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX30">
+<Item class="Part" referent="RBX31">
 <Properties>
 <string name="Name">Pillar</string>
 <bool name="Anchored">true</bool>
@@ -155,7 +155,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX31">
+<Item class="Part" referent="RBX32">
 <Properties>
 <string name="Name">Pillar</string>
 <bool name="Anchored">true</bool>
@@ -164,7 +164,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX32">
+<Item class="Part" referent="RBX33">
 <Properties>
 <string name="Name">Brazier</string>
 <bool name="Anchored">true</bool>
@@ -173,7 +173,7 @@
 <Color3uint8 name="Color3uint8">2106408</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX33">
+<Item class="Part" referent="RBX34">
 <Properties>
 <string name="Name">SpawnPad</string>
 <bool name="Anchored">true</bool>
@@ -183,7 +183,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Camera" referent="RBX35">
+<Item class="Camera" referent="RBX36">
 <Properties>
 <string name="Name">Camera</string>
 <float name="FieldOfView">68</float>
@@ -191,7 +191,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Lighting" referent="RBX37">
+<Item class="Lighting" referent="RBX38">
 <Properties>
 <string name="Name">Lighting</string>
 </Properties>
@@ -640,10 +640,22 @@ Classes.list = {
 		swingMul = 1.05,
 		weight = 10,
 	},
+	Soldier = {
+		id = "Soldier",
+		name = "Soldier",
+		rarity = "Epic",
+		color = Color3.fromRGB(140, 170, 120),
+		desc = "Modern operator. Rifle, grenades, airstrikes.",
+		hpBonus = -100,
+		speed = 22,
+		damageMul = 1,
+		swingMul = 1,
+		weight = 15,
+	},
 }
 
 -- Everything the chest can roll (Knight is the free starter).
-Classes.rollable = { "Archer", "Mage", "Paladin", "Necromancer" }
+Classes.rollable = { "Archer", "Mage", "Paladin", "Necromancer", "Soldier" }
 
 -- Which ability sits on E / Q / R for each class.
 Classes.abilityInfo = {
@@ -664,6 +676,9 @@ Classes.abilityInfo = {
 	drain = { label = "SOUL DRAIN", hotkey = "E", color = Color3.fromRGB(160, 255, 150) },
 	deathnova = { label = "DEATH NOVA", hotkey = "Q", color = Color3.fromRGB(200, 120, 255) },
 	raise = { label = "RAISE DEAD", hotkey = "R", color = Color3.fromRGB(150, 255, 140) },
+	grenade = { label = "FRAG GRENADE", hotkey = "E", color = Color3.fromRGB(255, 170, 90) },
+	reinforce = { label = "REINFORCEMENTS", hotkey = "Q", color = Color3.fromRGB(150, 200, 255) },
+	airstrike = { label = "AIRSTRIKE", hotkey = "R", color = Color3.fromRGB(255, 120, 80) },
 }
 
 Classes.list.Knight.abilities = { E = "spin", Q = "slam", R = "rally" }
@@ -671,6 +686,7 @@ Classes.list.Archer.abilities = { E = "hunter", Q = "rain", R = "berserk" }
 Classes.list.Mage.abilities = { E = "nova", Q = "meteor", R = "chain" }
 Classes.list.Paladin.abilities = { E = "rush", Q = "consecrate", R = "aegis" }
 Classes.list.Necromancer.abilities = { E = "spin", Q = "slam", R = "rally" }
+Classes.list.Soldier.abilities = { E = "grenade", Q = "reinforce", R = "airstrike" }
 
 function Classes.get(id)
 	return Classes.list[id]
@@ -695,10 +711,15 @@ function Classes.roll(rng)
 end
 
 function Classes.oddsText()
+	local total = 0
+	for _, id in ipairs(Classes.rollable) do
+		total = total + Classes.list[id].weight
+	end
+
 	local parts = {}
 	for _, id in ipairs(Classes.rollable) do
 		local def = Classes.list[id]
-		parts[#parts + 1] = def.name .. " " .. def.weight .. "%"
+		parts[#parts + 1] = def.name .. " " .. math.floor(def.weight / total * 100 + 0.5) .. "%"
 	end
 	return table.concat(parts, "   -   ")
 end
@@ -708,7 +729,7 @@ return Classes
 </Properties>
 </Item>
 </Item>
-<Item class="ServerScriptService" referent="RBX11">
+<Item class="ServerScriptService" referent="RBX12">
 <Properties>
 <string name="Name">ServerScriptService</string>
 </Properties>
@@ -728,6 +749,7 @@ local Swords = require(script.Parent.Swords)
 local Fighters = require(script.Parent.Fighters)
 local PlayerData = require(script.Parent.PlayerData)
 local Shots = require(script.Parent.Shots)
+local Servants = require(script.Parent.Servants)
 local Classes = require(ReplicatedStorage:WaitForChild("Classes"))
 
 Players.CharacterAutoLoads = false
@@ -735,6 +757,7 @@ Players.CharacterAutoLoads = false
 local arena = World.build()
 Enemies.init(workspace)
 Shots.init(workspace)
+Servants.init(workspace)
 
 local remotes = Instance.new("Folder")
 remotes.Name = "Remotes"
@@ -912,6 +935,8 @@ local function startLobby()
 	room = 0
 	resetRoomState()
 	Enemies.clear()
+	Servants.clear()
+	Servants.clear()
 	World.setBossMode(false)
 	World.setRoom(0)
 	Cards:FireAllClients({})
@@ -931,6 +956,7 @@ local function startRoom()
 	timeLeft = 0
 	resetRoomState()
 	Enemies.clear()
+	Servants.clear()
 	queue = buildQueue(room)
 	World.setRoom(room)
 	World.setBossMode(room >= Config.MaxRooms)
@@ -938,7 +964,7 @@ local function startRoom()
 	for _, player in ipairs(Players:GetPlayers()) do
 		local fighter = Fighters.get(player)
 		if fighter then
-			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0 }
+			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0 }
 			Fighters.revive(player)
 			teleportPlayer(player)
 		end
@@ -1096,8 +1122,16 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 		end
 	end
 
+	if (fighter.noAttackUntil or 0) > now then
+		if action == "swing" or action == "shoot" then
+			return
+		end
+	end
+
 	if action == "swing" then
-		if not isArcher and not isMage then
+		if fighter.classId == "Soldier" then
+			Fighters.rifle(player, dir)
+		elseif not isArcher and not isMage then
 			Fighters.swing(player, dir)
 		end
 	elseif action == "shoot" then
@@ -1133,6 +1167,12 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 			Fighters.consecrate(player)
 		elseif action == "aegis" then
 			Fighters.aegis(player)
+		elseif action == "grenade" then
+			Fighters.grenade(player, dir)
+		elseif action == "reinforce" then
+			Fighters.reinforce(player)
+		elseif action == "airstrike" then
+			Fighters.airstrike(player, dir)
 		end
 	end
 end)
@@ -1319,6 +1359,7 @@ RunService.Heartbeat:Connect(function(dt)
 
 		Enemies.update(dt)
 		Shots.update(dt)
+		Servants.update(dt)
 
 		if #Players:GetPlayers() > 0 and queueIndex > #queue and Enemies.count() == 0 then
 			roomCleared()
@@ -2829,6 +2870,9 @@ local Swords = {}
 
 local swings = {}
 
+local GUNMETAL_RIFLE = Color3.fromRGB(44, 46, 48)
+local OLIVE_RIFLE = Color3.fromRGB(66, 78, 52)
+
 local function newSwordPart(props)
 	local p = Instance.new("Part")
 	p.Anchored = false
@@ -3069,6 +3113,96 @@ function Swords.equipGreatsword(character, tier)
 	motor.Part0 = mount
 	motor.Part1 = blade
 	motor.C0 = gripOffset
+	motor.C1 = CFrame.new()
+	motor.Parent = mount
+
+	return model
+end
+
+function Swords.equipRifle(character)
+	Swords.remove(character)
+	local mount = findMount(character)
+	if not mount then
+		return nil
+	end
+
+	local basePosition = mount.CFrame.Position
+		+ mount.CFrame.LookVector * 1.6
+		+ mount.CFrame.RightVector * 0.85
+		+ Vector3.new(0, 1.1, 0)
+	local base = CFrame.new(basePosition) * CFrame.Angles(0, math.rad(-90), 0)
+
+	local model = Instance.new("Model")
+	model.Name = "EquippedRifle"
+	model.Parent = character
+
+	local receiver = newSwordPart({
+		Name = "Receiver",
+		Size = Vector3.new(0.35, 0.42, 1.9),
+		Color = GUNMETAL_RIFLE,
+		Material = Enum.Material.Metal,
+		CFrame = base,
+	})
+	receiver.Parent = model
+	model.PrimaryPart = receiver
+
+	local barrel = newSwordPart({
+		Name = "Barrel",
+		Size = Vector3.new(0.16, 0.16, 1.7),
+		Color = GUNMETAL_RIFLE,
+		Material = Enum.Material.Metal,
+		CFrame = base * CFrame.new(0, 0.06, -1.7),
+	})
+	barrel.Parent = model
+
+	local stock = newSwordPart({
+		Name = "Stock",
+		Size = Vector3.new(0.3, 0.36, 1.0),
+		Color = OLIVE_RIFLE,
+		Material = Enum.Material.SmoothPlastic,
+		CFrame = base * CFrame.new(0, -0.06, 1.2),
+	})
+	stock.Parent = model
+
+	local magazine = newSwordPart({
+		Name = "Magazine",
+		Size = Vector3.new(0.24, 0.72, 0.34),
+		Color = GUNMETAL_RIFLE,
+		Material = Enum.Material.Metal,
+		CFrame = base * CFrame.new(0, -0.46, 0.15) * CFrame.Angles(math.rad(8), 0, 0),
+	})
+	magazine.Parent = model
+
+	local gripPart = newSwordPart({
+		Name = "Grip",
+		Size = Vector3.new(0.2, 0.5, 0.24),
+		Color = GUNMETAL_RIFLE,
+		Material = Enum.Material.SmoothPlastic,
+		CFrame = base * CFrame.new(0, -0.38, 0.62),
+	})
+	gripPart.Parent = model
+
+	local scope = newSwordPart({
+		Name = "Scope",
+		Size = Vector3.new(0.18, 0.18, 0.55),
+		Color = GUNMETAL_RIFLE,
+		Material = Enum.Material.Metal,
+		CFrame = base * CFrame.new(0, 0.32, -0.2),
+	})
+	scope.Parent = model
+
+	for _, part in ipairs({ barrel, stock, magazine, gripPart, scope }) do
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = receiver
+		weld.Part1 = part
+		weld.Parent = part
+	end
+
+	local motor = Instance.new("Motor6D")
+	motor.Name = "GunMotor"
+	motor.Part0 = mount
+	motor.Part1 = receiver
+	motor.C0 = mount.CFrame:Inverse() * base
 	motor.C1 = CFrame.new()
 	motor.Parent = mount
 
@@ -3334,6 +3468,7 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Upgrades = require(ReplicatedStorage:WaitForChild("Upgrades"))
 local Classes = require(ReplicatedStorage:WaitForChild("Classes"))
+local Servants = require(script.Parent.Servants)
 local Swords = require(script.Parent.Swords)
 local Enemies = require(script.Parent.Enemies)
 local Shots = require(script.Parent.Shots)
@@ -3405,6 +3540,8 @@ local function refreshWeapon(player)
 		Swords.equipStaff(character)
 	elseif f.classId == "Paladin" then
 		Swords.equipGreatsword(character, Fighters.tierFor(player))
+	elseif f.classId == "Soldier" then
+		Swords.equipRifle(character)
 	else
 		Swords.equip(character, Fighters.tierFor(player))
 	end
@@ -3507,12 +3644,13 @@ function Fighters.setup(player)
 		nextSwing = 0,
 		berserkUntil = 0,
 		scrap = 0,
+		noAttackUntil = 0,
 		invulnUntil = 0,
 		spinningUntil = 0,
 		nextSpinTick = 0,
 		down = false,
 		downUntil = 0,
-		cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0 },
+		cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0 },
 	}
 	fighters[player] = f
 
@@ -3526,7 +3664,7 @@ function Fighters.setup(player)
 		if fighter then
 			fighter.nextSwing = 0
 			fighter.spinningUntil = 0
-			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0 }
+			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0 }
 		end
 	end)
 
@@ -4309,6 +4447,183 @@ function Fighters.aegis(player)
 	end
 end
 
+-- ------------------------------ soldier kit ------------------------------
+function Fighters.rifle(player, dir)
+	local f = fighters[player]
+	if not f or f.classId ~= "Soldier" then
+		return
+	end
+	local now = os.clock()
+	if now < f.nextSwing then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	f.nextSwing = now + 0.16
+
+	local aim = root.CFrame.LookVector
+	if dir and dir.Magnitude > 0.1 then
+		aim = dir.Unit
+	end
+	root.CFrame = CFrame.lookAt(root.Position, root.Position + Vector3.new(aim.X, 0, aim.Z))
+
+	local sword = Fighters.swordFor(player)
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * 0.5
+	Shots.spawn(player, root.Position + aim * 2 + Vector3.new(0, 1.3, 0), aim, {
+		speed = 220,
+		damage = damage,
+		radius = 0.9,
+		color = Color3.fromRGB(255, 240, 180),
+		life = 1.2,
+		size = Vector3.new(0.14, 0.14, 2.2),
+	})
+end
+
+function Fighters.grenade(player, dir)
+	local f = fighters[player]
+	if not f or f.classId ~= "Soldier" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Grenade or 0) > now then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	f.cooldowns.Grenade = now + 10
+
+	local aim = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+	if dir and dir.Magnitude > 0.1 then
+		aim = Vector3.new(dir.X, 0, dir.Z)
+	end
+	if aim.Magnitude < 0.01 then
+		aim = Vector3.new(0, 0, 1)
+	end
+	aim = aim.Unit
+
+	local target = Vector3.new(root.Position.X, 1.2, root.Position.Z) + aim * 14
+	local sword = Fighters.swordFor(player)
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * 2
+
+	local grenade = Instance.new("Part")
+	grenade.Shape = Enum.PartType.Ball
+	grenade.Size = Vector3.new(0.7, 0.7, 0.7)
+	grenade.Color = Color3.fromRGB(60, 74, 50)
+	grenade.Material = Enum.Material.Metal
+	grenade.Anchored = true
+	grenade.CanCollide = false
+	grenade.CanQuery = false
+	grenade.CanTouch = false
+	grenade.Position = root.Position + aim * 2 + Vector3.new(0, 1.5, 0)
+	grenade.Parent = workspace
+
+	TweenService:Create(grenade, TweenInfo.new(0.75, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Position = target + Vector3.new(0, 1, 0),
+	}):Play()
+
+	task.delay(2.2, function()
+		if grenade.Parent then
+			grenade:Destroy()
+		end
+		Enemies.damageInRadius(target, 6, damage, player)
+		local burst = Instance.new("Part")
+		burst.Shape = Enum.PartType.Ball
+		burst.Anchored = true
+		burst.CanCollide = false
+		burst.CanQuery = false
+		burst.CanTouch = false
+		burst.Material = Enum.Material.Neon
+		burst.Color = Color3.fromRGB(255, 170, 90)
+		burst.Transparency = 0.25
+		burst.Size = Vector3.new(4, 4, 4)
+		burst.Position = target
+		burst.Parent = workspace
+		TweenService:Create(burst, TweenInfo.new(0.3), {
+			Size = Vector3.new(14, 14, 14),
+			Transparency = 1,
+		}):Play()
+		task.delay(0.35, function()
+			if burst.Parent then
+				burst:Destroy()
+			end
+		end)
+	end)
+end
+
+function Fighters.reinforce(player)
+	local f = fighters[player]
+	if not f or f.classId ~= "Soldier" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Reinforce or 0) > now then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	f.cooldowns.Reinforce = now + 30
+	f.noAttackUntil = now + 4
+
+	local sword = Fighters.swordFor(player)
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * 0.7
+	for i = 1, 2 do
+		local angle = (i / 2) * math.pi * 2
+		Servants.spawn(player, root.Position + Vector3.new(math.cos(angle) * 6, 0, math.sin(angle) * 6), damage, 4, "soldier")
+	end
+
+	if Fighters.toastRemote then
+		Fighters.toastRemote:FireClient(player, "REINFORCEMENTS INBOUND - your gun is down for 4s")
+	end
+end
+
+function Fighters.airstrike(player, dir)
+	local f = fighters[player]
+	if not f or f.classId ~= "Soldier" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Airstrike or 0) > now then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	f.cooldowns.Airstrike = now + 40
+
+	local aim = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+	if dir and dir.Magnitude > 0.1 then
+		aim = Vector3.new(dir.X, 0, dir.Z)
+	end
+	if aim.Magnitude < 0.01 then
+		aim = Vector3.new(0, 0, 1)
+	end
+	aim = aim.Unit
+
+	local sword = Fighters.swordFor(player)
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * 3
+	local base = Vector3.new(root.Position.X, 1.5, root.Position.Z)
+
+	for i = 1, 5 do
+		local point = base + aim * (10 + i * 5)
+		Shots.spawnMeteor(player, point, 2 + i * 0.12, 9, damage)
+	end
+
+	if Fighters.toastRemote then
+		Fighters.toastRemote:FireClient(player, "AIRSTRIKE INBOUND")
+	end
+end
+
 function Fighters.dash(player, dir)
 	local f = fighters[player]
 	if not f then
@@ -4538,7 +4853,7 @@ end
 function Fighters.cooldowns(player)
 	local f = fighters[player]
 	local now = os.clock()
-	local out = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0 }
+	local out = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0 }
 	if not f then
 		return out
 	end
@@ -4584,7 +4899,7 @@ function Fighters.resetAll()
 		f.spinningUntil = 0
 		f.down = false
 		f.downUntil = 0
-		f.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0 }
+		f.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0 }
 
 		local humanoid, character = getHumanoid(player)
 		if humanoid and character then
@@ -4867,6 +5182,309 @@ return Shots
 </Item>
 <Item class="ModuleScript" referent="RBX10">
 <Properties>
+<string name="Name">Servants</string>
+<ProtectedString name="Source"><![CDATA[-- Summoned allies: necromancer bone servants (melee) and soldier reinforcements (rifle).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Enemies = require(script.Parent.Enemies)
+
+local Servants = {}
+
+local list = {}
+local folder = nil
+local rng = Random.new(5150)
+
+local BONE = Color3.fromRGB(234, 230, 210)
+local BONE_DARK = Color3.fromRGB(210, 206, 188)
+local OLIVE = Color3.fromRGB(78, 92, 60)
+local OLIVE_DARK = Color3.fromRGB(52, 62, 40)
+local GUNMETAL = Color3.fromRGB(44, 46, 48)
+
+function Servants.init(parent)
+	if folder then
+		folder:Destroy()
+	end
+	folder = Instance.new("Folder")
+	folder.Name = "Servants"
+	folder.Parent = parent
+	list = {}
+end
+
+local function newPart(name, size, color, material, transparency)
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.Anchored = false
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Massless = true
+	p.Material = material or Enum.Material.Slate
+	p.Color = color
+	p.Transparency = transparency or 0
+	p.Parent = folder
+	return p
+end
+
+local function weldTo(root, part)
+	part.CFrame = root.CFrame
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = root
+	weld.Part1 = part
+	weld.Parent = part
+end
+
+local function buildBoneServant(model, position)
+	local skull = newPart("Skull", Vector3.new(1.3, 1.3, 1.3), BONE)
+	skull.CFrame = CFrame.new(position + Vector3.new(0, 4, 0))
+	skull.Parent = model
+	model.PrimaryPart = skull
+
+	local jaw = newPart("Jaw", Vector3.new(1.0, 0.4, 0.9), BONE_DARK)
+	jaw.CFrame = skull.CFrame * CFrame.new(0, -0.7, -0.1)
+	jaw.Parent = model
+	weldTo(skull, jaw)
+
+	local body = newPart("Body", Vector3.new(1.5, 1.8, 1.1), BONE_DARK)
+	body.CFrame = skull.CFrame * CFrame.new(0, -1.9, 0)
+	body.Parent = model
+	weldTo(skull, body)
+
+	for _, side in ipairs({ -1, 1 }) do
+		local eye = newPart("Eye", Vector3.new(0.28, 0.28, 0.16), Color3.fromRGB(150, 255, 140), Enum.Material.Neon)
+		eye.CFrame = skull.CFrame * CFrame.new(side * 0.3, 0.12, -0.66)
+		eye.Parent = model
+		weldTo(skull, eye)
+	end
+
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(150, 255, 140)
+	light.Range = 16
+	light.Brightness = 1.4
+	light.Parent = skull
+
+	return skull
+end
+
+local function buildSoldier(model, position)
+	local torso = newPart("Torso", Vector3.new(1.6, 1.8, 1.0), OLIVE)
+	torso.CFrame = CFrame.new(position + Vector3.new(0, 3.4, 0))
+	torso.Parent = model
+	model.PrimaryPart = torso
+
+	local helmet = newPart("Helmet", Vector3.new(1.3, 0.8, 1.3), OLIVE_DARK, Enum.Material.Metal)
+	helmet.CFrame = torso.CFrame * CFrame.new(0, 1.25, 0)
+	helmet.Parent = model
+	weldTo(torso, helmet)
+
+	local visor = newPart("Visor", Vector3.new(1.0, 0.22, 0.2), Color3.fromRGB(30, 34, 30), Enum.Material.SmoothPlastic)
+	visor.CFrame = torso.CFrame * CFrame.new(0, 1.2, -0.62)
+	visor.Parent = model
+	weldTo(torso, visor)
+
+	local legL = newPart("LegL", Vector3.new(0.55, 1.6, 0.55), OLIVE_DARK)
+	legL.CFrame = torso.CFrame * CFrame.new(-0.4, -1.6, 0)
+	legL.Parent = model
+	weldTo(torso, legL)
+
+	local legR = newPart("LegR", Vector3.new(0.55, 1.6, 0.55), OLIVE_DARK)
+	legR.CFrame = torso.CFrame * CFrame.new(0.4, -1.6, 0)
+	legR.Parent = model
+	weldTo(torso, legR)
+
+	local rifle = newPart("Rifle", Vector3.new(0.25, 0.3, 2.2), GUNMETAL, Enum.Material.Metal)
+	rifle.CFrame = torso.CFrame * CFrame.new(0.75, 0.1, -0.7)
+	rifle.Parent = model
+	weldTo(torso, rifle)
+
+	local mag = newPart("Magazine", Vector3.new(0.22, 0.6, 0.3), GUNMETAL, Enum.Material.Metal)
+	mag.CFrame = torso.CFrame * CFrame.new(0.75, -0.3, -0.5)
+	mag.Parent = model
+	weldTo(torso, mag)
+
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(120, 160, 110)
+	light.Range = 14
+	light.Brightness = 1
+	light.Parent = torso
+
+	-- parachute canopy that lowers them in
+	local canopy = newPart("Canopy", Vector3.new(5, 0.25, 5), Color3.fromRGB(96, 110, 74), Enum.Material.Fabric, 0.1)
+	canopy.CFrame = CFrame.new(position + Vector3.new(0, 10, 0))
+	canopy.Parent = model
+
+	local cord = newPart("Cord", Vector3.new(0.08, 4, 0.08), Color3.fromRGB(220, 220, 210))
+	cord.CFrame = torso.CFrame * CFrame.new(0, 3.0, 0)
+	cord.Parent = model
+	weldTo(torso, cord)
+	weldTo(torso, canopy)
+	canopy.CFrame = torso.CFrame * CFrame.new(0, 5.5, 0)
+
+	task.delay(1.4, function()
+		if canopy.Parent then
+			TweenService:Create(canopy, TweenInfo.new(0.4), {
+				Transparency = 1,
+			}):Play()
+			task.delay(0.5, function()
+				if canopy.Parent then
+					canopy:Destroy()
+				end
+			end)
+		end
+	end)
+
+	return torso
+end
+
+function Servants.spawn(owner, position, damage, lifetime, kind)
+	if not folder then
+		return nil
+	end
+
+	local model = Instance.new("Model")
+	model.Name = (kind == "soldier") and "Soldier" or "BoneServant"
+
+	local root
+	if kind == "soldier" then
+		root = buildSoldier(model, position)
+	else
+		root = buildBoneServant(model, position)
+	end
+	model.Parent = folder
+
+	list[#list + 1] = {
+		kind = kind or "bone",
+		owner = owner,
+		model = model,
+		part = root,
+		damage = damage,
+		life = lifetime or 12,
+		nextHit = 0,
+		bob = rng:NextNumber(0, 6),
+		ranged = (kind == "soldier"),
+	}
+	return model
+end
+
+local function nearestEnemy(position, maxDistance)
+	local best = nil
+	local bestDist = maxDistance or 45
+	for _, enemy in ipairs(Enemies.list()) do
+		if enemy.alive then
+			local dist = (enemy.part.Position - position).Magnitude
+			if dist < bestDist then
+				best = enemy
+				bestDist = dist
+			end
+		end
+	end
+	return best, bestDist
+end
+
+local function tracer(fromPos, toPos, color)
+	local delta = toPos - fromPos
+	local length = delta.Magnitude
+	if length < 0.1 then
+		return
+	end
+	local beam = Instance.new("Part")
+	beam.Anchored = true
+	beam.CanCollide = false
+	beam.CanQuery = false
+	beam.CanTouch = false
+	beam.Material = Enum.Material.Neon
+	beam.Color = color
+	beam.Transparency = 0.2
+	beam.Size = Vector3.new(0.18, 0.18, length)
+	beam.CFrame = CFrame.lookAt(fromPos, toPos) * CFrame.new(0, 0, -length / 2)
+	beam.Parent = folder
+
+	TweenService:Create(beam, TweenInfo.new(0.12), { Transparency = 1 }):Play()
+	task.delay(0.15, function()
+		if beam.Parent then
+			beam:Destroy()
+		end
+	end)
+end
+
+function Servants.clear()
+	for _, servant in ipairs(list) do
+		if servant.model and servant.model.Parent then
+			servant.model:Destroy()
+		end
+	end
+	list = {}
+end
+
+function Servants.count()
+	return #list
+end
+
+function Servants.update(dt)
+	local now = os.clock()
+
+	for index = #list, 1, -1 do
+		local servant = list[index]
+		if servant.life <= 0 or not servant.model.Parent or not servant.part.Parent then
+			if servant.model and servant.model.Parent then
+				servant.model:Destroy()
+			end
+			table.remove(list, index)
+		else
+			servant.life = servant.life - dt
+			servant.bob = servant.bob + dt * 4
+
+			local position = servant.part.Position
+			local target = nearestEnemy(position, servant.ranged and 26 or 45)
+			local goal = nil
+			local attackRange = servant.ranged and 16 or 5
+
+			if target then
+				goal = target.part.Position
+			else
+				local ownerRoot = servant.owner and servant.owner.Character
+					and servant.owner.Character:FindFirstChild("HumanoidRootPart")
+				if ownerRoot then
+					goal = ownerRoot.Position + Vector3.new(2.5, 2, 0)
+				end
+			end
+
+			if goal then
+				local flat = Vector3.new(goal.X - position.X, 0, goal.Z - position.Z)
+				if flat.Magnitude > attackRange then
+					local dir = flat.Unit
+					local step = (servant.ranged and 17 or 20) * dt
+					local bob = math.sin(servant.bob) * 0.35
+					servant.part.CFrame = CFrame.lookAt(
+						position + dir * step + Vector3.new(0, bob, 0),
+						position + dir * step + Vector3.new(0, bob, 0) + dir
+					)
+				elseif target then
+					local look = Vector3.new(flat.X, 0, flat.Z)
+					if look.Magnitude > 0.05 then
+						servant.part.CFrame = CFrame.lookAt(position, position + look.Unit)
+					end
+				end
+
+				if target and flat.Magnitude <= attackRange and now > servant.nextHit then
+					servant.nextHit = now + (servant.ranged and 0.9 or 1.1)
+					if servant.ranged then
+						tracer(servant.part.Position + Vector3.new(0, 0.3, 0), target.part.Position, Color3.fromRGB(255, 235, 170))
+					end
+					Enemies.damage(target, servant.damage, servant.owner)
+				end
+			end
+		end
+	end
+end
+
+return Servants
+]]></ProtectedString>
+</Properties>
+</Item>
+<Item class="ModuleScript" referent="RBX11">
+<Properties>
 <string name="Name">PlayerData</string>
 <ProtectedString name="Source"><![CDATA[-- Per-player saved data: coins, unlocked items, chosen class.
 -- Uses DataStore when it is available (published games, Studio with API services on)
@@ -4979,15 +5597,15 @@ return PlayerData
 </Properties>
 </Item>
 </Item>
-<Item class="StarterPlayer" referent="RBX14">
+<Item class="StarterPlayer" referent="RBX15">
 <Properties>
 <string name="Name">StarterPlayer</string>
 </Properties>
-<Item class="StarterPlayerScripts" referent="RBX13">
+<Item class="StarterPlayerScripts" referent="RBX14">
 <Properties>
 <string name="Name">StarterPlayerScripts</string>
 </Properties>
-<Item class="LocalScript" referent="RBX12">
+<Item class="LocalScript" referent="RBX13">
 <Properties>
 <string name="Name">Hud</string>
 <ProtectedString name="Source"><![CDATA[-- RUST TO GODLY - HUD, crosshair, ability buttons, upgrade cards, input.
@@ -5241,6 +5859,9 @@ local COOLDOWN_KEY = {
 	rush = "Rush",
 	consecrate = "Consecrate",
 	aegis = "Aegis",
+	grenade = "Grenade",
+	reinforce = "Reinforce",
+	airstrike = "Airstrike",
 }
 
 local function isChargedClass(id)
@@ -5521,6 +6142,9 @@ StateRemote.OnClientEvent:Connect(function(state)
 	elseif currentClass == "Paladin" then
 		hint.Text = "Greatsword combo   -   SHIFT dash   -   E rapid strikes   -   Q consecration   -   R aegis   -   B gear shop"
 		swingButton.Text = "SLASH"
+	elseif currentClass == "Soldier" then
+		hint.Text = "Hold LMB to fire   -   SHIFT dash   -   E frag grenade   -   Q reinforcements   -   R airstrike   -   B gear shop"
+		swingButton.Text = "FIRE"
 	else
 		hint.Text = "LMB swing (3-hit combo)   -   SHIFT dash   -   E spin   -   Q slam   -   R rally   -   B gear shop"
 		swingButton.Text = "SLASH"

@@ -249,6 +249,9 @@ local COOLDOWN_KEY = {
 	rush = "Rush",
 	consecrate = "Consecrate",
 	aegis = "Aegis",
+	grenade = "Grenade",
+	reinforce = "Reinforce",
+	airstrike = "Airstrike",
 }
 
 local function isChargedClass(id)
@@ -529,6 +532,9 @@ StateRemote.OnClientEvent:Connect(function(state)
 	elseif currentClass == "Paladin" then
 		hint.Text = "Greatsword combo   -   SHIFT dash   -   E rapid strikes   -   Q consecration   -   R aegis   -   B gear shop"
 		swingButton.Text = "SLASH"
+	elseif currentClass == "Soldier" then
+		hint.Text = "Hold LMB to fire   -   SHIFT dash   -   E frag grenade   -   Q reinforcements   -   R airstrike   -   B gear shop"
+		swingButton.Text = "FIRE"
 	else
 		hint.Text = "LMB swing (3-hit combo)   -   SHIFT dash   -   E spin   -   Q slam   -   R rally   -   B gear shop"
 		swingButton.Text = "SLASH"

@@ -6,6 +6,7 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Upgrades = require(ReplicatedStorage:WaitForChild("Upgrades"))
 local Classes = require(ReplicatedStorage:WaitForChild("Classes"))
+local Servants = require(script.Parent.Servants)
 local Swords = require(script.Parent.Swords)
 local Enemies = require(script.Parent.Enemies)
 local Shots = require(script.Parent.Shots)
@@ -77,6 +78,8 @@ local function refreshWeapon(player)
 		Swords.equipStaff(character)
 	elseif f.classId == "Paladin" then
 		Swords.equipGreatsword(character, Fighters.tierFor(player))
+	elseif f.classId == "Soldier" then
+		Swords.equipRifle(character)
 	else
 		Swords.equip(character, Fighters.tierFor(player))
 	end
@@ -179,12 +182,13 @@ function Fighters.setup(player)
 		nextSwing = 0,
 		berserkUntil = 0,
 		scrap = 0,
+		noAttackUntil = 0,
 		invulnUntil = 0,
 		spinningUntil = 0,
 		nextSpinTick = 0,
 		down = false,
 		downUntil = 0,
-		cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0 },
+		cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0 },
 	}
 	fighters[player] = f
 
@@ -198,7 +202,7 @@ function Fighters.setup(player)
 		if fighter then
 			fighter.nextSwing = 0
 			fighter.spinningUntil = 0
-			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0 }
+			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0 }
 		end
 	end)
 
@@ -981,6 +985,183 @@ function Fighters.aegis(player)
 	end
 end
 
+-- ------------------------------ soldier kit ------------------------------
+function Fighters.rifle(player, dir)
+	local f = fighters[player]
+	if not f or f.classId ~= "Soldier" then
+		return
+	end
+	local now = os.clock()
+	if now < f.nextSwing then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	f.nextSwing = now + 0.16
+
+	local aim = root.CFrame.LookVector
+	if dir and dir.Magnitude > 0.1 then
+		aim = dir.Unit
+	end
+	root.CFrame = CFrame.lookAt(root.Position, root.Position + Vector3.new(aim.X, 0, aim.Z))
+
+	local sword = Fighters.swordFor(player)
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * 0.5
+	Shots.spawn(player, root.Position + aim * 2 + Vector3.new(0, 1.3, 0), aim, {
+		speed = 220,
+		damage = damage,
+		radius = 0.9,
+		color = Color3.fromRGB(255, 240, 180),
+		life = 1.2,
+		size = Vector3.new(0.14, 0.14, 2.2),
+	})
+end
+
+function Fighters.grenade(player, dir)
+	local f = fighters[player]
+	if not f or f.classId ~= "Soldier" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Grenade or 0) > now then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	f.cooldowns.Grenade = now + 10
+
+	local aim = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+	if dir and dir.Magnitude > 0.1 then
+		aim = Vector3.new(dir.X, 0, dir.Z)
+	end
+	if aim.Magnitude < 0.01 then
+		aim = Vector3.new(0, 0, 1)
+	end
+	aim = aim.Unit
+
+	local target = Vector3.new(root.Position.X, 1.2, root.Position.Z) + aim * 14
+	local sword = Fighters.swordFor(player)
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * 2
+
+	local grenade = Instance.new("Part")
+	grenade.Shape = Enum.PartType.Ball
+	grenade.Size = Vector3.new(0.7, 0.7, 0.7)
+	grenade.Color = Color3.fromRGB(60, 74, 50)
+	grenade.Material = Enum.Material.Metal
+	grenade.Anchored = true
+	grenade.CanCollide = false
+	grenade.CanQuery = false
+	grenade.CanTouch = false
+	grenade.Position = root.Position + aim * 2 + Vector3.new(0, 1.5, 0)
+	grenade.Parent = workspace
+
+	TweenService:Create(grenade, TweenInfo.new(0.75, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Position = target + Vector3.new(0, 1, 0),
+	}):Play()
+
+	task.delay(2.2, function()
+		if grenade.Parent then
+			grenade:Destroy()
+		end
+		Enemies.damageInRadius(target, 6, damage, player)
+		local burst = Instance.new("Part")
+		burst.Shape = Enum.PartType.Ball
+		burst.Anchored = true
+		burst.CanCollide = false
+		burst.CanQuery = false
+		burst.CanTouch = false
+		burst.Material = Enum.Material.Neon
+		burst.Color = Color3.fromRGB(255, 170, 90)
+		burst.Transparency = 0.25
+		burst.Size = Vector3.new(4, 4, 4)
+		burst.Position = target
+		burst.Parent = workspace
+		TweenService:Create(burst, TweenInfo.new(0.3), {
+			Size = Vector3.new(14, 14, 14),
+			Transparency = 1,
+		}):Play()
+		task.delay(0.35, function()
+			if burst.Parent then
+				burst:Destroy()
+			end
+		end)
+	end)
+end
+
+function Fighters.reinforce(player)
+	local f = fighters[player]
+	if not f or f.classId ~= "Soldier" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Reinforce or 0) > now then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	f.cooldowns.Reinforce = now + 30
+	f.noAttackUntil = now + 4
+
+	local sword = Fighters.swordFor(player)
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * 0.7
+	for i = 1, 2 do
+		local angle = (i / 2) * math.pi * 2
+		Servants.spawn(player, root.Position + Vector3.new(math.cos(angle) * 6, 0, math.sin(angle) * 6), damage, 4, "soldier")
+	end
+
+	if Fighters.toastRemote then
+		Fighters.toastRemote:FireClient(player, "REINFORCEMENTS INBOUND - your gun is down for 4s")
+	end
+end
+
+function Fighters.airstrike(player, dir)
+	local f = fighters[player]
+	if not f or f.classId ~= "Soldier" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Airstrike or 0) > now then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	f.cooldowns.Airstrike = now + 40
+
+	local aim = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+	if dir and dir.Magnitude > 0.1 then
+		aim = Vector3.new(dir.X, 0, dir.Z)
+	end
+	if aim.Magnitude < 0.01 then
+		aim = Vector3.new(0, 0, 1)
+	end
+	aim = aim.Unit
+
+	local sword = Fighters.swordFor(player)
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * 3
+	local base = Vector3.new(root.Position.X, 1.5, root.Position.Z)
+
+	for i = 1, 5 do
+		local point = base + aim * (10 + i * 5)
+		Shots.spawnMeteor(player, point, 2 + i * 0.12, 9, damage)
+	end
+
+	if Fighters.toastRemote then
+		Fighters.toastRemote:FireClient(player, "AIRSTRIKE INBOUND")
+	end
+end
+
 function Fighters.dash(player, dir)
 	local f = fighters[player]
 	if not f then
@@ -1210,7 +1391,7 @@ end
 function Fighters.cooldowns(player)
 	local f = fighters[player]
 	local now = os.clock()
-	local out = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0 }
+	local out = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0 }
 	if not f then
 		return out
 	end
@@ -1256,7 +1437,7 @@ function Fighters.resetAll()
 		f.spinningUntil = 0
 		f.down = false
 		f.downUntil = 0
-		f.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0 }
+		f.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0 }
 
 		local humanoid, character = getHumanoid(player)
 		if humanoid and character then
