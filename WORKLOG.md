@@ -538,3 +538,18 @@ oAttackUntil.
 - Gear shop's Godly Armor row now points at the banner instead of quoting a price.
 - Note for later: check-globals/check-lua choke on a UTF-8 BOM at the top of a Lua file, because
   PowerShell's `Set-Content -Encoding utf8` adds one. Strip it when writing files from a script.
+
+## 2026-12-10 - pass banner styled like the paid UI kits
+
+- ForgeGUI is an AI kit generator that emits uploaded image assets, so there is no "design" to
+  copy into frame-drawn UI, and its art is licensed. What is worth copying is the styling
+  pattern that makes those buttons convert, and that is now in:
+  - a bronze gradient across the bar's thickness (dark edge, lit centre) instead of flat brown,
+    so it reads as a pressed metal plate;
+  - a shine that sweeps the length of the bar every 3.6 seconds;
+  - a red "BEST VALUE" tag at the far end, hidden once owned;
+  - a periodic size pop every ~7 seconds on top of the constant tilt and breathing;
+  - the gold outline thickens and thins on the same beat.
+- Price still not printed, per the earlier instruction. Deliberately no "50% OFF" or "SALE":
+  fake discounts on Roblox get experiences taken down, and there is nothing discounted here.
+- Owned state stops the shake, hides the shine and the tag, and turns the bar green.

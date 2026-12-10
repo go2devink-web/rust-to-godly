@@ -554,12 +554,55 @@ passButton.BackgroundTransparency = 0.05
 passButton.Text = "GODLY BUNDLE"
 passButton.TextColor3 = Color3.fromRGB(255, 226, 146)
 passButton.Font = Enum.Font.GothamBlack
-passButton.TextSize = 15
+passButton.TextSize = 14
 passButton.BorderSizePixel = 0
 passButton.Parent = gui
 passButton.ZIndex = 4
 corner(passButton, 12)
 local passStroke = stroke(passButton, GOLD, 1.6)
+passButton.ClipsDescendants = true
+
+-- bronze gradient across the bar's thickness, so it reads as a pressed metal plate
+local passGradient = Instance.new("UIGradient")
+passGradient.Rotation = 90
+passGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(26, 18, 8)),
+	ColorSequenceKeypoint.new(0.35, Color3.fromRGB(96, 66, 20)),
+	ColorSequenceKeypoint.new(0.6, Color3.fromRGB(128, 92, 32)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(30, 20, 8)),
+})
+passGradient.Parent = passButton
+
+-- shine that sweeps along the bar every few seconds
+local passShine = Instance.new("Frame")
+passShine.Size = UDim2.fromScale(0.22, 1)
+passShine.BackgroundColor3 = Color3.fromRGB(255, 244, 214)
+passShine.BackgroundTransparency = 0.72
+passShine.BorderSizePixel = 0
+passShine.ZIndex = 5
+passShine.Parent = passButton
+local shineGradient = Instance.new("UIGradient")
+shineGradient.Transparency = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 1),
+	NumberSequenceKeypoint.new(0.5, 0),
+	NumberSequenceKeypoint.new(1, 1),
+})
+shineGradient.Parent = passShine
+
+local passTag = Instance.new("TextLabel")
+passTag.Size = UDim2.fromOffset(60, 22)
+passTag.AnchorPoint = Vector2.new(0.5, 0.5)
+passTag.Position = UDim2.fromScale(0.9, 0.5)
+passTag.BackgroundColor3 = Color3.fromRGB(158, 34, 30)
+passTag.BorderSizePixel = 0
+passTag.Text = "BEST VALUE"
+passTag.TextColor3 = Color3.fromRGB(255, 238, 210)
+passTag.Font = Enum.Font.GothamBold
+passTag.TextSize = 10
+passTag.ZIndex = 6
+passTag.Parent = passButton
+corner(passTag, 5)
+stroke(passTag, Color3.fromRGB(255, 196, 120), 1)
 
 local passShake = nil
 
@@ -569,11 +612,13 @@ local function startPassShake()
 	end
 	passShake = RunService.RenderStepped:Connect(function()
 		local t = os.clock()
-		-- a small tilt plus a breathing size, so it reads as "look here" without being annoying
+		-- a small tilt, a breathing size, and a bigger pop every ~7 seconds
 		passButton.Rotation = 90 + math.sin(t * 8.5) * 1.7
-		local pulse = 1 + math.sin(t * 3.2) * 0.028
+		local pop = math.max(0, math.sin(t * 0.9)) ^ 14 * 0.07
+		local pulse = 1 + math.sin(t * 3.2) * 0.022 + pop
 		passButton.Size = UDim2.fromOffset(PASS_BAR_LENGTH * pulse, 56 * pulse)
 		passStroke.Thickness = 1.5 + (math.sin(t * 3.2) + 1) * 0.55
+		passShine.Position = UDim2.fromScale(-0.3 + ((t % 3.6) / 3.6) * 1.6, 0)
 	end)
 end
 
@@ -585,6 +630,8 @@ local function stopPassShake()
 	passButton.Rotation = 90
 	passButton.Size = UDim2.fromOffset(PASS_BAR_LENGTH, 56)
 	passStroke.Thickness = 1.6
+	passShine.Visible = false
+	passTag.Visible = false
 end
 
 startPassShake()
@@ -1074,6 +1121,8 @@ StateRemote.OnClientEvent:Connect(function(state)
 		passButton.Text = "GODLY BUNDLE"
 		passButton.TextColor3 = Color3.fromRGB(255, 226, 146)
 		passStroke.Color = GOLD
+		passShine.Visible = true
+		passTag.Visible = true
 		startPassShake()
 	end
 
