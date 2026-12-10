@@ -300,3 +300,20 @@ oAttackUntil.
 - Needs: a new pass created on create.roblox.com, its id pasted into Config, and a
   Config.GamePassClassID field mirroring the sword's pattern (0 = off, testing flag optional).
 - It should still equip through the C class switcher, so no new UI work.
+
+## 2026-12-10 — Angelic game-pass class
+
+- Replaced the Dragon Knight idea with the Angelic class before it shipped. Look: gold halo
+  (14 seeded segments), glowing white wings and a radiant greatsword.
+- E Divine Judgement: 16-stud circle. Executes enemies below 30% HP, or enemies that have
+  already dealt the player more than 25% of their max HP. Everyone else takes zero damage.
+- To support that, damage now carries its source: Enemies.onHitPlayer(player, amount, source)
+  and Fighters.damage(player, amount, source) accumulate a per-enemy aggro table per player.
+  Arrows and boss shockwaves remember which enemy fired them.
+- R Divine Realm: 50s cooldown, 12 seconds. Spawns 10 white marble pillars with gold caps,
+  freezes every enemy (Enemies.freezeAll + rozenUntil gates movement and the boss state
+  machine), and multiplies the caster's damage by 0.25 for the duration.
+- Q Ascension kept as the mobility/area option.
+- Game-pass unlock: Config.GamePassClassID with GamePassClassFreeForTesting = true while
+  the pass does not exist yet; granted into PlayerData.owned on join and equippable from the
+  C switcher.

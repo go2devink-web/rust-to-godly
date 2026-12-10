@@ -83,6 +83,9 @@ local function refreshWeapon(player)
 	elseif f.classId == "Necromancer" then
 		Swords.equipNecroRobes(character)
 		Swords.equipScythe(character)
+	elseif f.classId == "Angelic" then
+		Swords.equipAngelicArmor(character)
+		Swords.equipAngelicGreatsword(character, Fighters.tierFor(player))
 	else
 		Swords.equip(character, Fighters.tierFor(player))
 	end
@@ -187,12 +190,13 @@ function Fighters.setup(player)
 		scrap = 0,
 		noAttackUntil = 0,
 		killCount = 0,
+		aggro = {},
 		invulnUntil = 0,
 		spinningUntil = 0,
 		nextSpinTick = 0,
 		down = false,
 		downUntil = 0,
-		cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0 },
+		cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0, Judgement = 0, Ascend = 0, Realm = 0 },
 	}
 	fighters[player] = f
 
@@ -206,7 +210,7 @@ function Fighters.setup(player)
 		if fighter then
 			fighter.nextSwing = 0
 			fighter.spinningUntil = 0
-			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0 }
+			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0, Judgement = 0, Ascend = 0, Realm = 0 }
 		end
 	end)
 
@@ -348,7 +352,7 @@ function Fighters.upgradeNames(player)
 	return names
 end
 
-function Fighters.damage(player, amount)
+function Fighters.damage(player, amount, source)
 	local f = fighters[player]
 	if not f then
 		return
@@ -360,7 +364,15 @@ function Fighters.damage(player, amount)
 	if os.clock() < f.invulnUntil then
 		return
 	end
-	humanoid.Health = humanoid.Health - amount * f.stats.damageTakenMul
+
+	local applied = amount * f.stats.damageTakenMul
+	humanoid.Health = humanoid.Health - applied
+
+	if source then
+		f.aggro = f.aggro or {}
+		f.aggro[source] = (f.aggro[source] or 0) + applied
+	end
+
 	if Fighters.flashRemote then
 		Fighters.flashRemote:FireClient(player)
 	end
@@ -1315,6 +1327,198 @@ function Fighters.army(player)
 	end
 end
 
+-- ---------------------------- angelic kit ----------------------------
+function Fighters.divineJudgement(player)
+	local f = fighters[player]
+	if not f or f.classId ~= "Angelic" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Judgement or 0) > now then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	f.cooldowns.Judgement = now + 14
+
+	local radius = 16
+	local threatLine = humanoid.MaxHealth * 0.25
+	local executed = 0
+
+	for _, enemy in ipairs(Enemies.list()) do
+		if enemy.alive then
+			local offset = enemy.part.Position - root.Position
+			local flat = Vector3.new(offset.X, 0, offset.Z)
+			if flat.Magnitude <= radius + enemy.hitRadius then
+				local lowHealth = (enemy.hp / enemy.maxHp) < 0.3
+				local threat = ((f.aggro and f.aggro[enemy]) or 0) >= threatLine
+				if lowHealth or threat then
+					Enemies.damage(enemy, enemy.hp + 1, player)
+					executed = executed + 1
+				end
+			end
+		end
+	end
+
+	local ring = Instance.new("Part")
+	ring.Shape = Enum.PartType.Ball
+	ring.Anchored = true
+	ring.CanCollide = false
+	ring.CanQuery = false
+	ring.CanTouch = false
+	ring.Material = Enum.Material.Neon
+	ring.Color = Color3.fromRGB(255, 245, 200)
+	ring.Transparency = 0.35
+	ring.Size = Vector3.new(4, 1.2, 4)
+	ring.Position = Vector3.new(root.Position.X, 2, root.Position.Z)
+	ring.Parent = workspace
+	TweenService:Create(ring, TweenInfo.new(0.4), {
+		Size = Vector3.new(radius * 2, 1.2, radius * 2),
+		Transparency = 1,
+	}):Play()
+	task.delay(0.45, function()
+		if ring.Parent then
+			ring:Destroy()
+		end
+	end)
+
+	if executed > 0 and Fighters.toastRemote then
+		Fighters.toastRemote:FireClient(player, "DIVINE JUDGEMENT - " .. executed .. " executed")
+	end
+end
+
+function Fighters.divineRealm(player)
+	local f = fighters[player]
+	if not f or f.classId ~= "Angelic" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Realm or 0) > now then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	f.cooldowns.Realm = now + 50
+
+	local duration = 12
+	local center = Vector3.new(root.Position.X, 0, root.Position.Z)
+	Enemies.freezeAll(duration)
+
+	-- white and gold pillars around the arena
+	local pillarFolder = Instance.new("Folder")
+	pillarFolder.Name = "DivineRealm"
+	pillarFolder.Parent = workspace
+
+	for i = 1, 10 do
+		local angle = (i / 10) * math.pi * 2
+		local position = center + Vector3.new(math.cos(angle) * 22, 0, math.sin(angle) * 22)
+
+		local pillar = Instance.new("Part")
+		pillar.Anchored = true
+		pillar.CanCollide = false
+		pillar.CanQuery = false
+		pillar.CanTouch = false
+		pillar.Material = Enum.Material.Marble
+		pillar.Color = Color3.fromRGB(248, 246, 238)
+		pillar.Size = Vector3.new(3, 16, 3)
+		pillar.CFrame = CFrame.new(position + Vector3.new(0, 8, 0))
+		pillar.Transparency = 1
+		pillar.Parent = pillarFolder
+		TweenService:Create(pillar, TweenInfo.new(0.5), { Transparency = 0 }):Play()
+
+		local cap = Instance.new("Part")
+		cap.Anchored = true
+		cap.CanCollide = false
+		cap.CanQuery = false
+		cap.CanTouch = false
+		cap.Material = Enum.Material.Neon
+		cap.Color = Color3.fromRGB(255, 225, 140)
+		cap.Size = Vector3.new(3.6, 0.6, 3.6)
+		cap.CFrame = CFrame.new(position + Vector3.new(0, 16.4, 0))
+		cap.Transparency = 1
+		cap.Parent = pillarFolder
+		TweenService:Create(cap, TweenInfo.new(0.5), { Transparency = 0.1 }):Play()
+	end
+
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(255, 240, 200)
+	light.Range = 60
+	light.Brightness = 3
+	light.Parent = pillarFolder
+
+	task.delay(duration, function()
+		for _, child in ipairs(pillarFolder:GetChildren()) do
+			if child:IsA("BasePart") then
+				TweenService:Create(child, TweenInfo.new(0.6), { Transparency = 1 }):Play()
+			end
+		end
+		task.delay(1, function()
+			if pillarFolder.Parent then
+				pillarFolder:Destroy()
+			end
+		end)
+	end)
+
+	f.classDamageMul = (f.classDamageMul or 1) * 0.25
+	task.delay(duration, function()
+		if f.classDamageMul then
+			f.classDamageMul = f.classDamageMul * 4
+		end
+	end)
+
+	if Fighters.toastRemote then
+		Fighters.toastRemote:FireClient(player, "DIVINE REALM - enemies frozen 12s, your damage cut to 25%")
+	end
+end
+
+function Fighters.ascension(player, dir)
+	local f = fighters[player]
+	if not f or f.classId ~= "Angelic" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Ascend or 0) > now then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	f.cooldowns.Ascend = now + 12
+
+	local aim = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+	if dir and dir.Magnitude > 0.1 then
+		aim = Vector3.new(dir.X, 0, dir.Z)
+	end
+	if aim.Magnitude < 0.01 then
+		aim = Vector3.new(0, 0, 1)
+	end
+	aim = aim.Unit
+
+	root.AssemblyLinearVelocity = aim * 42 + Vector3.new(0, 52, 0)
+
+	local sword = Fighters.swordFor(player)
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * 2
+
+	task.delay(0.55, function()
+		local character = player.Character
+		local currentRoot = getRoot(player)
+		local currentHumanoid = getHumanoid(player)
+		if not character or not currentRoot or not currentHumanoid or currentHumanoid.Health <= 0 then
+			return
+		end
+		Enemies.damageInRadius(currentRoot.Position, 12, damage, player)
+		spawnBurst(Vector3.new(currentRoot.Position.X, 1.5, currentRoot.Position.Z), Color3.fromRGB(255, 250, 220), 12)
+	end)
+end
+
 function Fighters.dash(player, dir)
 	local f = fighters[player]
 	if not f then
@@ -1544,7 +1748,7 @@ end
 function Fighters.cooldowns(player)
 	local f = fighters[player]
 	local now = os.clock()
-	local out = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0 }
+	local out = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0, Judgement = 0, Ascend = 0, Realm = 0 }
 	if not f then
 		return out
 	end
@@ -1578,6 +1782,7 @@ function Fighters.resetAll()
 		f.tier = 1
 		f.scrap = 0
 		f.killCount = 0
+		f.aggro = {}
 		local classDef = Classes.get(f.classId or "Knight")
 		if classDef then
 			f.stats.maxHp = maxHpFor(f, classDef)
@@ -1591,7 +1796,7 @@ function Fighters.resetAll()
 		f.spinningUntil = 0
 		f.down = false
 		f.downUntil = 0
-		f.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0 }
+		f.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0, Judgement = 0, Ascend = 0, Realm = 0 }
 
 		local humanoid, character = getHumanoid(player)
 		if humanoid and character then

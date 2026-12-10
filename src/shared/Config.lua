@@ -11,6 +11,11 @@ Config.ReviveTime = 4
 -- Put the id of your "Godly Sword" game pass here (README explains how to make one).
 Config.GodlyGamePassID = 0
 
+-- Game-pass class: Dragon Knight. 0 = pass not created yet. While the id is 0 and the
+-- testing flag below is true, every player gets the class so it can be tried.
+Config.GamePassClassID = 0
+Config.GamePassClassFreeForTesting = true
+
 -- Testing switch: set this to true to hand the Godly Sword to everyone (before you
 -- have a game pass id), or leave false to keep it exclusive to pass owners.
 Config.GodlyFreeForTesting = false

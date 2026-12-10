@@ -76,6 +76,17 @@ Classes.list = {
 		swingMul = 1,
 		weight = 3,
 	},
+	Angelic = {
+		id = "Angelic",
+		name = "Angelic",
+		rarity = "Game Pass",
+		color = Color3.fromRGB(255, 245, 205),
+		desc = "Heaven-forged knight. Radiant greatsword, wings, seraphic form.",
+		hpBonus = 250,
+		speed = 20,
+		damageMul = 1.15,
+		swingMul = 1,
+	},
 }
 
 -- Everything the chest can roll (Knight is the free starter).
@@ -106,6 +117,12 @@ Classes.abilityInfo = {
 	grenade = { label = "FRAG GRENADE", hotkey = "E", color = Color3.fromRGB(255, 170, 90) },
 	reinforce = { label = "REINFORCEMENTS", hotkey = "Q", color = Color3.fromRGB(150, 200, 255) },
 	airstrike = { label = "AIRSTRIKE", hotkey = "R", color = Color3.fromRGB(255, 120, 80) },
+	breath = { label = "RADIANT WAVE", hotkey = "E", color = Color3.fromRGB(255, 245, 200) },
+	leap = { label = "ASCENSION", hotkey = "Q", color = Color3.fromRGB(240, 245, 255) },
+	dragon = { label = "SERAPHIC FORM", hotkey = "R", color = Color3.fromRGB(255, 235, 170) },
+	judgement = { label = "DIVINE JUDGEMENT", hotkey = "E", color = Color3.fromRGB(255, 230, 140) },
+	ascend = { label = "ASCENSION", hotkey = "Q", color = Color3.fromRGB(240, 245, 255) },
+	realm = { label = "DIVINE REALM", hotkey = "R", color = Color3.fromRGB(255, 250, 220) },
 }
 
 Classes.list.Knight.abilities = { E = "spin", Q = "slam", R = "rally" }
@@ -114,6 +131,7 @@ Classes.list.Mage.abilities = { E = "nova", Q = "meteor", R = "chain" }
 Classes.list.Paladin.abilities = { E = "rush", Q = "consecrate", R = "aegis" }
 Classes.list.Necromancer.abilities = { E = "scythe", Q = "harvest", R = "army" }
 Classes.list.Soldier.abilities = { E = "grenade", Q = "reinforce", R = "airstrike" }
+Classes.list.Angelic.abilities = { E = "judgement", Q = "ascend", R = "realm" }
 
 function Classes.get(id)
 	return Classes.list[id]

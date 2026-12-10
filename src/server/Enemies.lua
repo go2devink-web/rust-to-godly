@@ -576,6 +576,7 @@ function Enemies.spawn(kind, position, room)
 		nextShot = os.clock() + 1.5,
 		slowUntil = 0,
 		slowFactor = 1,
+		frozenUntil = 0,
 		state = "chase",
 		stateTimer = def.boss and 4 or 0,
 		chargeDir = Vector3.new(0, 0, 1),
@@ -629,6 +630,18 @@ function Enemies.damage(enemy, amount, killer)
 	end
 end
 
+function Enemies.freezeAll(duration)
+	local untilTime = os.clock() + duration
+	local frozen = 0
+	for _, enemy in ipairs(list) do
+		if enemy.alive then
+			enemy.frozenUntil = math.max(enemy.frozenUntil or 0, untilTime)
+			frozen = frozen + 1
+		end
+	end
+	return frozen
+end
+
 function Enemies.applySlow(center, radius, factor, duration)
 	local untilTime = os.clock() + duration
 	for _, enemy in ipairs(list) do
@@ -680,6 +693,7 @@ local function spawnArrow(enemy, target)
 		dir = dir,
 		speed = 58,
 		damage = enemy.damage,
+		source = enemy,
 		life = 3.5,
 	}
 end
@@ -700,6 +714,7 @@ local function spawnShockwave(enemy)
 		speed = 34,
 		maxRadius = 66,
 		damage = enemy.damage * 1.4,
+		source = enemy,
 		hit = {},
 		origin = Vector3.new(origin.X, 0, origin.Z),
 	}
@@ -729,6 +744,11 @@ end
 
 local function updateBoss(enemy, dt, target)
 	local now = os.clock()
+	if enemy.frozenUntil and enemy.frozenUntil > now then
+		enemy.isMoving = false
+		enemy.restoreTint()
+		return
+	end
 	local hpFrac = enemy.hp / enemy.maxHp
 
 	for index, threshold in ipairs({ 0.66, 0.33 }) do
@@ -768,7 +788,7 @@ local function updateBoss(enemy, dt, target)
 				enemy.nextMelee = now + 1.1
 				enemy.attackAnim = 0.35
 				if Enemies.onHitPlayer then
-					Enemies.onHitPlayer(target.player, enemy.damage)
+					Enemies.onHitPlayer(target.player, enemy.damage, enemy)
 				end
 			end
 		end
@@ -830,7 +850,7 @@ local function updateBoss(enemy, dt, target)
 				for _, other in ipairs(Enemies.targets) do
 					if other.hrp and other.hrp.Parent then
 						if flatDistance(other.hrp.Position, newPos) < 9 then
-							Enemies.onHitPlayer(other.player, enemy.damage * 0.8)
+							Enemies.onHitPlayer(other.player, enemy.damage * 0.8, enemy)
 						end
 					end
 				end
@@ -858,7 +878,7 @@ function Enemies.update(dt)
 					if (target.hrp.Position - pos).Magnitude < 3.4 then
 						hit = true
 						if Enemies.onHitPlayer then
-							Enemies.onHitPlayer(target.player, arrow.damage)
+							Enemies.onHitPlayer(target.player, arrow.damage, arrow.source)
 						end
 						break
 					end
@@ -888,7 +908,7 @@ function Enemies.update(dt)
 					if math.abs(dist - wave.radius) < 5 then
 						wave.hit[target.player] = true
 						if Enemies.onHitPlayer then
-							Enemies.onHitPlayer(target.player, wave.damage)
+							Enemies.onHitPlayer(target.player, wave.damage, wave.source)
 						end
 					end
 				end
@@ -911,7 +931,7 @@ function Enemies.update(dt)
 			local target, dist = nearestTarget(enemy.part.Position)
 			if enemy.isBoss then
 				updateBoss(enemy, dt, target)
-			elseif target then
+			elseif target and not (enemy.frozenUntil and enemy.frozenUntil > now) then
 				local pos = enemy.part.Position
 				local goal = target.hrp.Position
 				local flat = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
@@ -949,7 +969,7 @@ function Enemies.update(dt)
 							enemy.nextMelee = now + 0.95
 							enemy.attackAnim = 0.35
 							if Enemies.onHitPlayer then
-								Enemies.onHitPlayer(target.player, enemy.damage)
+								Enemies.onHitPlayer(target.player, enemy.damage, enemy)
 							end
 						end
 					end

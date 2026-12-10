@@ -127,6 +127,21 @@ Grim reaper kit: hood, void face, cloak and a two-handed scythe. Legendary roll 
 - **R - Army of the Dead** (35s): raises 3 servants at once for 12 seconds, no kill count needed.
 - Passive stats: +50 HP, speed 21, highest damage multiplier (1.45x).
 
+## The Angelic (game pass class)
+
+Heaven-forged knight: gold halo, glowing white wings, radiant greatsword.
+
+- **E - Divine Judgement** (14s): a 16-stud judgement circle. Every enemy inside is **executed
+  instantly** if either condition is true: it is below **30% health**, or it has already dealt
+  this player **more than 25% of their max HP**. Enemies that match neither take **no damage
+  at all** from it.
+- **Q - Ascension** (12s): leap into the air and crash down for area damage.
+- **R - Divine Realm** (50s): the arena turns angelic for **12 seconds** - white marble pillars
+  with gold caps appear, and **every enemy freezes in place** and cannot move. The trade-off
+  is that **your damage drops to 25%** for those 12 seconds.
+- Unlocked by game pass: Config.GamePassClassID. While the id is 0 and the testing flag is
+  on, every player has it.
+
 ## The Archer (bow class)
 
 Equip the Archer at the chest and your sword is replaced with a bow.

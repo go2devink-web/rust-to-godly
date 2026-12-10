@@ -200,7 +200,7 @@ local function rebuildClassList(state)
 		set[id] = true
 	end
 
-	local order = { "Knight", "Archer", "Mage", "Paladin", "Soldier", "Necromancer" }
+	local order = { "Knight", "Archer", "Mage", "Paladin", "Soldier", "Necromancer", "Angelic" }
 	local equipped = state.classId or "Knight"
 
 	for _, child in ipairs(classListFrame:GetChildren()) do
@@ -324,6 +324,9 @@ local COOLDOWN_KEY = {
 	scythe = "Scythe",
 	harvest = "Harvest",
 	army = "Army",
+	judgement = "Judgement",
+	ascend = "Ascend",
+	realm = "Realm",
 }
 
 local function isChargedClass(id)
@@ -615,6 +618,9 @@ StateRemote.OnClientEvent:Connect(function(state)
 		swingButton.Text = "FIRE"
 	elseif currentClass == "Necromancer" then
 		hint.Text = "Scythe combo   -   SHIFT dash   -   E scythe dash   -   Q soul harvest   -   R army of the dead   -   B gear shop"
+		swingButton.Text = "SLASH"
+	elseif currentClass == "Angelic" then
+		hint.Text = "Greatsword combo   -   SHIFT dash   -   E divine judgement (executes)   -   Q ascension   -   R divine realm   -   B gear shop"
 		swingButton.Text = "SLASH"
 	else
 		hint.Text = "LMB swing (3-hit combo)   -   SHIFT dash   -   E spin   -   Q slam   -   R rally   -   B gear shop"

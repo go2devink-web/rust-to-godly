@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local MarketplaceService = game:GetService("MarketplaceService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Upgrades = require(ReplicatedStorage:WaitForChild("Upgrades"))
@@ -227,7 +228,7 @@ local function startRoom()
 	for _, player in ipairs(Players:GetPlayers()) do
 		local fighter = Fighters.get(player)
 		if fighter then
-			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0 }
+			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0, Judgement = 0, Ascend = 0, Realm = 0 }
 			Fighters.revive(player)
 			teleportPlayer(player)
 		end
@@ -324,8 +325,8 @@ Enemies.onKill = function(enemy, killer)
 	end
 end
 
-Enemies.onHitPlayer = function(player, amount)
-	Fighters.damage(player, amount)
+Enemies.onHitPlayer = function(player, amount, source)
+	Fighters.damage(player, amount, source)
 end
 
 Enemies.onBossSummon = function()
@@ -335,6 +336,25 @@ end
 local function joinPlayer(player)
 	PlayerData.load(player)
 	local fighter = Fighters.setup(player)
+
+	task.spawn(function()
+		local owns = false
+		if (Config.GamePassClassID or 0) > 0 then
+			local ok, result = pcall(function()
+				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, Config.GamePassClassID)
+			end)
+			owns = ok and result
+		elseif Config.GamePassClassFreeForTesting then
+			owns = true
+		end
+
+		if owns and not PlayerData.owns(player, "Angelic") then
+			PlayerData.grant(player, "Angelic")
+			PlayerData.save(player)
+			State:FireClient(player, stateFor(player))
+		end
+	end)
+
 	local data = PlayerData.get(player)
 	if data and data.class then
 		local def = Classes.get(data.class)
@@ -459,6 +479,12 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 			Fighters.harvest(player)
 		elseif action == "army" then
 			Fighters.army(player)
+		elseif action == "judgement" then
+			Fighters.divineJudgement(player)
+		elseif action == "ascend" then
+			Fighters.ascension(player, dir)
+		elseif action == "realm" then
+			Fighters.divineRealm(player)
 		end
 	end
 end)

@@ -263,6 +263,87 @@ function Swords.equipGreatsword(character, tier)
 	return model
 end
 
+function Swords.equipAngelicArmor(character)
+	local old = character:FindFirstChild("AngelicArmor")
+	if old then
+		old:Destroy()
+	end
+
+	local head = character:FindFirstChild("Head")
+	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	if not head or not torso then
+		return nil
+	end
+
+	local model = Instance.new("Model")
+	model.Name = "AngelicArmor"
+	model.Parent = character
+
+	local function piece(parent, size, cframe, color)
+		local part = newSwordPart({
+			Name = "AngelPart",
+			Size = size,
+			Color = color,
+			Material = Enum.Material.Neon,
+			Transparency = 0.1,
+			CFrame = parent.CFrame * cframe,
+		})
+		part.Parent = model
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = parent
+		weld.Part1 = part
+		weld.Parent = part
+		return part
+	end
+
+	for i = 1, 14 do
+		local angle = (i / 14) * math.pi * 2
+		piece(
+			head,
+			Vector3.new(1.0, 0.12, 0.12),
+			CFrame.new(math.cos(angle) * 1.15, 1.25, math.sin(angle) * 1.15) * CFrame.Angles(0, -angle, 0),
+			Color3.fromRGB(255, 235, 160)
+		)
+	end
+
+	for _, side in ipairs({ -1, 1 }) do
+		local wing = piece(
+			torso,
+			Vector3.new(0.22, 3.2, 1.9),
+			CFrame.new(side * 1.0, 0.5, 0.75) * CFrame.Angles(0, side * math.rad(-18), side * math.rad(20)),
+			Color3.fromRGB(245, 250, 255)
+		)
+		wing.Transparency = 0.4
+	end
+
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(255, 245, 200)
+	light.Range = 22
+	light.Brightness = 1.5
+	light.Parent = head
+
+	return model
+end
+
+function Swords.equipAngelicGreatsword(character, tier)
+	local model = Swords.equipGreatsword(character, tier)
+	local blade = model and model:FindFirstChild("Blade")
+	if blade then
+		blade.Color = Color3.fromRGB(255, 245, 205)
+		blade.Material = Enum.Material.Neon
+
+		local light = blade:FindFirstChildOfClass("PointLight")
+		if not light then
+			light = Instance.new("PointLight")
+			light.Parent = blade
+		end
+		light.Color = Color3.fromRGB(255, 245, 205)
+		light.Range = 20
+		light.Brightness = 2.2
+	end
+	return model
+end
+
 function Swords.equipNecroRobes(character)
 	local oldRobes = character:FindFirstChild("NecroRobes")
 	if oldRobes then
