@@ -398,3 +398,16 @@ oAttackUntil.
 - SelectDungeon checks the requesting player's cleared list, so a locked dungeon answers with
   "Clear The Keep first". Selection stays server-wide once allowed.
 - Dungeon panel badges now come from the player's own progress: ACTIVE / OPEN / LOCKED.
+
+## 2026-12-10 — realistic lighting
+
+- The place file now sets Lighting Technology to **Future** (token 4), so point lights cast real
+  shadows and metal/neon read properly. Also attempted at runtime under pcall for safety.
+- World.setupLighting adds and tunes: Atmosphere (density 0.32, haze 1.4, warm tint),
+  Bloom (0.75 intensity), ColorCorrection (slight contrast/saturation, warm tint),
+  ShadowSoftness 0.35, EnvironmentDiffuseScale 0.7, EnvironmentSpecularScale 0.6,
+  ExposureCompensation 0.1.
+- Torches, enemy eyes, the staff orb, swords and the Divine Realm pillars now actually illuminate
+  the stone around them.
+- Cost note: Future lighting is heavier on low-end devices; if mobile struggles, the fallback is
+  to set Technology back to ShadowMap (3).

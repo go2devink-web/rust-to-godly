@@ -216,6 +216,13 @@ you publish for real.
 3. Create the game pass (above) and paste the ID into `Config`.
 4. Publish again so the live game has the pass ID.
 
+## Lighting
+
+The place uses Roblox **Future** lighting (real-time point-light shadows and reflections), plus
+an Atmosphere layer, Bloom, and a subtle ColorCorrection. That is why torches, neon eyes and the
+glowing swords throw light onto the stone. All of it is set up in World.lua (setupLighting)
+and the technology flag lives on the Lighting service in the place file.
+
 ## Tuning (all in one file)
 
 Everything worth changing lives in `src/shared/Config.lua` (or `ReplicatedStorage → Config`):

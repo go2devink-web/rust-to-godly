@@ -170,7 +170,10 @@ function cameraItem(eye, target, fov) {
 const previewCamera = cameraItem([0, 88, 172], [0, 10, 0], 68);
 
 const workspaceItem = serviceItem("Workspace", "Workspace", [previewFolder, previewCamera]);
-const lightingItem = serviceItem("Lighting", "Lighting", []);
+const lightingItem = serviceItem("Lighting", "Lighting", [], [
+  // Future lighting: real-time point-light shadows and PBR-style reflections
+  '<token name="Technology">4</token>',
+]);
 
 const place = [
   '<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">',

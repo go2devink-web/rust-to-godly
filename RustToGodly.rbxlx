@@ -194,6 +194,7 @@
 <Item class="Lighting" referent="RBX38">
 <Properties>
 <string name="Name">Lighting</string>
+<token name="Technology">4</token>
 </Properties>
 
 </Item>
@@ -1609,15 +1610,54 @@ local function newPart(props)
 end
 
 local function setupLighting()
+	pcall(function()
+		Lighting.Technology = Enum.Technology.Future
+	end)
+
 	Lighting.Ambient = Color3.fromRGB(70, 62, 66)
 	Lighting.OutdoorAmbient = Color3.fromRGB(86, 76, 84)
 	Lighting.Brightness = 2
 	Lighting.ClockTime = 17.4
 	Lighting.GlobalShadows = true
+	Lighting.ShadowSoftness = 0.35
 	Lighting.FogColor = Color3.fromRGB(70, 58, 62)
 	Lighting.FogEnd = 620
 	Lighting.FogStart = 180
-	Lighting.EnvironmentSpecularScale = 0.35
+	Lighting.EnvironmentDiffuseScale = 0.7
+	Lighting.EnvironmentSpecularScale = 0.6
+	Lighting.ExposureCompensation = 0.1
+
+	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+	if not atmosphere then
+		atmosphere = Instance.new("Atmosphere")
+	end
+	atmosphere.Density = 0.32
+	atmosphere.Offset = 0.15
+	atmosphere.Color = Color3.fromRGB(199, 190, 178)
+	atmosphere.Decay = Color3.fromRGB(104, 110, 124)
+	atmosphere.Glare = 0.25
+	atmosphere.Haze = 1.4
+	atmosphere.Parent = Lighting
+
+	local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
+	if not bloom then
+		bloom = Instance.new("BloomEffect")
+	end
+	bloom.Intensity = 0.75
+	bloom.Size = 26
+	bloom.Threshold = 0.9
+	bloom.Parent = Lighting
+
+	local color = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
+	if not color then
+		color = Instance.new("ColorCorrectionEffect")
+	end
+	color.Brightness = 0.02
+	color.Contrast = 0.12
+	color.Saturation = 0.08
+	color.TintColor = Color3.fromRGB(255, 246, 232)
+	color.Parent = Lighting
+
 	bossMode = false
 end
 
