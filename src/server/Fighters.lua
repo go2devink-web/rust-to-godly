@@ -175,6 +175,7 @@ function Fighters.setup(player)
 		upgradeIds = {},
 		nextSwing = 0,
 		berserkUntil = 0,
+		scrap = 0,
 		invulnUntil = 0,
 		spinningUntil = 0,
 		nextSpinTick = 0,
@@ -250,6 +251,15 @@ function Fighters.setClass(player, classDef)
 		humanoid.Health = math.min(humanoid.Health, humanoid.MaxHealth)
 		humanoid.WalkSpeed = f.stats.walkSpeed
 	end
+end
+
+function Fighters.addScrap(player, amount)
+	local f = fighters[player]
+	if not f then
+		return 0
+	end
+	f.scrap = math.max(0, (f.scrap or 0) + amount)
+	return f.scrap
 end
 
 function Fighters.setTier(player, tier)	local f = fighters[player]
@@ -1068,12 +1078,13 @@ function Fighters.resetAll()
 		end
 		f.upgradeIds = {}
 		f.tier = 1
+		f.scrap = 0
 		f.nextSwing = 0
 		f.invulnUntil = 0
 		f.spinningUntil = 0
 		f.down = false
 		f.downUntil = 0
-		f.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0 }
+		f.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0 }
 
 		local humanoid, character = getHumanoid(player)
 		if humanoid and character then

@@ -21,7 +21,13 @@ Config.PlayerWalkSpeed = 20
 Config.PlayerJumpPower = 52
 Config.HealBetweenRooms = 300
 
--- Sword tiers, weakest first. Room 1 starts at tier 1, each room upgrades you.
+-- Sword tiers, weakest first. Buy them with monster coins during a run.
+Config.SwordPrices = {
+	[2] = 30, -- Silver
+	[3] = 100, -- Diamond
+	[4] = 200, -- Radioactive
+}
+
 Config.Swords = {
 	{
 		id = "rusty",
@@ -71,7 +77,7 @@ Config.Swords = {
 }
 
 -- Which sword the room gives you. The boss rooms keep the radioactive sword.
-Config.RoomSwordTier = { 1, 1, 2, 2, 3, 3, 4, 4, 4, 4 }
+Config.RoomSwordTier = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }
 
 Config.SwingDuration = 0.22
 Config.SwingHitDelay = 0.08

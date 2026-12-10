@@ -40,6 +40,7 @@ local ShopState = makeRemote("ShopState")
 local ShopRoll = makeRemote("ShopRoll")
 local ShopResult = makeRemote("ShopResult")
 local ShopEquip = makeRemote("ShopEquip")
+local BuySword = makeRemote("BuySword")
 
 Fighters.init({ Flash = Flash, Toast = Toast })
 
@@ -160,6 +161,8 @@ local function stateFor(player)
 		bossMax = boss and boss.maxHp or 0,
 		upgrades = upgradeList,
 		classId = fighter and fighter.classId or "Knight",
+		scrap = fighter and (fighter.scrap or 0) or 0,
+		tier = Fighters.tierFor(player),
 		alive = Fighters.aliveCount(),
 		total = #Players:GetPlayers(),
 		coins = (PlayerData.get(player) and PlayerData.get(player).coins) or 0,
@@ -216,16 +219,6 @@ local function startRoom()
 	for _, player in ipairs(Players:GetPlayers()) do
 		local fighter = Fighters.get(player)
 		if fighter then
-			if not fighter.godly then
-				fighter.tier = Config.RoomSwordTier[room] or 1
-				if player.Character then
-					if fighter.classId == "Archer" then
-						Swords.equipBow(player.Character)
-					else
-						Swords.equip(player.Character, Fighters.tierFor(player))
-					end
-				end
-			end
 			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0 }
 			Fighters.revive(player)
 			teleportPlayer(player)
@@ -297,8 +290,11 @@ end
 Enemies.onKill = function(enemy, killer)
 	if killer then
 		local fighter = Fighters.get(killer)
-		if fighter and fighter.stats.lifesteal > 0 then
-			Fighters.heal(killer, fighter.stats.lifesteal)
+		if fighter then
+			if fighter.stats.lifesteal > 0 then
+				Fighters.heal(killer, fighter.stats.lifesteal)
+			end
+			Fighters.addScrap(killer, enemy.reward or 0)
 		end
 	end
 end
@@ -314,9 +310,6 @@ end
 local function joinPlayer(player)
 	PlayerData.load(player)
 	local fighter = Fighters.setup(player)
-	if fighter and room > 0 and not fighter.godly then
-		fighter.tier = Config.RoomSwordTier[room] or 1
-	end
 	local data = PlayerData.get(player)
 	if data and data.class then
 		local def = Classes.get(data.class)
@@ -522,6 +515,37 @@ ShopEquip.OnServerEvent:Connect(function(player, classId)
 	Fighters.setClass(player, def)
 	ShopState:FireClient(player, shopPayload(player))
 	Toast:FireClient(player, "Class equipped: " .. def.name)
+end)
+
+BuySword.OnServerEvent:Connect(function(player, tier)
+	if typeof(tier) ~= "number" then
+		return
+	end
+	tier = math.floor(tier)
+
+	local fighter = Fighters.get(player)
+	if not fighter then
+		return
+	end
+	local price = Config.SwordPrices[tier]
+	if not price then
+		return
+	end
+	if fighter.godly then
+		Toast:FireClient(player, "Your Godly Sword is already the best there is")
+		return
+	end
+	if fighter.tier >= tier then
+		return
+	end
+	if (fighter.scrap or 0) < price then
+		Toast:FireClient(player, "You need " .. price .. " monster coins")
+		return
+	end
+
+	fighter.scrap = fighter.scrap - price
+	Fighters.setTier(player, tier)
+	Toast:FireClient(player, Config.swordForTier(tier).name .. " bought!")
 end)
 
 local stateClock = 0

@@ -227,7 +227,13 @@ Config.PlayerWalkSpeed = 20
 Config.PlayerJumpPower = 52
 Config.HealBetweenRooms = 300
 
--- Sword tiers, weakest first. Room 1 starts at tier 1, each room upgrades you.
+-- Sword tiers, weakest first. Buy them with monster coins during a run.
+Config.SwordPrices = {
+	[2] = 30, -- Silver
+	[3] = 100, -- Diamond
+	[4] = 200, -- Radioactive
+}
+
 Config.Swords = {
 	{
 		id = "rusty",
@@ -277,7 +283,7 @@ Config.Swords = {
 }
 
 -- Which sword the room gives you. The boss rooms keep the radioactive sword.
-Config.RoomSwordTier = { 1, 1, 2, 2, 3, 3, 4, 4, 4, 4 }
+Config.RoomSwordTier = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }
 
 Config.SwingDuration = 0.22
 Config.SwingHitDelay = 0.08
@@ -725,6 +731,7 @@ local ShopState = makeRemote("ShopState")
 local ShopRoll = makeRemote("ShopRoll")
 local ShopResult = makeRemote("ShopResult")
 local ShopEquip = makeRemote("ShopEquip")
+local BuySword = makeRemote("BuySword")
 
 Fighters.init({ Flash = Flash, Toast = Toast })
 
@@ -845,6 +852,8 @@ local function stateFor(player)
 		bossMax = boss and boss.maxHp or 0,
 		upgrades = upgradeList,
 		classId = fighter and fighter.classId or "Knight",
+		scrap = fighter and (fighter.scrap or 0) or 0,
+		tier = Fighters.tierFor(player),
 		alive = Fighters.aliveCount(),
 		total = #Players:GetPlayers(),
 		coins = (PlayerData.get(player) and PlayerData.get(player).coins) or 0,
@@ -901,16 +910,6 @@ local function startRoom()
 	for _, player in ipairs(Players:GetPlayers()) do
 		local fighter = Fighters.get(player)
 		if fighter then
-			if not fighter.godly then
-				fighter.tier = Config.RoomSwordTier[room] or 1
-				if player.Character then
-					if fighter.classId == "Archer" then
-						Swords.equipBow(player.Character)
-					else
-						Swords.equip(player.Character, Fighters.tierFor(player))
-					end
-				end
-			end
 			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0 }
 			Fighters.revive(player)
 			teleportPlayer(player)
@@ -982,8 +981,11 @@ end
 Enemies.onKill = function(enemy, killer)
 	if killer then
 		local fighter = Fighters.get(killer)
-		if fighter and fighter.stats.lifesteal > 0 then
-			Fighters.heal(killer, fighter.stats.lifesteal)
+		if fighter then
+			if fighter.stats.lifesteal > 0 then
+				Fighters.heal(killer, fighter.stats.lifesteal)
+			end
+			Fighters.addScrap(killer, enemy.reward or 0)
 		end
 	end
 end
@@ -999,9 +1001,6 @@ end
 local function joinPlayer(player)
 	PlayerData.load(player)
 	local fighter = Fighters.setup(player)
-	if fighter and room > 0 and not fighter.godly then
-		fighter.tier = Config.RoomSwordTier[room] or 1
-	end
 	local data = PlayerData.get(player)
 	if data and data.class then
 		local def = Classes.get(data.class)
@@ -1207,6 +1206,37 @@ ShopEquip.OnServerEvent:Connect(function(player, classId)
 	Fighters.setClass(player, def)
 	ShopState:FireClient(player, shopPayload(player))
 	Toast:FireClient(player, "Class equipped: " .. def.name)
+end)
+
+BuySword.OnServerEvent:Connect(function(player, tier)
+	if typeof(tier) ~= "number" then
+		return
+	end
+	tier = math.floor(tier)
+
+	local fighter = Fighters.get(player)
+	if not fighter then
+		return
+	end
+	local price = Config.SwordPrices[tier]
+	if not price then
+		return
+	end
+	if fighter.godly then
+		Toast:FireClient(player, "Your Godly Sword is already the best there is")
+		return
+	end
+	if fighter.tier >= tier then
+		return
+	end
+	if (fighter.scrap or 0) < price then
+		Toast:FireClient(player, "You need " .. price .. " monster coins")
+		return
+	end
+
+	fighter.scrap = fighter.scrap - price
+	Fighters.setTier(player, tier)
+	Toast:FireClient(player, Config.swordForTier(tier).name .. " bought!")
 end)
 
 local stateClock = 0
@@ -3320,6 +3350,7 @@ function Fighters.setup(player)
 		upgradeIds = {},
 		nextSwing = 0,
 		berserkUntil = 0,
+		scrap = 0,
 		invulnUntil = 0,
 		spinningUntil = 0,
 		nextSpinTick = 0,
@@ -3395,6 +3426,15 @@ function Fighters.setClass(player, classDef)
 		humanoid.Health = math.min(humanoid.Health, humanoid.MaxHealth)
 		humanoid.WalkSpeed = f.stats.walkSpeed
 	end
+end
+
+function Fighters.addScrap(player, amount)
+	local f = fighters[player]
+	if not f then
+		return 0
+	end
+	f.scrap = math.max(0, (f.scrap or 0) + amount)
+	return f.scrap
 end
 
 function Fighters.setTier(player, tier)	local f = fighters[player]
@@ -4213,12 +4253,13 @@ function Fighters.resetAll()
 		end
 		f.upgradeIds = {}
 		f.tier = 1
+		f.scrap = 0
 		f.nextSwing = 0
 		f.invulnUntil = 0
 		f.spinningUntil = 0
 		f.down = false
 		f.downUntil = 0
-		f.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0 }
+		f.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0 }
 
 		local humanoid, character = getHumanoid(player)
 		if humanoid and character then
@@ -4635,6 +4676,7 @@ local Workspace = game:GetService("Workspace")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local Upgrades = require(ReplicatedStorage:WaitForChild("Upgrades"))
+local GameConfig = require(ReplicatedStorage:WaitForChild("Config"))
 
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Action = remotes:WaitForChild("Action")
@@ -4643,6 +4685,7 @@ local StateRemote = remotes:WaitForChild("State")
 local CardsRemote = remotes:WaitForChild("Cards")
 local ToastRemote = remotes:WaitForChild("Toast")
 local FlashRemote = remotes:WaitForChild("Flash")
+local BuySword = remotes:WaitForChild("BuySword")
 
 local GOLD = Color3.fromRGB(232, 190, 96)
 local PARCHMENT = Color3.fromRGB(236, 224, 196)
@@ -4791,6 +4834,44 @@ local coinBadge = makeFrame(gui, UDim2.fromOffset(170, 34), UDim2.new(0, 20, 0, 
 stroke(coinBadge, GOLD, 1.2)
 local coinLabel = makeLabel(coinBadge, "COINS 0", UDim2.new(1, -16, 1, 0), UDim2.fromOffset(12, 0), 15, GOLD, Enum.Font.GothamBold)
 coinLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+-- monster coins (earned per kill, spent on swords)
+local scrapBadge = makeFrame(gui, UDim2.fromOffset(170, 34), UDim2.new(0, 20, 0, 406), STONE, 0.18, 8)
+stroke(scrapBadge, Color3.fromRGB(150, 240, 255), 1.2)
+local scrapLabel = makeLabel(scrapBadge, "MONSTER 0", UDim2.new(1, -16, 1, 0), UDim2.fromOffset(12, 0), 14, Color3.fromRGB(150, 240, 255), Enum.Font.GothamBold)
+scrapLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+-- weapon shop panel (B)
+local weaponPanel = makeFrame(gui, UDim2.fromOffset(300, 232), UDim2.new(0, 20, 0, 448), STONE, 0.06, 10)
+stroke(weaponPanel, GOLD, 1.4)
+weaponPanel.Visible = false
+makeLabel(weaponPanel, "WEAPON SHOP  (B)", UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 6), 14, GOLD, Enum.Font.Antique)
+
+local weaponRows = {}
+for index, tier in ipairs({ 2, 3, 4 }) do
+	local swordDef = GameConfig.Swords[tier]
+	local row = Instance.new("TextButton")
+	row.Size = UDim2.fromOffset(280, 56)
+	row.Position = UDim2.fromOffset(10, 34 + (index - 1) * 62)
+	row.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
+	row.BackgroundTransparency = 0.1
+	row.Text = ""
+	row.BorderSizePixel = 0
+	row.Parent = weaponPanel
+	corner(row, 8)
+	local border = stroke(row, GOLD, 1.2)
+
+	local nameLabel = makeLabel(row, swordDef.name, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 6), 15, swordDef.color, Enum.Font.Antique)
+	nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+	local priceLabel = makeLabel(row, "", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 30), 11, MUTED)
+	priceLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+	row.Activated:Connect(function()
+		BuySword:FireServer(tier)
+	end)
+
+	weaponRows[tier] = { row = row, price = priceLabel, border = border }
+end
 
 -- ability buttons (labels change with your class)
 local SharedClasses = require(ReplicatedStorage:WaitForChild("Classes"))
@@ -5085,13 +5166,13 @@ StateRemote.OnClientEvent:Connect(function(state)
 
 	applyClassUI(state.classId or "Knight")
 	if currentClass == "Archer" then
-		hint.Text = "Hold LMB to charge   -   release to shoot   -   SHIFT dash   -   E hunter's shot   -   Q arrow rain   -   R berserk"
+		hint.Text = "Hold LMB to charge, release to shoot   -   SHIFT dash   -   E hunter's shot   -   Q arrow rain   -   R berserk   -   B weapon shop"
 		swingButton.Text = "SHOOT"
 	elseif currentClass == "Mage" then
-		hint.Text = "Hold LMB to charge a spell   -   release to cast   -   SHIFT dash   -   E frost nova   -   Q meteor   -   R chain lightning"
+		hint.Text = "Hold LMB to charge a spell, release to cast   -   SHIFT dash   -   E frost nova   -   Q meteor   -   R chain lightning   -   B weapon shop"
 		swingButton.Text = "CAST"
 	else
-		hint.Text = "LMB swing (3-hit combo)   -   SHIFT dash   -   E spin   -   Q slam   -   R rally"
+		hint.Text = "LMB swing (3-hit combo)   -   SHIFT dash   -   E spin   -   Q slam   -   R rally   -   B weapon shop"
 		swingButton.Text = "SLASH"
 	end
 
@@ -5124,6 +5205,21 @@ StateRemote.OnClientEvent:Connect(function(state)
 	swordLabel.Text = state.sword
 	dmgLabel.Text = tostring(state.damage) .. " damage per swing"
 	coinLabel.Text = "COINS " .. tostring(state.coins or 0)
+	scrapLabel.Text = "MONSTER " .. tostring(state.scrap or 0)
+
+	for tier, entry in pairs(weaponRows) do
+		local price = GameConfig.SwordPrices[tier] or 0
+		if (state.tier or 1) >= tier then
+			entry.price.Text = "OWNED"
+			entry.row.BackgroundTransparency = 0.45
+			entry.border.Color = GREEN
+		else
+			entry.price.Text = tostring(price) .. " monster coins"
+			local affordable = (state.scrap or 0) >= price
+			entry.row.BackgroundTransparency = affordable and 0.1 or 0.45
+			entry.border.Color = affordable and GOLD or MUTED
+		end
+	end
 	if #state.upgrades > 0 then
 		boonsLabel.Text = table.concat(state.upgrades, "  -  ")
 	else
@@ -5185,6 +5281,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		pickIndex(2)
 	elseif input.KeyCode == Enum.KeyCode.Three then
 		pickIndex(3)
+	elseif input.KeyCode == Enum.KeyCode.B then
+		weaponPanel.Visible = not weaponPanel.Visible
 	end
 end)
 

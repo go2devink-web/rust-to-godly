@@ -197,3 +197,15 @@ being covered by the browser during checks, so only successful place loading is 
   boon picks.
 - Boon pool doubled from 12 to 20: Brutality, Frenzy, Long Arm, Titan Blood, Stone Skin,
   Bloodthirst, Headsman, Swiftness. Nine picks per run can no longer exhaust the pool.
+
+## 2026-12-10 — monster coins replace free sword upgrades
+
+- Swords are no longer handed out per room. Enemies drop monster coins on kill (their
+  existing reward values: goblin 4, skeleton 7, archer 9, knight 14, warrior 16, brute 30,
+  boss 200) and you buy the next tier during the run.
+- Prices in Config.SwordPrices: Silver 30, Diamond 100, Radioactive 200.
+- B opens a weapon shop panel with the three swords, prices, and OWNED state. Buying goes
+  through a server-validated BuySword remote (checks order, price, and Godly owners).
+- Monster coins are per player and reset at the start of every run; the sword you bought
+  stays with you for that run.
+- HUD gained a monster-coin badge, and every class hint line mentions the B key.

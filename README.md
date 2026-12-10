@@ -36,9 +36,10 @@ use your abilities, and tapping the world also swings.
 
 ## How a run works
 
-- **Lobby** (9s) → **Room 1** → boons → **Room 2** → … → **Room 5: boss** → Victory.
-- Every room you survive, your sword upgrades automatically. The boss room keeps you on the
-  Radioactive Sword so the boss still takes effort.
+- **Lobby** (9s) → **Room 1** → boons → **Room 2** → … → **Room 10: boss** → Victory.
+- Every enemy you kill drops **monster coins** (goblin 4, skeleton 7, archer 9, knight 14,
+  goblin warrior 16, goblin brute 30, boss 200). Press **B** to open the weapon shop and buy
+  the next sword: **Silver 30, Diamond 100, Radioactive 200**. Monster coins reset each run.
 - Enemies: Goblins (fast, weak), Goblin Warriors (shield + sword, 50 damage), Goblin
   Brutes (huge club, 100 damage), Skeletons (tougher), Archers (shoot arrows — close the
   distance), Knights (slow tanks), and the Ogre (charges, stomps shockwaves, summons guards).
@@ -136,7 +137,7 @@ Everything worth changing lives in `src/shared/Config.lua` (or `ReplicatedStorag
 |---------|--------------|
 | `MaxRooms` | How many rooms a run has (10 by default, boss is the last room) |
 | `Swords` | Every sword's damage, swing speed, range and colour |
-| `RoomSwordTier` | Which sword each room gives you |
+| `SwordPrices` | Monster-coin price of each sword tier |
 | `Abilities` | Cooldowns, damage, radius of dash/spin/slam/rally |
 | `PlayerMaxHP`, `PlayerWalkSpeed` | How tough and fast you are |
 | `roomEnemyCount(room)` | How many enemies spawn per room |
