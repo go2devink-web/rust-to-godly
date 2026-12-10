@@ -529,3 +529,12 @@ oAttackUntil.
 - Placement reason: the right edge is the ability column and the top right holds SET/MAP, so a
   bar there would sit on top of buttons. The left edge is free below the HP/sword panel.
 - One RenderStepped connection, disconnected on ownership, so it costs nothing after buying.
+
+## 2026-12-10 - no price on the pass banner
+
+- The banner no longer prints a Robux price. It reads "GODLY BUNDLE" while unowned and
+  "GODLY BUNDLE - OWNED" once owned. Roblox's purchase window shows the real price anyway,
+  so a stale number in the HUD can never lie to a player after a price change.
+- Gear shop's Godly Armor row now points at the banner instead of quoting a price.
+- Note for later: check-globals/check-lua choke on a UTF-8 BOM at the top of a Lua file, because
+  PowerShell's `Set-Content -Encoding utf8` adds one. Strip it when writing files from a script.

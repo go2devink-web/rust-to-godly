@@ -215,10 +215,11 @@ One pass grants two things: the **Godly Sword** (70 damage, fastest swing, longe
 **Godly Armor** (+600 max HP), on every run. Everyone else climbs the normal sword and armor
 ladders instead.
 
-In game it is one gold button in the top right showing the price. Clicking it opens Roblox's
-own purchase window; buying is applied immediately, no rejoin. The Godly Armor row in the gear
-shop opens the same window. Until the pass id is set, the button answers
-"The Godly Bundle is not on sale yet" instead of failing silently.
+In game it is one gold banner down the left edge. Clicking it opens Roblox's own purchase
+window; buying is applied immediately, no rejoin, and the banner then reads OWNED. The price is
+never printed in game - Roblox's own window shows it - so the banner cannot drift out of date
+when you change the price. The Godly Armor row in the gear shop opens the same window. Until the
+pass id is set, clicking answers "The Godly Bundle is not on sale yet" instead of failing silently.
 
 **Want to try the Godly Sword before you have a pass?** Set
 `Config.GodlyFreeForTesting = true` â€” every player gets it. Set it back to `false` before

@@ -7294,7 +7294,7 @@ passButton.Position = UDim2.new(0, 38, 0.78, 0)
 passButton.Rotation = 90
 passButton.BackgroundColor3 = Color3.fromRGB(48, 34, 16)
 passButton.BackgroundTransparency = 0.05
-passButton.Text = "GODLY BUNDLE   -   " .. tostring(GameConfig.GodlyPassPrice or 300) .. " R$"
+passButton.Text = "GODLY BUNDLE"
 passButton.TextColor3 = Color3.fromRGB(255, 226, 146)
 passButton.Font = Enum.Font.GothamBlack
 passButton.TextSize = 15
@@ -7814,7 +7814,7 @@ StateRemote.OnClientEvent:Connect(function(state)
 		passStroke.Color = GREEN
 		stopPassShake()
 	else
-		passButton.Text = "GODLY BUNDLE   -   " .. tostring(GameConfig.GodlyPassPrice or 300) .. " R$"
+		passButton.Text = "GODLY BUNDLE"
 		passButton.TextColor3 = Color3.fromRGB(255, 226, 146)
 		passStroke.Color = GOLD
 		startPassShake()
@@ -7872,7 +7872,7 @@ StateRemote.OnClientEvent:Connect(function(state)
 				entry.row.BackgroundTransparency = 0.45
 				entry.border.Color = GREEN
 			elseif armorDef.robux then
-				entry.sub.Text = "+" .. armorDef.hp .. " max HP   -   " .. tostring(GameConfig.GodlyPassPrice or 300) .. " R$ PASS (top right)"
+				entry.sub.Text = "+" .. armorDef.hp .. " max HP   -   GODLY PASS (banner on the left)"
 				entry.row.BackgroundTransparency = 0.55
 				entry.border.Color = MUTED
 			else
