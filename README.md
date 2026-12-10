@@ -262,6 +262,7 @@ src/server/Game.server.lua <- run flow: lobby -> rooms -> boons -> boss -> victo
 src/client/Hud.client.lua  <- HUD, ability buttons, boon cards, input
 tools/build-place.js       <- rebuilds RustToGodly.rbxlx from src/
 tools/check-lua.js         <- syntax check for all Lua files
+tools/check-globals.js     <- finds identifiers that do not exist (the bug class that broke the Knight)
 tools/preview-enemies.js   <- renders preview/enemies-*.png from the real part data
 preview/enemies-1..4.png   <- front and side view of every enemy (two per image)
 ```

@@ -15,6 +15,8 @@ local Fighters = {}
 
 local fighters = {}
 local spinEffects = {}
+-- Declared up front: revive() below clears the effect, which is defined further down.
+local destroySpinEffect
 
 Fighters.reviveEnabled = true
 Fighters.onDeath = nil
@@ -1653,7 +1655,7 @@ local RING_SETTINGS = {
 
 local windRng = Random.new(4321)
 
-local function destroySpinEffect(effect)
+function destroySpinEffect(effect)
 	if effect and effect.model and effect.model.Parent then
 		effect.model:Destroy()
 	end

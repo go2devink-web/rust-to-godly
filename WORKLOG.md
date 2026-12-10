@@ -457,3 +457,22 @@ oAttackUntil.
     on the floor. Moved to the hilt end.
   - Skeleton shoulder blades sat inside the cape; moved back so the tips show.
 - Verified: all 12 files parse, place rebuilt, four preview sheets regenerated and inspected.
+
+## 2026-12-10 - bug hunt: three real bugs, one of them fatal
+
+- **FATAL, fixed:** the place file published in the previous commit contained the half-finished
+  Frozen Crypt work (World.lua calling setupLighting against a `theme` that was never set). Roblox
+  would error on the first line of the server script and no arena would build. The WIP is now
+  parked in git stash instead of the source tree, and the place is rebuilt from clean code.
+- `Fighters.lua`: `destroySpinEffect` was called in `revive()` but declared as a `local function`
+  1,450 lines further down, so it was `nil` at the call site. Respawn threw an error and leaked the
+  spin effect. Added a forward declaration and made the later definition assign to it.
+- `Hud.client.lua`: removed a leftover `RUSTTOGODLY_DEBUG` print that fired 3 seconds after spawn.
+- New tool `tools/check-globals.js`: parses every file, walks scopes and reports any identifier
+  that resolves to nothing (undefined globals and locals used before they exist). This is exactly
+  the bug class that broke the Knight's crest. Run it after any edit.
+- Audit results now: 12/12 files parse, zero undefined identifiers, every module function called
+  from another file exists, every HUD `state.x` field is actually sent by the server, every remote
+  the client waits for is created.
+- What this does NOT prove: no playtest has happened. Logic bugs (wrong damage number, an ability
+  that can be spammed) cannot be found by a static checker.

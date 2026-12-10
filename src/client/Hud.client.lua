@@ -129,12 +129,6 @@ end
 updateScale()
 Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(updateScale)
 
-task.delay(3, function()
-	print("RUSTTOGODLY_DEBUG gui=" .. tostring(gui.AbsoluteSize)
-		.. " camera=" .. tostring(Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize)
-		.. " scale=" .. tostring(uiScale.Scale))
-end)
-
 -- top panel
 local top = makeFrame(gui, UDim2.fromOffset(360, 76), UDim2.new(0.5, 0, 0, 16), STONE, 0.12, 10)
 top.AnchorPoint = Vector2.new(0.5, 0)
