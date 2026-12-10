@@ -166,12 +166,24 @@ stroke(coinBadge, GOLD, 1.2)
 local coinLabel = makeLabel(coinBadge, "COINS 0", UDim2.new(1, -16, 1, 0), UDim2.fromOffset(12, 0), 15, GOLD, Enum.Font.GothamBold)
 coinLabel.TextXAlignment = Enum.TextXAlignment.Left
 
--- ability buttons
-local abilities = {
-	{ id = "Dash", label = "DASH", key = "SHIFT", color = Color3.fromRGB(120, 210, 255), action = "dash" },
-	{ id = "Spin", label = "SWORD SPIN", key = "E", color = Color3.fromRGB(200, 180, 255), action = "spin" },
-	{ id = "Slam", label = "GROUND SLAM", key = "Q", color = Color3.fromRGB(255, 175, 90), action = "slam" },
-	{ id = "Rally", label = "RALLY", key = "R", color = Color3.fromRGB(140, 240, 160), action = "rally" },
+-- ability buttons (labels change with your class)
+local SharedClasses = require(ReplicatedStorage:WaitForChild("Classes"))
+
+local ABILITY_SLOTS = {
+	{ action = "dash", key = "SHIFT", color = Color3.fromRGB(120, 210, 255) },
+	{ action = "spin", key = "E", color = Color3.fromRGB(200, 180, 255) },
+	{ action = "slam", key = "Q", color = Color3.fromRGB(255, 175, 90) },
+	{ action = "rally", key = "R", color = Color3.fromRGB(140, 240, 160) },
+}
+
+local COOLDOWN_KEY = {
+	dash = "Dash",
+	spin = "Spin",
+	slam = "Slam",
+	rally = "Rally",
+	hunter = "Hunter",
+	rain = "Rain",
+	berserk = "Berserk",
 }
 
 local abilityBox = Instance.new("Frame")
@@ -186,7 +198,7 @@ abilityLayout.Padding = UDim.new(0, 8)
 abilityLayout.Parent = abilityBox
 
 local abilityUI = {}
-for index, def in ipairs(abilities) do
+for index, slot in ipairs(ABILITY_SLOTS) do
 	local button = Instance.new("TextButton")
 	button.Size = UDim2.fromOffset(160, 60)
 	button.LayoutOrder = index
@@ -197,18 +209,55 @@ for index, def in ipairs(abilities) do
 	button.BorderSizePixel = 0
 	button.Parent = abilityBox
 	corner(button, 10)
-	stroke(button, def.color, 1.4)
+	local border = stroke(button, slot.color, 1.4)
 
-	local name = makeLabel(button, def.label, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(12, 8), 15, def.color, Enum.Font.Antique)
+	local name = makeLabel(button, "DASH", UDim2.new(1, -20, 0, 22), UDim2.fromOffset(12, 8), 15, slot.color, Enum.Font.Antique)
 	name.TextXAlignment = Enum.TextXAlignment.Left
-	local key = makeLabel(button, def.key, UDim2.new(1, -20, 0, 18), UDim2.fromOffset(12, 32), 11, MUTED)
+	local key = makeLabel(button, slot.key, UDim2.new(1, -20, 0, 18), UDim2.fromOffset(12, 32), 11, MUTED)
 	key.TextXAlignment = Enum.TextXAlignment.Left
 	local cd = makeLabel(button, "", UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), 22, Color3.fromRGB(255, 255, 255), Enum.Font.GothamBold)
 
-	abilityUI[def.id] = { button = button, cd = cd, def = def }
+	local entry = {
+		button = button,
+		cd = cd,
+		name = name,
+		key = key,
+		border = border,
+		action = slot.action,
+		cdKey = COOLDOWN_KEY[slot.action],
+	}
+	abilityUI[index] = entry
+
 	button.Activated:Connect(function()
-		Action:FireServer(def.action, def.action == "dash" and aimDir() or nil)
+		local needsDir = entry.action == "dash" or entry.action == "hunter"
+		Action:FireServer(entry.action, needsDir and aimDir() or nil)
 	end)
+end
+
+local currentClass = "Knight"
+
+local function applyClassUI(classId)
+	currentClass = classId or "Knight"
+	local def = SharedClasses.get(currentClass) or SharedClasses.get("Knight")
+	local map = def.abilities or { E = "spin", Q = "slam", R = "rally" }
+	local order = { "dash", map.E, map.Q, map.R }
+
+	for index, action in ipairs(order) do
+		local entry = abilityUI[index]
+		local info = SharedClasses.abilityInfo[action]
+		if entry and info then
+			entry.action = action
+			entry.cdKey = COOLDOWN_KEY[action] or "Dash"
+			entry.name.Text = info.label
+			entry.name.TextColor3 = info.color
+			entry.key.Text = info.hotkey
+			entry.border.Color = info.color
+		end
+	end
+
+	if currentClass == "Archer" then
+		-- hint text is refreshed by the state handler, which is defined further down
+	end
 end
 
 -- swing button (mainly for touch screens)
@@ -227,7 +276,11 @@ swingButton.Parent = gui
 corner(swingButton, 60)
 stroke(swingButton, GOLD, 2)
 swingButton.Activated:Connect(function()
-	Action:FireServer("swing", aimDir())
+	if currentClass == "Archer" then
+		Action:FireServer("shoot", aimDir(), 0.45)
+	else
+		Action:FireServer("swing", aimDir())
+	end
 end)
 
 -- hint
@@ -397,6 +450,15 @@ StateRemote.OnClientEvent:Connect(function(state)
 	lastState = state
 	stateTime = os.clock()
 
+	applyClassUI(state.classId or "Knight")
+	if currentClass == "Archer" then
+		hint.Text = "Hold LMB to charge   -   release to shoot   -   SHIFT dash   -   E hunter's shot   -   Q arrow rain   -   R berserk"
+		swingButton.Text = "SHOOT"
+	else
+		hint.Text = "LMB swing (3-hit combo)   -   SHIFT dash   -   E spin   -   Q slam   -   R rally"
+		swingButton.Text = "SLASH"
+	end
+
 	roomLabel.Text = "ROOM " .. state.room .. " / " .. state.maxRooms
 	if state.room == 0 then
 		roomLabel.Text = "THE KEEP"
@@ -450,21 +512,37 @@ end)
 local shopOpen = false
 local holdFire = false
 local lastFire = 0
+local charging = false
+local chargeStart = 0
 
 UserInputService.InputBegan:Connect(function(input, processed)
 	if processed or shopOpen then
 		return
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
-		holdFire = true
+		if currentClass == "Archer" then
+			charging = true
+			chargeStart = os.clock()
+		else
+			holdFire = true
+		end
 	elseif input.KeyCode == Enum.KeyCode.LeftShift then
 		Action:FireServer("dash", aimDir())
 	elseif input.KeyCode == Enum.KeyCode.E then
-		Action:FireServer("spin")
+		local entry = abilityUI[2]
+		if entry then
+			Action:FireServer(entry.action, entry.action == "hunter" and aimDir() or nil)
+		end
 	elseif input.KeyCode == Enum.KeyCode.Q then
-		Action:FireServer("slam")
+		local entry = abilityUI[3]
+		if entry then
+			Action:FireServer(entry.action)
+		end
 	elseif input.KeyCode == Enum.KeyCode.R then
-		Action:FireServer("rally")
+		local entry = abilityUI[4]
+		if entry then
+			Action:FireServer(entry.action)
+		end
 	elseif input.KeyCode == Enum.KeyCode.One then
 		pickIndex(1)
 	elseif input.KeyCode == Enum.KeyCode.Two then
@@ -477,6 +555,11 @@ end)
 UserInputService.InputEnded:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
 		holdFire = false
+		if charging then
+			charging = false
+			local charge = math.clamp((os.clock() - chargeStart) / 1.1, 0, 1)
+			Action:FireServer("shoot", aimDir(), charge)
+		end
 	end
 end)
 
@@ -513,8 +596,8 @@ RunService.RenderStepped:Connect(function(dt)
 
 	if lastState then
 		local elapsed = now - stateTime
-		for id, entry in pairs(abilityUI) do
-			local remaining = math.max(0, (lastState.cool[id] or 0) - elapsed)
+		for _, entry in pairs(abilityUI) do
+			local remaining = math.max(0, (lastState.cool[entry.cdKey] or 0) - elapsed)
 			if remaining > 0.05 then
 				entry.cd.Text = string.format("%.1f", remaining)
 				entry.cd.TextTransparency = 0.05

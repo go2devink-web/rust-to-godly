@@ -2,6 +2,7 @@
 -- The sword is mounted on the torso, not the hand: the hand is driven by animations
 -- and used to twist the blade into the ground. The torso stays upright and stable.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
@@ -68,6 +69,97 @@ function Swords.remove(character)
 	if old then
 		old:Destroy()
 	end
+	local oldBow = character:FindFirstChild("EquippedBow")
+	if oldBow then
+		oldBow:Destroy()
+	end
+end
+
+local bows = {}
+
+-- A recurve bow, mounted on the torso like the sword. Fires straight ahead.
+function Swords.equipBow(character)
+	Swords.remove(character)
+	local mount = findMount(character)
+	if not mount then
+		return nil
+	end
+
+	local basePosition = mount.CFrame.Position
+		+ mount.CFrame.LookVector * 2.2
+		+ mount.CFrame.RightVector * 0.9
+		+ Vector3.new(0, 0.9, 0)
+	local base = CFrame.new(basePosition) * CFrame.Angles(0, math.rad(90), 0)
+
+	local model = Instance.new("Model")
+	model.Name = "EquippedBow"
+	model.Parent = character
+
+	local grip = newSwordPart({
+		Name = "BowGrip",
+		Size = Vector3.new(0.36, 1.3, 0.36),
+		Color = Color3.fromRGB(104, 72, 46),
+		Material = Enum.Material.Wood,
+		CFrame = base,
+	})
+	grip.Parent = model
+	model.PrimaryPart = grip
+
+	local topLimb = newSwordPart({
+		Name = "BowTop",
+		Size = Vector3.new(0.22, 1.7, 0.3),
+		Color = Color3.fromRGB(120, 84, 52),
+		Material = Enum.Material.Wood,
+		CFrame = base * CFrame.new(0, 1.35, 0) * CFrame.Angles(math.rad(-12), 0, 0),
+	})
+	topLimb.Parent = model
+
+	local bottomLimb = newSwordPart({
+		Name = "BowBottom",
+		Size = Vector3.new(0.22, 1.7, 0.3),
+		Color = Color3.fromRGB(120, 84, 52),
+		Material = Enum.Material.Wood,
+		CFrame = base * CFrame.new(0, -1.35, 0) * CFrame.Angles(math.rad(12), 0, 0),
+	})
+	bottomLimb.Parent = model
+
+	local string = newSwordPart({
+		Name = "BowString",
+		Size = Vector3.new(0.05, 3.7, 0.05),
+		Color = Color3.fromRGB(240, 238, 230),
+		Material = Enum.Material.Fabric,
+		CFrame = base * CFrame.new(0, 0, 0.28),
+	})
+	string.Parent = model
+
+	for _, part in ipairs({ topLimb, bottomLimb, string }) do
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = grip
+		weld.Part1 = part
+		weld.Parent = part
+	end
+
+	local motor = Instance.new("Motor6D")
+	motor.Name = "BowMotor"
+	motor.Part0 = mount
+	motor.Part1 = grip
+	motor.C0 = mount.CFrame:Inverse() * base
+	motor.C1 = CFrame.new()
+	motor.Parent = mount
+
+	bows[character] = { motor = motor, base = motor.C0 }
+	return model
+end
+
+function Swords.bowRecoil(character)
+	local state = bows[character]
+	if not state or not state.motor.Parent then
+		return
+	end
+	state.motor.C0 = state.base * CFrame.new(0, 0, 0.3)
+	TweenService:Create(state.motor, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		C0 = state.base,
+	}):Play()
 end
 
 function Swords.equip(character, tier)

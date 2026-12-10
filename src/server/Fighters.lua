@@ -8,6 +8,7 @@ local Upgrades = require(ReplicatedStorage:WaitForChild("Upgrades"))
 local Classes = require(ReplicatedStorage:WaitForChild("Classes"))
 local Swords = require(script.Parent.Swords)
 local Enemies = require(script.Parent.Enemies)
+local Shots = require(script.Parent.Shots)
 
 local Fighters = {}
 
@@ -53,8 +54,7 @@ local function getRoot(player)
 	return character:FindFirstChild("HumanoidRootPart")
 end
 
-local function teleportToSpawn(player, offset)
-	local character = player.Character
+local function teleportToSpawn(player, offset)	local character = player.Character
 	if not character then
 		return
 	end
@@ -63,6 +63,19 @@ local function teleportToSpawn(player, offset)
 		return
 	end
 	character:PivotTo(CFrame.new(Config.PlayerSpawn + Vector3.new(offset or 0, 0, 0)))
+end
+
+local function refreshWeapon(player)
+	local f = fighters[player]
+	local character = player.Character
+	if not f or not character then
+		return
+	end
+	if f.classId == "Archer" then
+		Swords.equipBow(character)
+	else
+		refreshWeapon(player)
+	end
 end
 
 function Fighters.init(remotes)
@@ -134,7 +147,7 @@ function Fighters.onCharacter(player, character)
 	if character.Parent then
 		teleportToSpawn(player, math.random(-6, 6))
 	end
-	Swords.equip(character, Fighters.tierFor(player))
+	refreshWeapon(player)
 	task.delay(0.9, function()
 		if character.Parent then
 			Swords.realign(character)
@@ -159,12 +172,13 @@ function Fighters.setup(player)
 		classCooldownMul = 1,
 		upgradeIds = {},
 		nextSwing = 0,
+		berserkUntil = 0,
 		invulnUntil = 0,
 		spinningUntil = 0,
 		nextSpinTick = 0,
 		down = false,
 		downUntil = 0,
-		cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0 },
+		cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0 },
 	}
 	fighters[player] = f
 
@@ -191,13 +205,12 @@ function Fighters.setup(player)
 			if ok and owns then
 				f.godly = true
 				if player.Character then
-					Swords.equip(player.Character, Fighters.tierFor(player))
-				end
+					refreshWeapon(player)				end
 			end
 		elseif Config.GodlyFreeForTesting then
 			f.godly = true
 			if player.Character then
-				Swords.equip(player.Character, Fighters.tierFor(player))
+				refreshWeapon(player)
 			end
 		end
 	end)
@@ -226,6 +239,7 @@ function Fighters.setClass(player, classDef)
 	f.classCooldownMul = 1 / (classDef.swingMul or 1)
 	f.stats.maxHp = classDef.hp or Config.PlayerMaxHP
 	f.stats.walkSpeed = classDef.speed or Config.PlayerWalkSpeed
+	refreshWeapon(player)
 
 	local humanoid = getHumanoid(player)
 	if humanoid then
@@ -471,6 +485,130 @@ function Fighters.swing(player, dir)
 	end)
 end
 
+-- ------------------------------ archer kit ------------------------------
+function Fighters.shoot(player, dir, charge)
+	local f = fighters[player]
+	if not f or f.classId ~= "Archer" then
+		return
+	end
+	local now = os.clock()
+	if now < f.nextSwing then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+
+	local power = math.clamp(charge or 0, 0, 1)
+	local sword = Fighters.swordFor(player)
+	local rate = 0.62 * f.stats.cooldownMul * f.classCooldownMul
+	if f.berserkUntil and now < f.berserkUntil then
+		rate = rate / 1.4
+	end
+	f.nextSwing = now + rate
+
+	local aim = root.CFrame.LookVector
+	if dir and dir.Magnitude > 0.1 then
+		aim = dir.Unit
+	end
+	local character = player.Character
+	root.CFrame = CFrame.lookAt(root.Position, root.Position + Vector3.new(aim.X, 0, aim.Z))
+
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * (0.55 + power * 0.9)
+	Shots.spawn(player, root.Position + aim * 2 + Vector3.new(0, 1.2, 0), aim, {
+		speed = 95 + power * 35,
+		damage = damage,
+		radius = 1.1 + power * 0.5,
+		color = Color3.fromRGB(255, 236, 150),
+	})
+	if character then
+		Swords.bowRecoil(character)
+	end
+end
+
+function Fighters.hunterShot(player, dir)
+	local f = fighters[player]
+	if not f or f.classId ~= "Archer" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Hunter or 0) > now then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	f.cooldowns.Hunter = now + 8
+
+	local aim = root.CFrame.LookVector
+	if dir and dir.Magnitude > 0.1 then
+		aim = dir.Unit
+	end
+	local sword = Fighters.swordFor(player)
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * 1.35 * 1.5
+	Shots.spawn(player, root.Position + aim * 2 + Vector3.new(0, 1.2, 0), aim, {
+		speed = 130,
+		damage = damage,
+		radius = 2.2,
+		color = Color3.fromRGB(255, 200, 40),
+		life = 2.6,
+	})
+	local character = player.Character
+	if character then
+		Swords.bowRecoil(character)
+	end
+	spawnBurst(root.Position, Color3.fromRGB(255, 200, 40), 3)
+end
+
+function Fighters.berserk(player)
+	local f = fighters[player]
+	if not f or f.classId ~= "Archer" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Berserk or 0) > now then
+		return
+	end
+	f.cooldowns.Berserk = now + 26
+	f.berserkUntil = now + 10
+	local root = getRoot(player)
+	if root then
+		spawnBurst(root.Position, Color3.fromRGB(255, 110, 110), 7)
+	end
+	if Fighters.toastRemote then
+		Fighters.toastRemote:FireClient(player, "BERSERK!  +40% fire rate for 10s")
+	end
+end
+
+function Fighters.arrowRain(player)
+	local f = fighters[player]
+	if not f or f.classId ~= "Archer" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Rain or 0) > now then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	f.cooldowns.Rain = now + 18
+
+	local sword = Fighters.swordFor(player)
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * 0.8
+	local count = 10 + math.random(0, 10)
+	Shots.spawnRain(player, root.Position, 20, count, damage)
+	if Fighters.toastRemote then
+		Fighters.toastRemote:FireClient(player, "ARROW RAIN - " .. count .. " arrows")
+	end
+end
+
 function Fighters.dash(player, dir)
 	local f = fighters[player]
 	if not f then
@@ -700,7 +838,7 @@ end
 function Fighters.cooldowns(player)
 	local f = fighters[player]
 	local now = os.clock()
-	local out = { Dash = 0, Spin = 0, Slam = 0, Rally = 0 }
+	local out = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0 }
 	if not f then
 		return out
 	end
@@ -752,7 +890,7 @@ function Fighters.resetAll()
 			humanoid.Health = f.stats.maxHp
 			humanoid.WalkSpeed = f.stats.walkSpeed
 			teleportToSpawn(player, math.random(-6, 6))
-			Swords.equip(character, Fighters.tierFor(player))
+			refreshWeapon(player)
 		else
 			task.spawn(function()
 				player:LoadCharacter()

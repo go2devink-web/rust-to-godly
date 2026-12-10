@@ -62,6 +62,22 @@ Coins persist through a DataStore. In Studio that needs
 **Game Settings -> Security -> Enable Studio Access to API Services**; without it the
 wallet still works but forgets between sessions.
 
+## The Archer (bow class)
+
+Equip the Archer at the chest and your sword is replaced with a bow.
+
+- **Hold LMB to charge, release to shoot.** Charge for ~1.1s for a fully powered arrow
+  (more damage, faster flight, bigger hit). Arrows travel ~95-130 studs per second.
+- **E - Hunter's Shot** (8s cooldown): one golden arrow, ~50% harder than a fully charged
+  shot, with a fat hit radius.
+- **Q - Arrow Rain** (18s cooldown): 10-20 arrows fall from the sky around you, each hitting
+  a small area on impact.
+- **R - Berserk** (26s cooldown): +40% fire rate for 10 seconds.
+- **Shift - Dash** still works.
+- The arrow damage scales with your sword tier, boons and class multiplier, so the class
+  keeps up as rooms get harder.
+- On touch screens the SLASH button becomes SHOOT and fires a half-charged arrow.
+
 ## The Godly Sword (300 Robux)
 The Godly Sword is a Roblox **game pass**. Roblox does not let a place file create a game
 pass by itself, so there are two one-time steps:

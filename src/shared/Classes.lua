@@ -69,6 +69,23 @@ Classes.list = {
 -- Everything the chest can roll (Knight is the free starter).
 Classes.rollable = { "Archer", "Mage", "Paladin", "Necromancer" }
 
+-- Which ability sits on E / Q / R for each class.
+Classes.abilityInfo = {
+	Dash = { label = "DASH", hotkey = "SHIFT", color = Color3.fromRGB(120, 210, 255) },
+	spin = { label = "SWORD SPIN", hotkey = "E", color = Color3.fromRGB(200, 180, 255) },
+	slam = { label = "GROUND SLAM", hotkey = "Q", color = Color3.fromRGB(255, 175, 90) },
+	rally = { label = "RALLY", hotkey = "R", color = Color3.fromRGB(140, 240, 160) },
+	hunter = { label = "HUNTER'S SHOT", hotkey = "E", color = Color3.fromRGB(255, 215, 90) },
+	rain = { label = "ARROW RAIN", hotkey = "Q", color = Color3.fromRGB(150, 240, 255) },
+	berserk = { label = "BERSERK", hotkey = "R", color = Color3.fromRGB(255, 110, 110) },
+}
+
+Classes.list.Knight.abilities = { E = "spin", Q = "slam", R = "rally" }
+Classes.list.Archer.abilities = { E = "hunter", Q = "rain", R = "berserk" }
+Classes.list.Mage.abilities = { E = "spin", Q = "slam", R = "rally" }
+Classes.list.Paladin.abilities = { E = "spin", Q = "slam", R = "rally" }
+Classes.list.Necromancer.abilities = { E = "spin", Q = "slam", R = "rally" }
+
 function Classes.get(id)
 	return Classes.list[id]
 end

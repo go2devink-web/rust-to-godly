@@ -10,12 +10,14 @@ local Enemies = require(script.Parent.Enemies)
 local Swords = require(script.Parent.Swords)
 local Fighters = require(script.Parent.Fighters)
 local PlayerData = require(script.Parent.PlayerData)
+local Shots = require(script.Parent.Shots)
 local Classes = require(ReplicatedStorage:WaitForChild("Classes"))
 
 Players.CharacterAutoLoads = false
 
 local arena = World.build()
 Enemies.init(workspace)
+Shots.init(workspace)
 
 local remotes = Instance.new("Folder")
 remotes.Name = "Remotes"
@@ -157,6 +159,7 @@ local function stateFor(player)
 		bossHP = boss and boss.hp or 0,
 		bossMax = boss and boss.maxHp or 0,
 		upgrades = upgradeList,
+		classId = fighter and fighter.classId or "Knight",
 		alive = Fighters.aliveCount(),
 		total = #Players:GetPlayers(),
 		coins = (PlayerData.get(player) and PlayerData.get(player).coins) or 0,
@@ -216,10 +219,14 @@ local function startRoom()
 			if not fighter.godly then
 				fighter.tier = Config.RoomSwordTier[room] or 1
 				if player.Character then
-					Swords.equip(player.Character, Fighters.tierFor(player))
+					if fighter.classId == "Archer" then
+						Swords.equipBow(player.Character)
+					else
+						Swords.equip(player.Character, Fighters.tierFor(player))
+					end
 				end
 			end
-			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0 }
+			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0 }
 			Fighters.revive(player)
 			teleportPlayer(player)
 		end
@@ -333,12 +340,15 @@ Players.PlayerRemoving:Connect(function(player)
 	upgradePicked[player] = nil
 end)
 
-Action.OnServerEvent:Connect(function(player, action, dir)
+Action.OnServerEvent:Connect(function(player, action, dir, charge)
 	if typeof(action) ~= "string" then
 		return
 	end
 	if dir ~= nil and typeof(dir) ~= "Vector3" then
 		dir = nil
+	end
+	if typeof(charge) ~= "number" then
+		charge = 0
 	end
 
 	local now = os.clock()
@@ -348,7 +358,7 @@ Action.OnServerEvent:Connect(function(player, action, dir)
 		actionLog[player] = log
 	end
 	log.count = log.count + 1
-	if log.count > 26 then
+	if log.count > 30 then
 		return
 	end
 
@@ -360,16 +370,46 @@ Action.OnServerEvent:Connect(function(player, action, dir)
 		return
 	end
 
+	local fighter = Fighters.get(player)
+	if not fighter then
+		return
+	end
+	local isArcher = fighter.classId == "Archer"
+
 	if action == "swing" then
 		Fighters.swing(player, dir)
+	elseif action == "shoot" then
+		if isArcher then
+			Fighters.shoot(player, dir, math.clamp(charge, 0, 1))
+		else
+			Fighters.swing(player, dir)
+		end
 	elseif action == "dash" then
 		Fighters.dash(player, dir)
 	elseif action == "spin" then
-		Fighters.spin(player)
+		if not isArcher then
+			Fighters.spin(player)
+		end
 	elseif action == "slam" then
-		Fighters.slam(player)
+		if not isArcher then
+			Fighters.slam(player)
+		end
 	elseif action == "rally" then
-		Fighters.rally(player)
+		if not isArcher then
+			Fighters.rally(player)
+		end
+	elseif action == "hunter" then
+		if isArcher then
+			Fighters.hunterShot(player, dir)
+		end
+	elseif action == "rain" then
+		if isArcher then
+			Fighters.arrowRain(player)
+		end
+	elseif action == "berserk" then
+		if isArcher then
+			Fighters.berserk(player)
+		end
 	end
 end)
 
@@ -495,6 +535,7 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 
 		Enemies.update(dt)
+		Shots.update(dt)
 
 		if #Players:GetPlayers() > 0 and queueIndex > #queue and Enemies.count() == 0 then
 			roomCleared()

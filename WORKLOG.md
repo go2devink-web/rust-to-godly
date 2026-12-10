@@ -155,3 +155,19 @@ being covered by the browser during checks, so only successful place loading is 
   Fighters.setClass.
 - New players start with 150 coins (two rolls).
 - Coins save to a DataStore, with a session-only fallback when API services are off.
+
+## 2026-12-10 — the Archer: charged bow, hunter shot, arrow rain, berserk
+
+- New Shots.lua: server-side player projectiles (straight arrows and falling rain arrows),
+  with hit detection against the enemy list and impact bursts.
+- Archer class now uses a real bow (Swords.equipBow), mounted on the torso with a
+  Motor6D, with a recoil kick on every shot.
+- Hold-to-charge: the client tracks hold time and sends it on release; the server clamps to
+  1.1s and scales damage, speed and hit radius from 0.55x to 1.35x.
+- E: Hunter's Shot (8s) - golden arrow, 1.35 x 1.5 damage, wider hit radius.
+- Q: Arrow Rain (18s) - 10-20 arrows fall around the player, 4.6 stud splash each.
+- R: Berserk (26s) - +40% fire rate for 10s.
+- Ability buttons on the HUD are now class-aware (labels, hotkeys, colours and cooldowns
+  swap between the sword kit and the bow kit), and the hint line explains charging.
+- Ability dispatch is validated server-side: archer abilities only for the Archer, sword
+  abilities only for sword classes.
