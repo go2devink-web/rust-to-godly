@@ -171,3 +171,18 @@ being covered by the browser during checks, so only successful place loading is 
   swap between the sword kit and the bow kit), and the hint line explains charging.
 - Ability dispatch is validated server-side: archer abilities only for the Archer, sword
   abilities only for sword classes.
+
+## 2026-12-10 — the Mage: orb, frost nova, meteor, chain lightning
+
+- Charged Arcane Orb: slow splash projectile (Shots.spawn now takes a splash radius and a
+  size), damage and blast scale with charge.
+- Frost Nova: 13-stud damage burst plus a new enemy slow system
+  (Enemies.applySlow / slowUntil / slowFactor, bosses immune).
+- Meteor: telegraph disc, one second delay, then a big falling orb that splats a 16-stud
+  area. New Shots.spawnMeteor.
+- Chain Lightning: up to 5 jumps, each jump 15% weaker, neon arcs drawn between targets.
+- Mage gets a staff prop (shaft + glowing violet orb + point light) via Swords.equipStaff.
+- HUD treats Archer and Mage as "charged" classes, swaps ability labels per class and shows
+  class-specific hints.
+- Fixed a real bug found during the edit: efreshWeapon was calling itself recursively
+  (a bad bulk replace), which would have stack-overflowed on every respawn.

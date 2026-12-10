@@ -50,7 +50,7 @@ local function impact(position, color, radius)
 	end)
 end
 
--- Straight arrow (charged shot, hunter shot).
+-- Straight arrow (charged shot, hunter shot) or orb (mage spells).
 function Shots.spawn(owner, origin, dir, opts)
 	if not folder then
 		return
@@ -60,8 +60,9 @@ function Shots.spawn(owner, origin, dir, opts)
 	local radius = opts.radius or 1.1
 	local color = opts.color or Color3.fromRGB(255, 236, 150)
 	local life = opts.life or 2.2
+	local size = opts.size or Vector3.new(0.28, 0.28, 2.4)
 
-	local part = newShotPart(Vector3.new(0.28, 0.28, 2.4), origin, color)
+	local part = newShotPart(size, origin, color)
 	part.CFrame = CFrame.lookAt(origin, origin + dir.Unit)
 
 	list[#list + 1] = {
@@ -72,9 +73,49 @@ function Shots.spawn(owner, origin, dir, opts)
 		speed = speed,
 		damage = damage,
 		radius = radius,
+		splash = opts.splash,
 		color = color,
 		life = life,
 	}
+end
+
+-- Meteor: a telegraph ring appears, then a huge orb falls onto the spot.
+function Shots.spawnMeteor(owner, target, delay, radius, damage)
+	if not folder then
+		return
+	end
+
+	local telegraph = newShotPart(Vector3.new(radius * 2, 0.4, radius * 2), target + Vector3.new(0, 0.3, 0), Color3.fromRGB(255, 140, 60))
+	telegraph.Shape = Enum.PartType.Ball
+	telegraph.Transparency = 0.7
+	TweenService:Create(telegraph, TweenInfo.new(math.max(delay, 0.2)), {
+		Transparency = 0.3,
+	}):Play()
+
+	task.delay(delay, function()
+		if telegraph.Parent then
+			telegraph:Destroy()
+		end
+		if not folder then
+			return
+		end
+		local start = target + Vector3.new(0, 46, 0)
+		local part = newShotPart(Vector3.new(7, 7, 7), start, Color3.fromRGB(255, 150, 60))
+		part.Shape = Enum.PartType.Ball
+		list[#list + 1] = {
+			kind = "meteor",
+			owner = owner,
+			part = part,
+			dir = Vector3.new(0, -1, 0),
+			speed = 130,
+			damage = damage,
+			radius = radius,
+			splash = radius,
+			color = Color3.fromRGB(255, 150, 60),
+			life = 3,
+			target = target,
+		}
+	end)
 end
 
 -- Arrow rain: arrows fall from the sky onto points around a center.
@@ -128,7 +169,7 @@ function Shots.update(dt)
 			local position = shot.part.Position + shot.dir * shot.speed * dt
 			shot.part.CFrame = CFrame.lookAt(position, position + shot.dir)
 
-			if shot.kind == "rain" then
+			if shot.kind == "rain" or shot.kind == "meteor" then
 				if position.Y <= shot.target.Y + 0.6 or shot.life <= 0 then
 					Enemies.damageInRadius(shot.target, shot.radius, shot.damage, shot.owner)
 					impact(shot.target, shot.color, shot.radius)
@@ -136,17 +177,28 @@ function Shots.update(dt)
 					table.remove(list, index)
 				end
 			else
-				local hit = false
+				local hitEnemy = nil
 				for _, enemy in ipairs(Enemies.list()) do
-					if enemy.alive and not hit then
-						if (enemy.part.Position - position).Magnitude <= enemy.hitRadius + shot.radius then
-							hit = true
-							Enemies.damage(enemy, shot.damage, shot.owner)
-							impact(position, shot.color, 2.4)
-						end
+					if enemy.alive and (enemy.part.Position - position).Magnitude <= enemy.hitRadius + shot.radius then
+						hitEnemy = enemy
+						break
 					end
 				end
-				if hit or shot.life <= 0 then
+
+				if hitEnemy then
+					if shot.splash then
+						Enemies.damageInRadius(position, shot.splash, shot.damage, shot.owner)
+					else
+						Enemies.damage(hitEnemy, shot.damage, shot.owner)
+					end
+					impact(position, shot.color, shot.splash or 2.4)
+					shot.part:Destroy()
+					table.remove(list, index)
+				elseif shot.life <= 0 then
+					if shot.splash then
+						Enemies.damageInRadius(position, shot.splash, shot.damage, shot.owner)
+						impact(position, shot.color, shot.splash)
+					end
 					shot.part:Destroy()
 					table.remove(list, index)
 				end

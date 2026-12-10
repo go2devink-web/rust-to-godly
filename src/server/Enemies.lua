@@ -574,6 +574,8 @@ function Enemies.spawn(kind, position, room)
 		attackAnim = 0,
 		nextMelee = 0,
 		nextShot = os.clock() + 1.5,
+		slowUntil = 0,
+		slowFactor = 1,
 		state = "chase",
 		stateTimer = def.boss and 4 or 0,
 		chargeDir = Vector3.new(0, 0, 1),
@@ -627,8 +629,19 @@ function Enemies.damage(enemy, amount, killer)
 	end
 end
 
-function Enemies.damageInRadius(origin, radius, amount, killer)
+function Enemies.applySlow(center, radius, factor, duration)
+	local untilTime = os.clock() + duration
 	for _, enemy in ipairs(list) do
+		if enemy.alive and not enemy.isBoss then
+			if flatDistance(enemy.part.Position, center) <= radius + enemy.hitRadius then
+				enemy.slowFactor = math.min(enemy.slowFactor or 1, factor)
+				enemy.slowUntil = math.max(enemy.slowUntil or 0, untilTime)
+			end
+		end
+	end
+end
+
+function Enemies.damageInRadius(origin, radius, amount, killer)	for _, enemy in ipairs(list) do
 		if enemy.alive then
 			if flatDistance(enemy.part.Position, origin) <= radius + enemy.hitRadius then
 				Enemies.damage(enemy, amount, killer)
@@ -903,15 +916,19 @@ function Enemies.update(dt)
 				local goal = target.hrp.Position
 				local flat = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
 				local dir = flat.Magnitude > 0.1 and flat.Unit or Vector3.new(0, 0, 1)
+				local speed = enemy.speed
+				if enemy.slowUntil and enemy.slowUntil > now then
+					speed = speed * enemy.slowFactor
+				end
 
 				if enemy.ranged then
 					if dist < 22 then
 						enemy.isMoving = true
-						local back = pos - dir * enemy.speed * dt
+						local back = pos - dir * speed * dt
 						enemy.part.CFrame = CFrame.lookAt(back, back + dir)
 					elseif dist > 36 then
 						enemy.isMoving = true
-						local ahead = pos + dir * enemy.speed * dt
+						local ahead = pos + dir * speed * dt
 						enemy.part.CFrame = CFrame.lookAt(ahead, ahead + dir)
 					else
 						enemy.part.CFrame = CFrame.lookAt(pos, pos + dir)
@@ -924,7 +941,7 @@ function Enemies.update(dt)
 				else
 					if dist > enemy.reach then
 						enemy.isMoving = true
-						local ahead = pos + dir * enemy.speed * dt
+						local ahead = pos + dir * speed * dt
 						enemy.part.CFrame = CFrame.lookAt(ahead, ahead + dir)
 					else
 						enemy.part.CFrame = CFrame.lookAt(pos, pos + dir)

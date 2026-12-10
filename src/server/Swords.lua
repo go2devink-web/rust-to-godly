@@ -73,6 +73,10 @@ function Swords.remove(character)
 	if oldBow then
 		oldBow:Destroy()
 	end
+	local oldStaff = character:FindFirstChild("EquippedStaff")
+	if oldStaff then
+		oldStaff:Destroy()
+	end
 end
 
 local bows = {}
@@ -151,8 +155,62 @@ function Swords.equipBow(character)
 	return model
 end
 
-function Swords.bowRecoil(character)
-	local state = bows[character]
+function Swords.equipStaff(character)
+	Swords.remove(character)
+	local mount = findMount(character)
+	if not mount then
+		return nil
+	end
+
+	local base = swordBase(mount, 3.0)
+
+	local model = Instance.new("Model")
+	model.Name = "EquippedStaff"
+	model.Parent = character
+
+	local shaft = newSwordPart({
+		Name = "StaffShaft",
+		Size = Vector3.new(0.32, 6.2, 0.32),
+		Color = Color3.fromRGB(84, 58, 38),
+		Material = Enum.Material.Wood,
+		CFrame = base,
+	})
+	shaft.Parent = model
+	model.PrimaryPart = shaft
+
+	local orb = newSwordPart({
+		Name = "StaffOrb",
+		Size = Vector3.new(1.2, 1.2, 1.2),
+		Color = Color3.fromRGB(170, 140, 255),
+		Material = Enum.Material.Neon,
+		Transparency = 0.1,
+		CFrame = base * CFrame.new(0, 3.4, 0),
+	})
+	orb.Parent = model
+
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(170, 140, 255)
+	light.Range = 18
+	light.Brightness = 1.6
+	light.Parent = orb
+
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = shaft
+	weld.Part1 = orb
+	weld.Parent = orb
+
+	local motor = Instance.new("Motor6D")
+	motor.Name = "StaffMotor"
+	motor.Part0 = mount
+	motor.Part1 = shaft
+	motor.C0 = mount.CFrame:Inverse() * base
+	motor.C1 = CFrame.new()
+	motor.Parent = mount
+
+	return model
+end
+
+function Swords.bowRecoil(character)	local state = bows[character]
 	if not state or not state.motor.Parent then
 		return
 	end

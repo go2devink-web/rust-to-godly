@@ -33,9 +33,9 @@ Classes.list = {
 		name = "Mage",
 		rarity = "Rare",
 		color = Color3.fromRGB(140, 170, 255),
-		desc = "Heavy hits, slow hands. Extra health.",
+		desc = "Slow caster. Huge area damage, fragile.",
 		hp = 1250,
-		speed = 17,
+		speed = 16,
 		damageMul = 1.3,
 		swingMul = 0.85,
 		weight = 30,
@@ -78,11 +78,14 @@ Classes.abilityInfo = {
 	hunter = { label = "HUNTER'S SHOT", hotkey = "E", color = Color3.fromRGB(255, 215, 90) },
 	rain = { label = "ARROW RAIN", hotkey = "Q", color = Color3.fromRGB(150, 240, 255) },
 	berserk = { label = "BERSERK", hotkey = "R", color = Color3.fromRGB(255, 110, 110) },
+	nova = { label = "FROST NOVA", hotkey = "E", color = Color3.fromRGB(150, 240, 255) },
+	meteor = { label = "METEOR", hotkey = "Q", color = Color3.fromRGB(255, 140, 60) },
+	chain = { label = "CHAIN LIGHTNING", hotkey = "R", color = Color3.fromRGB(180, 200, 255) },
 }
 
 Classes.list.Knight.abilities = { E = "spin", Q = "slam", R = "rally" }
 Classes.list.Archer.abilities = { E = "hunter", Q = "rain", R = "berserk" }
-Classes.list.Mage.abilities = { E = "spin", Q = "slam", R = "rally" }
+Classes.list.Mage.abilities = { E = "nova", Q = "meteor", R = "chain" }
 Classes.list.Paladin.abilities = { E = "spin", Q = "slam", R = "rally" }
 Classes.list.Necromancer.abilities = { E = "spin", Q = "slam", R = "rally" }
 

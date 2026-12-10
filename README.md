@@ -78,6 +78,22 @@ Equip the Archer at the chest and your sword is replaced with a bow.
   keeps up as rooms get harder.
 - On touch screens the SLASH button becomes SHOOT and fires a half-charged arrow.
 
+## The Mage (spell class)
+
+Equip the Mage and your sword becomes a glowing staff.
+
+- **LMB - Arcane Orb:** hold to charge, release to throw a slow orb. It flies about
+  52-70 studs per second and explodes on impact for splash damage; charge makes the blast
+  bigger (5 to 9 stud radius), not faster.
+- **E - Frost Nova** (10s): damages and chills everything within 13 studs, slowing enemies
+  to 40% speed for 3 seconds. Bosses shrug it off.
+- **Q - Meteor** (20s): a ring marks the spot you are aiming at, then a meteor lands one
+  second later for huge area damage across 16 studs.
+- **R - Chain Lightning** (16s): a bolt jumps to up to 5 enemies, losing 15% damage per jump,
+  with a visible arc between each target.
+- **Shift - Dash** still works.
+- Trade-off: the slowest class (speed 16). Everything hits hard, but getting cornered hurts.
+
 ## The Godly Sword (300 Robux)
 The Godly Sword is a Roblox **game pass**. Roblox does not let a place file create a game
 pass by itself, so there are two one-time steps:

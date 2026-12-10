@@ -184,7 +184,14 @@ local COOLDOWN_KEY = {
 	hunter = "Hunter",
 	rain = "Rain",
 	berserk = "Berserk",
+	nova = "Nova",
+	meteor = "Meteor",
+	chain = "Chain",
 }
+
+local function isChargedClass(id)
+	return id == "Archer" or id == "Mage"
+end
 
 local abilityBox = Instance.new("Frame")
 abilityBox.BackgroundTransparency = 1
@@ -276,7 +283,7 @@ swingButton.Parent = gui
 corner(swingButton, 60)
 stroke(swingButton, GOLD, 2)
 swingButton.Activated:Connect(function()
-	if currentClass == "Archer" then
+	if isChargedClass(currentClass) then
 		Action:FireServer("shoot", aimDir(), 0.45)
 	else
 		Action:FireServer("swing", aimDir())
@@ -454,6 +461,9 @@ StateRemote.OnClientEvent:Connect(function(state)
 	if currentClass == "Archer" then
 		hint.Text = "Hold LMB to charge   -   release to shoot   -   SHIFT dash   -   E hunter's shot   -   Q arrow rain   -   R berserk"
 		swingButton.Text = "SHOOT"
+	elseif currentClass == "Mage" then
+		hint.Text = "Hold LMB to charge a spell   -   release to cast   -   SHIFT dash   -   E frost nova   -   Q meteor   -   R chain lightning"
+		swingButton.Text = "CAST"
 	else
 		hint.Text = "LMB swing (3-hit combo)   -   SHIFT dash   -   E spin   -   Q slam   -   R rally"
 		swingButton.Text = "SLASH"
@@ -520,7 +530,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		return
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
-		if currentClass == "Archer" then
+		if isChargedClass(currentClass) then
 			charging = true
 			chargeStart = os.clock()
 		else

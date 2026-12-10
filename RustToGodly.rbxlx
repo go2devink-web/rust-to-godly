@@ -512,9 +512,9 @@ Classes.list = {
 		name = "Mage",
 		rarity = "Rare",
 		color = Color3.fromRGB(140, 170, 255),
-		desc = "Heavy hits, slow hands. Extra health.",
+		desc = "Slow caster. Huge area damage, fragile.",
 		hp = 1250,
-		speed = 17,
+		speed = 16,
 		damageMul = 1.3,
 		swingMul = 0.85,
 		weight = 30,
@@ -557,11 +557,14 @@ Classes.abilityInfo = {
 	hunter = { label = "HUNTER'S SHOT", hotkey = "E", color = Color3.fromRGB(255, 215, 90) },
 	rain = { label = "ARROW RAIN", hotkey = "Q", color = Color3.fromRGB(150, 240, 255) },
 	berserk = { label = "BERSERK", hotkey = "R", color = Color3.fromRGB(255, 110, 110) },
+	nova = { label = "FROST NOVA", hotkey = "E", color = Color3.fromRGB(150, 240, 255) },
+	meteor = { label = "METEOR", hotkey = "Q", color = Color3.fromRGB(255, 140, 60) },
+	chain = { label = "CHAIN LIGHTNING", hotkey = "R", color = Color3.fromRGB(180, 200, 255) },
 }
 
 Classes.list.Knight.abilities = { E = "spin", Q = "slam", R = "rally" }
 Classes.list.Archer.abilities = { E = "hunter", Q = "rain", R = "berserk" }
-Classes.list.Mage.abilities = { E = "spin", Q = "slam", R = "rally" }
+Classes.list.Mage.abilities = { E = "nova", Q = "meteor", R = "chain" }
 Classes.list.Paladin.abilities = { E = "spin", Q = "slam", R = "rally" }
 Classes.list.Necromancer.abilities = { E = "spin", Q = "slam", R = "rally" }
 
@@ -836,7 +839,7 @@ local function startRoom()
 					end
 				end
 			end
-			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0 }
+			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0 }
 			Fighters.revive(player)
 			teleportPlayer(player)
 		end
@@ -985,27 +988,30 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 		return
 	end
 	local isArcher = fighter.classId == "Archer"
+	local isMage = fighter.classId == "Mage"
 
 	if action == "swing" then
 		Fighters.swing(player, dir)
 	elseif action == "shoot" then
 		if isArcher then
 			Fighters.shoot(player, dir, math.clamp(charge, 0, 1))
+		elseif isMage then
+			Fighters.cast(player, dir, math.clamp(charge, 0, 1))
 		else
 			Fighters.swing(player, dir)
 		end
 	elseif action == "dash" then
 		Fighters.dash(player, dir)
 	elseif action == "spin" then
-		if not isArcher then
+		if not isArcher and not isMage then
 			Fighters.spin(player)
 		end
 	elseif action == "slam" then
-		if not isArcher then
+		if not isArcher and not isMage then
 			Fighters.slam(player)
 		end
 	elseif action == "rally" then
-		if not isArcher then
+		if not isArcher and not isMage then
 			Fighters.rally(player)
 		end
 	elseif action == "hunter" then
@@ -1019,6 +1025,18 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 	elseif action == "berserk" then
 		if isArcher then
 			Fighters.berserk(player)
+		end
+	elseif action == "nova" then
+		if isMage then
+			Fighters.frostNova(player)
+		end
+	elseif action == "meteor" then
+		if isMage then
+			Fighters.meteor(player, dir)
+		end
+	elseif action == "chain" then
+		if isMage then
+			Fighters.chainLightning(player)
 		end
 	end
 end)
@@ -2227,6 +2245,8 @@ function Enemies.spawn(kind, position, room)
 		attackAnim = 0,
 		nextMelee = 0,
 		nextShot = os.clock() + 1.5,
+		slowUntil = 0,
+		slowFactor = 1,
 		state = "chase",
 		stateTimer = def.boss and 4 or 0,
 		chargeDir = Vector3.new(0, 0, 1),
@@ -2280,8 +2300,19 @@ function Enemies.damage(enemy, amount, killer)
 	end
 end
 
-function Enemies.damageInRadius(origin, radius, amount, killer)
+function Enemies.applySlow(center, radius, factor, duration)
+	local untilTime = os.clock() + duration
 	for _, enemy in ipairs(list) do
+		if enemy.alive and not enemy.isBoss then
+			if flatDistance(enemy.part.Position, center) <= radius + enemy.hitRadius then
+				enemy.slowFactor = math.min(enemy.slowFactor or 1, factor)
+				enemy.slowUntil = math.max(enemy.slowUntil or 0, untilTime)
+			end
+		end
+	end
+end
+
+function Enemies.damageInRadius(origin, radius, amount, killer)	for _, enemy in ipairs(list) do
 		if enemy.alive then
 			if flatDistance(enemy.part.Position, origin) <= radius + enemy.hitRadius then
 				Enemies.damage(enemy, amount, killer)
@@ -2556,15 +2587,19 @@ function Enemies.update(dt)
 				local goal = target.hrp.Position
 				local flat = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
 				local dir = flat.Magnitude > 0.1 and flat.Unit or Vector3.new(0, 0, 1)
+				local speed = enemy.speed
+				if enemy.slowUntil and enemy.slowUntil > now then
+					speed = speed * enemy.slowFactor
+				end
 
 				if enemy.ranged then
 					if dist < 22 then
 						enemy.isMoving = true
-						local back = pos - dir * enemy.speed * dt
+						local back = pos - dir * speed * dt
 						enemy.part.CFrame = CFrame.lookAt(back, back + dir)
 					elseif dist > 36 then
 						enemy.isMoving = true
-						local ahead = pos + dir * enemy.speed * dt
+						local ahead = pos + dir * speed * dt
 						enemy.part.CFrame = CFrame.lookAt(ahead, ahead + dir)
 					else
 						enemy.part.CFrame = CFrame.lookAt(pos, pos + dir)
@@ -2577,7 +2612,7 @@ function Enemies.update(dt)
 				else
 					if dist > enemy.reach then
 						enemy.isMoving = true
-						local ahead = pos + dir * enemy.speed * dt
+						local ahead = pos + dir * speed * dt
 						enemy.part.CFrame = CFrame.lookAt(ahead, ahead + dir)
 					else
 						enemy.part.CFrame = CFrame.lookAt(pos, pos + dir)
@@ -2702,6 +2737,10 @@ function Swords.remove(character)
 	if oldBow then
 		oldBow:Destroy()
 	end
+	local oldStaff = character:FindFirstChild("EquippedStaff")
+	if oldStaff then
+		oldStaff:Destroy()
+	end
 end
 
 local bows = {}
@@ -2780,8 +2819,62 @@ function Swords.equipBow(character)
 	return model
 end
 
-function Swords.bowRecoil(character)
-	local state = bows[character]
+function Swords.equipStaff(character)
+	Swords.remove(character)
+	local mount = findMount(character)
+	if not mount then
+		return nil
+	end
+
+	local base = swordBase(mount, 3.0)
+
+	local model = Instance.new("Model")
+	model.Name = "EquippedStaff"
+	model.Parent = character
+
+	local shaft = newSwordPart({
+		Name = "StaffShaft",
+		Size = Vector3.new(0.32, 6.2, 0.32),
+		Color = Color3.fromRGB(84, 58, 38),
+		Material = Enum.Material.Wood,
+		CFrame = base,
+	})
+	shaft.Parent = model
+	model.PrimaryPart = shaft
+
+	local orb = newSwordPart({
+		Name = "StaffOrb",
+		Size = Vector3.new(1.2, 1.2, 1.2),
+		Color = Color3.fromRGB(170, 140, 255),
+		Material = Enum.Material.Neon,
+		Transparency = 0.1,
+		CFrame = base * CFrame.new(0, 3.4, 0),
+	})
+	orb.Parent = model
+
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(170, 140, 255)
+	light.Range = 18
+	light.Brightness = 1.6
+	light.Parent = orb
+
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = shaft
+	weld.Part1 = orb
+	weld.Parent = orb
+
+	local motor = Instance.new("Motor6D")
+	motor.Name = "StaffMotor"
+	motor.Part0 = mount
+	motor.Part1 = shaft
+	motor.C0 = mount.CFrame:Inverse() * base
+	motor.C1 = CFrame.new()
+	motor.Parent = mount
+
+	return model
+end
+
+function Swords.bowRecoil(character)	local state = bows[character]
 	if not state or not state.motor.Parent then
 		return
 	end
@@ -3053,8 +3146,10 @@ local function refreshWeapon(player)
 	end
 	if f.classId == "Archer" then
 		Swords.equipBow(character)
+	elseif f.classId == "Mage" then
+		Swords.equipStaff(character)
 	else
-		refreshWeapon(player)
+		Swords.equip(character, Fighters.tierFor(player))
 	end
 end
 
@@ -3158,7 +3253,7 @@ function Fighters.setup(player)
 		nextSpinTick = 0,
 		down = false,
 		downUntil = 0,
-		cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0 },
+		cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0 },
 	}
 	fighters[player] = f
 
@@ -3172,7 +3267,7 @@ function Fighters.setup(player)
 		if fighter then
 			fighter.nextSwing = 0
 			fighter.spinningUntil = 0
-			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0 }
+			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0 }
 		end
 	end)
 
@@ -3185,7 +3280,8 @@ function Fighters.setup(player)
 			if ok and owns then
 				f.godly = true
 				if player.Character then
-					refreshWeapon(player)				end
+					refreshWeapon(player)
+				end
 			end
 		elseif Config.GodlyFreeForTesting then
 			f.godly = true
@@ -3589,6 +3685,194 @@ function Fighters.arrowRain(player)
 	end
 end
 
+-- ------------------------------- mage kit -------------------------------
+local function spawnBeam(fromPos, toPos, color)
+	local delta = toPos - fromPos
+	local length = delta.Magnitude
+	if length < 0.1 then
+		return
+	end
+	local beam = Instance.new("Part")
+	beam.Name = "Bolt"
+	beam.Anchored = true
+	beam.CanCollide = false
+	beam.CanQuery = false
+	beam.CanTouch = false
+	beam.Material = Enum.Material.Neon
+	beam.Color = color
+	beam.Transparency = 0.15
+	beam.Size = Vector3.new(0.35, 0.35, length)
+	beam.CFrame = CFrame.lookAt(fromPos, toPos) * CFrame.new(0, 0, -length / 2)
+	beam.Parent = workspace
+
+	TweenService:Create(beam, TweenInfo.new(0.2), { Transparency = 1 }):Play()
+	task.delay(0.25, function()
+		if beam.Parent then
+			beam:Destroy()
+		end
+	end)
+end
+
+function Fighters.cast(player, dir, charge)
+	local f = fighters[player]
+	if not f or f.classId ~= "Mage" then
+		return
+	end
+	local now = os.clock()
+	if now < f.nextSwing then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+
+	local power = math.clamp(charge or 0, 0, 1)
+	local sword = Fighters.swordFor(player)
+	f.nextSwing = now + 0.85 * f.stats.cooldownMul * f.classCooldownMul
+
+	local aim = root.CFrame.LookVector
+	if dir and dir.Magnitude > 0.1 then
+		aim = dir.Unit
+	end
+	root.CFrame = CFrame.lookAt(root.Position, root.Position + Vector3.new(aim.X, 0, aim.Z))
+
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * (0.8 + power * 1.1)
+	Shots.spawn(player, root.Position + aim * 2 + Vector3.new(0, 1.4, 0), aim, {
+		speed = 52 + power * 18,
+		damage = damage,
+		radius = 1.6 + power * 0.8,
+		splash = 5 + power * 4,
+		size = Vector3.new(1.6 + power, 1.6 + power, 1.6 + power),
+		color = Color3.fromRGB(150, 170, 255),
+		life = 2.6,
+	})
+end
+
+function Fighters.frostNova(player)
+	local f = fighters[player]
+	if not f or f.classId ~= "Mage" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Nova or 0) > now then
+		return
+	end
+	local root = getRoot(player)
+	local humanoid = getHumanoid(player)
+	if not root or not humanoid or humanoid.Health <= 0 then
+		return
+	end
+	f.cooldowns.Nova = now + 10
+
+	local radius = 13
+	local sword = Fighters.swordFor(player)
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * 1.2
+	Enemies.damageInRadius(root.Position, radius, damage, player)
+	Enemies.applySlow(root.Position, radius, 0.4, 3)
+
+	local ring = Instance.new("Part")
+	ring.Name = "FrostRing"
+	ring.Shape = Enum.PartType.Ball
+	ring.Anchored = true
+	ring.CanCollide = false
+	ring.CanQuery = false
+	ring.CanTouch = false
+	ring.Material = Enum.Material.Neon
+	ring.Color = Color3.fromRGB(150, 240, 255)
+	ring.Transparency = 0.45
+	ring.Size = Vector3.new(4, 1.2, 4)
+	ring.Position = Vector3.new(root.Position.X, 2, root.Position.Z)
+	ring.Parent = workspace
+
+	TweenService:Create(ring, TweenInfo.new(0.35), {
+		Size = Vector3.new(radius * 2, 1.2, radius * 2),
+		Transparency = 1,
+	}):Play()
+	task.delay(0.4, function()
+		if ring.Parent then
+			ring:Destroy()
+		end
+	end)
+end
+
+function Fighters.meteor(player, dir)
+	local f = fighters[player]
+	if not f or f.classId ~= "Mage" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Meteor or 0) > now then
+		return
+	end
+	local root = getRoot(player)
+	local humanoid = getHumanoid(player)
+	if not root or not humanoid or humanoid.Health <= 0 then
+		return
+	end
+	f.cooldowns.Meteor = now + 20
+
+	local aim = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+	if dir and dir.Magnitude > 0.1 then
+		aim = Vector3.new(dir.X, 0, dir.Z)
+	end
+	if aim.Magnitude < 0.01 then
+		aim = Vector3.new(0, 0, 1)
+	end
+	aim = aim.Unit
+
+	local target = Vector3.new(root.Position.X, 1.5, root.Position.Z) + aim * 26
+	local sword = Fighters.swordFor(player)
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * 3
+	Shots.spawnMeteor(player, target, 1, 16, damage)
+end
+
+function Fighters.chainLightning(player)
+	local f = fighters[player]
+	if not f or f.classId ~= "Mage" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Chain or 0) > now then
+		return
+	end
+	local root = getRoot(player)
+	local humanoid = getHumanoid(player)
+	if not root or not humanoid or humanoid.Health <= 0 then
+		return
+	end
+	f.cooldowns.Chain = now + 16
+
+	local sword = Fighters.swordFor(player)
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * 2
+
+	local from = root.Position + Vector3.new(0, 1, 0)
+	local used = {}
+	for jump = 1, 5 do
+		local limit = (jump == 1) and 34 or 20
+		local best = nil
+		local bestDist = limit
+		for _, enemy in ipairs(Enemies.list()) do
+			if enemy.alive and not used[enemy] then
+				local d = (enemy.part.Position - from).Magnitude
+				if d < bestDist then
+					best = enemy
+					bestDist = d
+				end
+			end
+		end
+		if not best then
+			break
+		end
+		used[best] = true
+		spawnBeam(from, best.part.Position, Color3.fromRGB(190, 215, 255))
+		Enemies.damage(best, damage, player)
+		damage = damage * 0.85
+		from = best.part.Position
+	end
+end
+
 function Fighters.dash(player, dir)
 	local f = fighters[player]
 	if not f then
@@ -3818,7 +4102,7 @@ end
 function Fighters.cooldowns(player)
 	local f = fighters[player]
 	local now = os.clock()
-	local out = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0 }
+	local out = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0 }
 	if not f then
 		return out
 	end
@@ -3982,7 +4266,7 @@ local function impact(position, color, radius)
 	end)
 end
 
--- Straight arrow (charged shot, hunter shot).
+-- Straight arrow (charged shot, hunter shot) or orb (mage spells).
 function Shots.spawn(owner, origin, dir, opts)
 	if not folder then
 		return
@@ -3992,8 +4276,9 @@ function Shots.spawn(owner, origin, dir, opts)
 	local radius = opts.radius or 1.1
 	local color = opts.color or Color3.fromRGB(255, 236, 150)
 	local life = opts.life or 2.2
+	local size = opts.size or Vector3.new(0.28, 0.28, 2.4)
 
-	local part = newShotPart(Vector3.new(0.28, 0.28, 2.4), origin, color)
+	local part = newShotPart(size, origin, color)
 	part.CFrame = CFrame.lookAt(origin, origin + dir.Unit)
 
 	list[#list + 1] = {
@@ -4004,9 +4289,49 @@ function Shots.spawn(owner, origin, dir, opts)
 		speed = speed,
 		damage = damage,
 		radius = radius,
+		splash = opts.splash,
 		color = color,
 		life = life,
 	}
+end
+
+-- Meteor: a telegraph ring appears, then a huge orb falls onto the spot.
+function Shots.spawnMeteor(owner, target, delay, radius, damage)
+	if not folder then
+		return
+	end
+
+	local telegraph = newShotPart(Vector3.new(radius * 2, 0.4, radius * 2), target + Vector3.new(0, 0.3, 0), Color3.fromRGB(255, 140, 60))
+	telegraph.Shape = Enum.PartType.Ball
+	telegraph.Transparency = 0.7
+	TweenService:Create(telegraph, TweenInfo.new(math.max(delay, 0.2)), {
+		Transparency = 0.3,
+	}):Play()
+
+	task.delay(delay, function()
+		if telegraph.Parent then
+			telegraph:Destroy()
+		end
+		if not folder then
+			return
+		end
+		local start = target + Vector3.new(0, 46, 0)
+		local part = newShotPart(Vector3.new(7, 7, 7), start, Color3.fromRGB(255, 150, 60))
+		part.Shape = Enum.PartType.Ball
+		list[#list + 1] = {
+			kind = "meteor",
+			owner = owner,
+			part = part,
+			dir = Vector3.new(0, -1, 0),
+			speed = 130,
+			damage = damage,
+			radius = radius,
+			splash = radius,
+			color = Color3.fromRGB(255, 150, 60),
+			life = 3,
+			target = target,
+		}
+	end)
 end
 
 -- Arrow rain: arrows fall from the sky onto points around a center.
@@ -4060,7 +4385,7 @@ function Shots.update(dt)
 			local position = shot.part.Position + shot.dir * shot.speed * dt
 			shot.part.CFrame = CFrame.lookAt(position, position + shot.dir)
 
-			if shot.kind == "rain" then
+			if shot.kind == "rain" or shot.kind == "meteor" then
 				if position.Y <= shot.target.Y + 0.6 or shot.life <= 0 then
 					Enemies.damageInRadius(shot.target, shot.radius, shot.damage, shot.owner)
 					impact(shot.target, shot.color, shot.radius)
@@ -4068,17 +4393,28 @@ function Shots.update(dt)
 					table.remove(list, index)
 				end
 			else
-				local hit = false
+				local hitEnemy = nil
 				for _, enemy in ipairs(Enemies.list()) do
-					if enemy.alive and not hit then
-						if (enemy.part.Position - position).Magnitude <= enemy.hitRadius + shot.radius then
-							hit = true
-							Enemies.damage(enemy, shot.damage, shot.owner)
-							impact(position, shot.color, 2.4)
-						end
+					if enemy.alive and (enemy.part.Position - position).Magnitude <= enemy.hitRadius + shot.radius then
+						hitEnemy = enemy
+						break
 					end
 				end
-				if hit or shot.life <= 0 then
+
+				if hitEnemy then
+					if shot.splash then
+						Enemies.damageInRadius(position, shot.splash, shot.damage, shot.owner)
+					else
+						Enemies.damage(hitEnemy, shot.damage, shot.owner)
+					end
+					impact(position, shot.color, shot.splash or 2.4)
+					shot.part:Destroy()
+					table.remove(list, index)
+				elseif shot.life <= 0 then
+					if shot.splash then
+						Enemies.damageInRadius(position, shot.splash, shot.damage, shot.owner)
+						impact(position, shot.color, shot.splash)
+					end
 					shot.part:Destroy()
 					table.remove(list, index)
 				end
@@ -4402,7 +4738,14 @@ local COOLDOWN_KEY = {
 	hunter = "Hunter",
 	rain = "Rain",
 	berserk = "Berserk",
+	nova = "Nova",
+	meteor = "Meteor",
+	chain = "Chain",
 }
+
+local function isChargedClass(id)
+	return id == "Archer" or id == "Mage"
+end
 
 local abilityBox = Instance.new("Frame")
 abilityBox.BackgroundTransparency = 1
@@ -4494,7 +4837,7 @@ swingButton.Parent = gui
 corner(swingButton, 60)
 stroke(swingButton, GOLD, 2)
 swingButton.Activated:Connect(function()
-	if currentClass == "Archer" then
+	if isChargedClass(currentClass) then
 		Action:FireServer("shoot", aimDir(), 0.45)
 	else
 		Action:FireServer("swing", aimDir())
@@ -4672,6 +5015,9 @@ StateRemote.OnClientEvent:Connect(function(state)
 	if currentClass == "Archer" then
 		hint.Text = "Hold LMB to charge   -   release to shoot   -   SHIFT dash   -   E hunter's shot   -   Q arrow rain   -   R berserk"
 		swingButton.Text = "SHOOT"
+	elseif currentClass == "Mage" then
+		hint.Text = "Hold LMB to charge a spell   -   release to cast   -   SHIFT dash   -   E frost nova   -   Q meteor   -   R chain lightning"
+		swingButton.Text = "CAST"
 	else
 		hint.Text = "LMB swing (3-hit combo)   -   SHIFT dash   -   E spin   -   Q slam   -   R rally"
 		swingButton.Text = "SLASH"
@@ -4738,7 +5084,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		return
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
-		if currentClass == "Archer" then
+		if isChargedClass(currentClass) then
 			charging = true
 			chargeStart = os.clock()
 		else

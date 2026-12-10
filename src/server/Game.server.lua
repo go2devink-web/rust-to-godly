@@ -226,7 +226,7 @@ local function startRoom()
 					end
 				end
 			end
-			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0 }
+			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0 }
 			Fighters.revive(player)
 			teleportPlayer(player)
 		end
@@ -375,27 +375,30 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 		return
 	end
 	local isArcher = fighter.classId == "Archer"
+	local isMage = fighter.classId == "Mage"
 
 	if action == "swing" then
 		Fighters.swing(player, dir)
 	elseif action == "shoot" then
 		if isArcher then
 			Fighters.shoot(player, dir, math.clamp(charge, 0, 1))
+		elseif isMage then
+			Fighters.cast(player, dir, math.clamp(charge, 0, 1))
 		else
 			Fighters.swing(player, dir)
 		end
 	elseif action == "dash" then
 		Fighters.dash(player, dir)
 	elseif action == "spin" then
-		if not isArcher then
+		if not isArcher and not isMage then
 			Fighters.spin(player)
 		end
 	elseif action == "slam" then
-		if not isArcher then
+		if not isArcher and not isMage then
 			Fighters.slam(player)
 		end
 	elseif action == "rally" then
-		if not isArcher then
+		if not isArcher and not isMage then
 			Fighters.rally(player)
 		end
 	elseif action == "hunter" then
@@ -409,6 +412,18 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 	elseif action == "berserk" then
 		if isArcher then
 			Fighters.berserk(player)
+		end
+	elseif action == "nova" then
+		if isMage then
+			Fighters.frostNova(player)
+		end
+	elseif action == "meteor" then
+		if isMage then
+			Fighters.meteor(player, dir)
+		end
+	elseif action == "chain" then
+		if isMage then
+			Fighters.chainLightning(player)
 		end
 	end
 end)
