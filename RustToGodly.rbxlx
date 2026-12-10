@@ -222,10 +222,31 @@ Config.GodlyGamePassID = 0
 Config.GodlyFreeForTesting = false
 
 -- player
-Config.PlayerMaxHP = 1000
+Config.PlayerMaxHP = 500 -- base health before armor and class bonuses
 Config.PlayerWalkSpeed = 20
 Config.PlayerJumpPower = 52
 Config.HealBetweenRooms = 300
+
+-- Armor tiers, bought with monster coins during a run. hp is the bonus it adds.
+Config.Armor = {
+	{ tier = 1, name = "Rusty Armor", price = 50, hp = 75, color = Color3.fromRGB(150, 120, 90) },
+	{ tier = 2, name = "Silver Armor", price = 100, hp = 125, color = Color3.fromRGB(215, 220, 235) },
+	{ tier = 3, name = "Diamond Armor", price = 200, hp = 250, color = Color3.fromRGB(120, 235, 255) },
+	{ tier = 4, name = "Radioactive Armor", price = 500, hp = 400, color = Color3.fromRGB(150, 255, 90) },
+	{ tier = 5, name = "Godly Armor", price = 0, hp = 600, color = Color3.fromRGB(255, 215, 90), robux = true },
+}
+
+function Config.armorForTier(tier)
+	if not tier or tier < 1 then
+		return nil
+	end
+	return Config.Armor[tier]
+end
+
+function Config.armorBonus(tier)
+	local def = Config.armorForTier(tier)
+	return def and def.hp or 0
+end
 
 -- Sword tiers, weakest first. Buy them with monster coins during a run.
 Config.SwordPrices = {
@@ -566,7 +587,7 @@ Classes.list = {
 		rarity = "Starter",
 		color = Color3.fromRGB(214, 202, 176),
 		desc = "Balanced sword fighter. Always owned.",
-		hp = 1000,
+		hpBonus = 0,
 		speed = 20,
 		damageMul = 1,
 		swingMul = 1,
@@ -577,7 +598,7 @@ Classes.list = {
 		rarity = "Uncommon",
 		color = Color3.fromRGB(120, 220, 140),
 		desc = "Light and quick. Faster swings, less health.",
-		hp = 850,
+		hpBonus = -50,
 		speed = 24,
 		damageMul = 0.9,
 		swingMul = 1.25,
@@ -589,7 +610,7 @@ Classes.list = {
 		rarity = "Rare",
 		color = Color3.fromRGB(140, 170, 255),
 		desc = "Slow caster. Huge area damage, fragile.",
-		hp = 1250,
+		hpBonus = 100,
 		speed = 16,
 		damageMul = 1.3,
 		swingMul = 0.85,
@@ -601,7 +622,7 @@ Classes.list = {
 		rarity = "Epic",
 		color = Color3.fromRGB(255, 215, 120),
 		desc = "Armoured and steady. The biggest health pool.",
-		hp = 1400,
+		hpBonus = 200,
 		speed = 18,
 		damageMul = 1.05,
 		swingMul = 0.95,
@@ -613,7 +634,7 @@ Classes.list = {
 		rarity = "Legendary",
 		color = Color3.fromRGB(200, 120, 255),
 		desc = "Glass cannon. Highest damage in the keep.",
-		hp = 1050,
+		hpBonus = 50,
 		speed = 21,
 		damageMul = 1.45,
 		swingMul = 1.05,
@@ -730,6 +751,7 @@ local ShopRoll = makeRemote("ShopRoll")
 local ShopResult = makeRemote("ShopResult")
 local ShopEquip = makeRemote("ShopEquip")
 local BuySword = makeRemote("BuySword")
+local BuyArmor = makeRemote("BuyArmor")
 
 Fighters.init({ Flash = Flash, Toast = Toast })
 
@@ -852,6 +874,7 @@ local function stateFor(player)
 		classId = fighter and fighter.classId or "Knight",
 		scrap = fighter and (fighter.scrap or 0) or 0,
 		tier = Fighters.tierFor(player),
+		armorTier = fighter and (fighter.armorTier or 0) or 0,
 		alive = Fighters.aliveCount(),
 		total = #Players:GetPlayers(),
 		coins = (PlayerData.get(player) and PlayerData.get(player).coins) or 0,
@@ -1235,6 +1258,34 @@ BuySword.OnServerEvent:Connect(function(player, tier)
 	fighter.scrap = fighter.scrap - price
 	Fighters.setTier(player, tier)
 	Toast:FireClient(player, Config.swordForTier(tier).name .. " bought!")
+end)
+
+BuyArmor.OnServerEvent:Connect(function(player, tier)
+	if typeof(tier) ~= "number" then
+		return
+	end
+	tier = math.floor(tier)
+
+	local fighter = Fighters.get(player)
+	local def = Config.Armor[tier]
+	if not fighter or not def then
+		return
+	end
+	if def.robux then
+		Toast:FireClient(player, "Godly Armor comes with the Godly game pass")
+		return
+	end
+	if (fighter.armorTier or 0) >= tier then
+		return
+	end
+	if (fighter.scrap or 0) < def.price then
+		Toast:FireClient(player, "You need " .. def.price .. " monster coins")
+		return
+	end
+
+	fighter.scrap = fighter.scrap - def.price
+	Fighters.setArmor(player, tier)
+	Toast:FireClient(player, def.name .. " equipped!  +" .. def.hp .. " max HP")
 end)
 
 local stateClock = 0
@@ -3341,6 +3392,7 @@ function Fighters.setup(player)
 	local f = {
 		stats = newStats(),
 		tier = 1,
+		armorTier = 0,
 		godly = false,
 		classId = "Knight",
 		classDamageMul = 1,
@@ -3406,6 +3458,18 @@ function Fighters.remove(player)
 	fighters[player] = nil
 end
 
+local function armorTierFor(f)
+	if f.godly then
+		return #Config.Armor
+	end
+	return f.armorTier or 0
+end
+
+local function maxHpFor(f, classDef)
+	local classBonus = classDef and (classDef.hpBonus or 0) or 0
+	return Config.PlayerMaxHP + Config.armorBonus(armorTierFor(f)) + classBonus
+end
+
 function Fighters.setClass(player, classDef)
 	local f = fighters[player]
 	if not f or not classDef then
@@ -3414,7 +3478,7 @@ function Fighters.setClass(player, classDef)
 	f.classId = classDef.id
 	f.classDamageMul = classDef.damageMul or 1
 	f.classCooldownMul = 1 / (classDef.swingMul or 1)
-	f.stats.maxHp = classDef.hp or Config.PlayerMaxHP
+	f.stats.maxHp = maxHpFor(f, classDef)
 	f.stats.walkSpeed = classDef.speed or Config.PlayerWalkSpeed
 	refreshWeapon(player)
 
@@ -3426,13 +3490,32 @@ function Fighters.setClass(player, classDef)
 	end
 end
 
-function Fighters.addScrap(player, amount)
-	local f = fighters[player]
+function Fighters.addScrap(player, amount)	local f = fighters[player]
 	if not f then
 		return 0
 	end
 	f.scrap = math.max(0, (f.scrap or 0) + amount)
 	return f.scrap
+end
+
+function Fighters.setArmor(player, tier)
+	local f = fighters[player]
+	if not f then
+		return
+	end
+	local oldTier = armorTierFor(f)
+	if tier <= oldTier then
+		return
+	end
+	local delta = Config.armorBonus(tier) - Config.armorBonus(oldTier)
+	f.armorTier = tier
+	f.stats.maxHp = f.stats.maxHp + delta
+
+	local humanoid = getHumanoid(player)
+	if humanoid then
+		humanoid.MaxHealth = f.stats.maxHp
+		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + delta)
+	end
 end
 
 function Fighters.setTier(player, tier)	local f = fighters[player]
@@ -4242,16 +4325,17 @@ end
 function Fighters.resetAll()
 	for player, f in pairs(fighters) do
 		f.stats = newStats()
-		local classDef = f.classId and Classes.get(f.classId)
+		f.armorTier = 0
+		f.tier = 1
+		f.scrap = 0
+		local classDef = Classes.get(f.classId or "Knight")
 		if classDef then
-			f.stats.maxHp = classDef.hp
+			f.stats.maxHp = maxHpFor(f, classDef)
 			f.stats.walkSpeed = classDef.speed
 			f.classDamageMul = classDef.damageMul
 			f.classCooldownMul = 1 / classDef.swingMul
 		end
 		f.upgradeIds = {}
-		f.tier = 1
-		f.scrap = 0
 		f.nextSwing = 0
 		f.invulnUntil = 0
 		f.spinningUntil = 0
@@ -4839,36 +4923,55 @@ stroke(scrapBadge, Color3.fromRGB(150, 240, 255), 1.2)
 local scrapLabel = makeLabel(scrapBadge, "MONSTER 0", UDim2.new(1, -16, 1, 0), UDim2.fromOffset(12, 0), 14, Color3.fromRGB(150, 240, 255), Enum.Font.GothamBold)
 scrapLabel.TextXAlignment = Enum.TextXAlignment.Left
 
--- weapon shop panel (B)
-local weaponPanel = makeFrame(gui, UDim2.fromOffset(300, 232), UDim2.new(0, 20, 0, 448), STONE, 0.06, 10)
-stroke(weaponPanel, GOLD, 1.4)
-weaponPanel.Visible = false
-makeLabel(weaponPanel, "WEAPON SHOP  (B)", UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 6), 14, GOLD, Enum.Font.Antique)
+-- gear shop (B): weapons on the left, armor on the right
+local BuyArmorRemote = remotes:WaitForChild("BuyArmor")
 
-local weaponRows = {}
-for index, tier in ipairs({ 2, 3, 4 }) do
-	local swordDef = GameConfig.Swords[tier]
+local gearPanel = makeFrame(gui, UDim2.fromOffset(740, 430), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
+gearPanel.AnchorPoint = Vector2.new(0.5, 0.5)
+stroke(gearPanel, GOLD, 1.6)
+gearPanel.Visible = false
+makeLabel(gearPanel, "GEAR SHOP   (B to close)", UDim2.new(1, -40, 0, 30), UDim2.fromOffset(20, 8), 22, GOLD, Enum.Font.Antique)
+
+local gearCoins = makeLabel(gearPanel, "MONSTER 0", UDim2.new(1, -40, 0, 18), UDim2.new(0, 20, 0, 38), 12, Color3.fromRGB(150, 240, 255))
+gearCoins.TextXAlignment = Enum.TextXAlignment.Left
+
+local function makeGearRow(parent, x, y, width, height, title, color, onBuy)
 	local row = Instance.new("TextButton")
-	row.Size = UDim2.fromOffset(280, 56)
-	row.Position = UDim2.fromOffset(10, 34 + (index - 1) * 62)
+	row.Size = UDim2.fromOffset(width, height)
+	row.Position = UDim2.fromOffset(x, y)
 	row.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
 	row.BackgroundTransparency = 0.1
 	row.Text = ""
 	row.BorderSizePixel = 0
-	row.Parent = weaponPanel
+	row.Parent = parent
 	corner(row, 8)
-	local border = stroke(row, GOLD, 1.2)
+	local border = stroke(row, color, 1.3)
 
-	local nameLabel = makeLabel(row, swordDef.name, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 6), 15, swordDef.color, Enum.Font.Antique)
-	nameLabel.TextXAlignment = Enum.TextXAlignment.Left
-	local priceLabel = makeLabel(row, "", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 30), 11, MUTED)
-	priceLabel.TextXAlignment = Enum.TextXAlignment.Left
+	local titleLabel = makeLabel(row, title, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 6), 15, color, Enum.Font.Antique)
+	titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+	local sub = makeLabel(row, "", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 28), 11, MUTED)
+	sub.TextXAlignment = Enum.TextXAlignment.Left
 
-	row.Activated:Connect(function()
+	row.Activated:Connect(onBuy)
+	return { row = row, sub = sub, border = border }
+end
+
+makeLabel(gearPanel, "WEAPONS", UDim2.fromOffset(330, 18), UDim2.fromOffset(24, 66), 13, GOLD)
+makeLabel(gearPanel, "ARMOR", UDim2.fromOffset(330, 18), UDim2.fromOffset(386, 66), 13, GOLD)
+
+local weaponRows = {}
+for index, tier in ipairs({ 2, 3, 4 }) do
+	local swordDef = GameConfig.Swords[tier]
+	weaponRows[tier] = makeGearRow(gearPanel, 24, 92 + (index - 1) * 88, 330, 84, swordDef.name, swordDef.color, function()
 		BuySword:FireServer(tier)
 	end)
+end
 
-	weaponRows[tier] = { row = row, price = priceLabel, border = border }
+local armorRows = {}
+for tier, armorDef in ipairs(GameConfig.Armor) do
+	armorRows[tier] = makeGearRow(gearPanel, 386, 92 + (tier - 1) * 64, 330, 60, armorDef.name, armorDef.color, function()
+		BuyArmorRemote:FireServer(tier)
+	end)
 end
 
 -- ability buttons (labels change with your class)
@@ -5205,17 +5308,40 @@ StateRemote.OnClientEvent:Connect(function(state)
 	coinLabel.Text = "COINS " .. tostring(state.coins or 0)
 	scrapLabel.Text = "MONSTER " .. tostring(state.scrap or 0)
 
+	gearCoins.Text = "MONSTER " .. tostring(state.scrap or 0)
+
 	for tier, entry in pairs(weaponRows) do
 		local price = GameConfig.SwordPrices[tier] or 0
 		if (state.tier or 1) >= tier then
-			entry.price.Text = "OWNED"
+			entry.sub.Text = "OWNED"
 			entry.row.BackgroundTransparency = 0.45
 			entry.border.Color = GREEN
 		else
-			entry.price.Text = tostring(price) .. " monster coins"
 			local affordable = (state.scrap or 0) >= price
+			entry.sub.Text = tostring(price) .. " monster coins"
 			entry.row.BackgroundTransparency = affordable and 0.1 or 0.45
 			entry.border.Color = affordable and GOLD or MUTED
+		end
+	end
+
+	for tier, entry in pairs(armorRows) do
+		local armorDef = GameConfig.Armor[tier]
+		if armorDef then
+			local owned = (state.armorTier or 0) >= tier
+			if owned then
+				entry.sub.Text = "+" .. armorDef.hp .. " max HP   -   OWNED"
+				entry.row.BackgroundTransparency = 0.45
+				entry.border.Color = GREEN
+			elseif armorDef.robux then
+				entry.sub.Text = "+" .. armorDef.hp .. " max HP   -   GODLY GAME PASS"
+				entry.row.BackgroundTransparency = 0.55
+				entry.border.Color = MUTED
+			else
+				local affordable = (state.scrap or 0) >= armorDef.price
+				entry.sub.Text = "+" .. armorDef.hp .. " max HP   -   " .. armorDef.price .. " monster coins"
+				entry.row.BackgroundTransparency = affordable and 0.1 or 0.45
+				entry.border.Color = affordable and armorDef.color or MUTED
+			end
 		end
 	end
 	if #state.upgrades > 0 then
@@ -5280,7 +5406,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	elseif input.KeyCode == Enum.KeyCode.Three then
 		pickIndex(3)
 	elseif input.KeyCode == Enum.KeyCode.B then
-		weaponPanel.Visible = not weaponPanel.Visible
+		gearPanel.Visible = not gearPanel.Visible
 	end
 end)
 

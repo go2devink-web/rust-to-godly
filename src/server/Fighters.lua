@@ -168,6 +168,7 @@ function Fighters.setup(player)
 	local f = {
 		stats = newStats(),
 		tier = 1,
+		armorTier = 0,
 		godly = false,
 		classId = "Knight",
 		classDamageMul = 1,
@@ -233,6 +234,18 @@ function Fighters.remove(player)
 	fighters[player] = nil
 end
 
+local function armorTierFor(f)
+	if f.godly then
+		return #Config.Armor
+	end
+	return f.armorTier or 0
+end
+
+local function maxHpFor(f, classDef)
+	local classBonus = classDef and (classDef.hpBonus or 0) or 0
+	return Config.PlayerMaxHP + Config.armorBonus(armorTierFor(f)) + classBonus
+end
+
 function Fighters.setClass(player, classDef)
 	local f = fighters[player]
 	if not f or not classDef then
@@ -241,7 +254,7 @@ function Fighters.setClass(player, classDef)
 	f.classId = classDef.id
 	f.classDamageMul = classDef.damageMul or 1
 	f.classCooldownMul = 1 / (classDef.swingMul or 1)
-	f.stats.maxHp = classDef.hp or Config.PlayerMaxHP
+	f.stats.maxHp = maxHpFor(f, classDef)
 	f.stats.walkSpeed = classDef.speed or Config.PlayerWalkSpeed
 	refreshWeapon(player)
 
@@ -253,13 +266,32 @@ function Fighters.setClass(player, classDef)
 	end
 end
 
-function Fighters.addScrap(player, amount)
-	local f = fighters[player]
+function Fighters.addScrap(player, amount)	local f = fighters[player]
 	if not f then
 		return 0
 	end
 	f.scrap = math.max(0, (f.scrap or 0) + amount)
 	return f.scrap
+end
+
+function Fighters.setArmor(player, tier)
+	local f = fighters[player]
+	if not f then
+		return
+	end
+	local oldTier = armorTierFor(f)
+	if tier <= oldTier then
+		return
+	end
+	local delta = Config.armorBonus(tier) - Config.armorBonus(oldTier)
+	f.armorTier = tier
+	f.stats.maxHp = f.stats.maxHp + delta
+
+	local humanoid = getHumanoid(player)
+	if humanoid then
+		humanoid.MaxHealth = f.stats.maxHp
+		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + delta)
+	end
 end
 
 function Fighters.setTier(player, tier)	local f = fighters[player]
@@ -1069,16 +1101,17 @@ end
 function Fighters.resetAll()
 	for player, f in pairs(fighters) do
 		f.stats = newStats()
-		local classDef = f.classId and Classes.get(f.classId)
+		f.armorTier = 0
+		f.tier = 1
+		f.scrap = 0
+		local classDef = Classes.get(f.classId or "Knight")
 		if classDef then
-			f.stats.maxHp = classDef.hp
+			f.stats.maxHp = maxHpFor(f, classDef)
 			f.stats.walkSpeed = classDef.speed
 			f.classDamageMul = classDef.damageMul
 			f.classCooldownMul = 1 / classDef.swingMul
 		end
 		f.upgradeIds = {}
-		f.tier = 1
-		f.scrap = 0
 		f.nextSwing = 0
 		f.invulnUntil = 0
 		f.spinningUntil = 0

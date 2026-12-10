@@ -174,36 +174,55 @@ stroke(scrapBadge, Color3.fromRGB(150, 240, 255), 1.2)
 local scrapLabel = makeLabel(scrapBadge, "MONSTER 0", UDim2.new(1, -16, 1, 0), UDim2.fromOffset(12, 0), 14, Color3.fromRGB(150, 240, 255), Enum.Font.GothamBold)
 scrapLabel.TextXAlignment = Enum.TextXAlignment.Left
 
--- weapon shop panel (B)
-local weaponPanel = makeFrame(gui, UDim2.fromOffset(300, 232), UDim2.new(0, 20, 0, 448), STONE, 0.06, 10)
-stroke(weaponPanel, GOLD, 1.4)
-weaponPanel.Visible = false
-makeLabel(weaponPanel, "WEAPON SHOP  (B)", UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 6), 14, GOLD, Enum.Font.Antique)
+-- gear shop (B): weapons on the left, armor on the right
+local BuyArmorRemote = remotes:WaitForChild("BuyArmor")
 
-local weaponRows = {}
-for index, tier in ipairs({ 2, 3, 4 }) do
-	local swordDef = GameConfig.Swords[tier]
+local gearPanel = makeFrame(gui, UDim2.fromOffset(740, 430), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
+gearPanel.AnchorPoint = Vector2.new(0.5, 0.5)
+stroke(gearPanel, GOLD, 1.6)
+gearPanel.Visible = false
+makeLabel(gearPanel, "GEAR SHOP   (B to close)", UDim2.new(1, -40, 0, 30), UDim2.fromOffset(20, 8), 22, GOLD, Enum.Font.Antique)
+
+local gearCoins = makeLabel(gearPanel, "MONSTER 0", UDim2.new(1, -40, 0, 18), UDim2.new(0, 20, 0, 38), 12, Color3.fromRGB(150, 240, 255))
+gearCoins.TextXAlignment = Enum.TextXAlignment.Left
+
+local function makeGearRow(parent, x, y, width, height, title, color, onBuy)
 	local row = Instance.new("TextButton")
-	row.Size = UDim2.fromOffset(280, 56)
-	row.Position = UDim2.fromOffset(10, 34 + (index - 1) * 62)
+	row.Size = UDim2.fromOffset(width, height)
+	row.Position = UDim2.fromOffset(x, y)
 	row.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
 	row.BackgroundTransparency = 0.1
 	row.Text = ""
 	row.BorderSizePixel = 0
-	row.Parent = weaponPanel
+	row.Parent = parent
 	corner(row, 8)
-	local border = stroke(row, GOLD, 1.2)
+	local border = stroke(row, color, 1.3)
 
-	local nameLabel = makeLabel(row, swordDef.name, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 6), 15, swordDef.color, Enum.Font.Antique)
-	nameLabel.TextXAlignment = Enum.TextXAlignment.Left
-	local priceLabel = makeLabel(row, "", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 30), 11, MUTED)
-	priceLabel.TextXAlignment = Enum.TextXAlignment.Left
+	local titleLabel = makeLabel(row, title, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 6), 15, color, Enum.Font.Antique)
+	titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+	local sub = makeLabel(row, "", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 28), 11, MUTED)
+	sub.TextXAlignment = Enum.TextXAlignment.Left
 
-	row.Activated:Connect(function()
+	row.Activated:Connect(onBuy)
+	return { row = row, sub = sub, border = border }
+end
+
+makeLabel(gearPanel, "WEAPONS", UDim2.fromOffset(330, 18), UDim2.fromOffset(24, 66), 13, GOLD)
+makeLabel(gearPanel, "ARMOR", UDim2.fromOffset(330, 18), UDim2.fromOffset(386, 66), 13, GOLD)
+
+local weaponRows = {}
+for index, tier in ipairs({ 2, 3, 4 }) do
+	local swordDef = GameConfig.Swords[tier]
+	weaponRows[tier] = makeGearRow(gearPanel, 24, 92 + (index - 1) * 88, 330, 84, swordDef.name, swordDef.color, function()
 		BuySword:FireServer(tier)
 	end)
+end
 
-	weaponRows[tier] = { row = row, price = priceLabel, border = border }
+local armorRows = {}
+for tier, armorDef in ipairs(GameConfig.Armor) do
+	armorRows[tier] = makeGearRow(gearPanel, 386, 92 + (tier - 1) * 64, 330, 60, armorDef.name, armorDef.color, function()
+		BuyArmorRemote:FireServer(tier)
+	end)
 end
 
 -- ability buttons (labels change with your class)
@@ -540,17 +559,40 @@ StateRemote.OnClientEvent:Connect(function(state)
 	coinLabel.Text = "COINS " .. tostring(state.coins or 0)
 	scrapLabel.Text = "MONSTER " .. tostring(state.scrap or 0)
 
+	gearCoins.Text = "MONSTER " .. tostring(state.scrap or 0)
+
 	for tier, entry in pairs(weaponRows) do
 		local price = GameConfig.SwordPrices[tier] or 0
 		if (state.tier or 1) >= tier then
-			entry.price.Text = "OWNED"
+			entry.sub.Text = "OWNED"
 			entry.row.BackgroundTransparency = 0.45
 			entry.border.Color = GREEN
 		else
-			entry.price.Text = tostring(price) .. " monster coins"
 			local affordable = (state.scrap or 0) >= price
+			entry.sub.Text = tostring(price) .. " monster coins"
 			entry.row.BackgroundTransparency = affordable and 0.1 or 0.45
 			entry.border.Color = affordable and GOLD or MUTED
+		end
+	end
+
+	for tier, entry in pairs(armorRows) do
+		local armorDef = GameConfig.Armor[tier]
+		if armorDef then
+			local owned = (state.armorTier or 0) >= tier
+			if owned then
+				entry.sub.Text = "+" .. armorDef.hp .. " max HP   -   OWNED"
+				entry.row.BackgroundTransparency = 0.45
+				entry.border.Color = GREEN
+			elseif armorDef.robux then
+				entry.sub.Text = "+" .. armorDef.hp .. " max HP   -   GODLY GAME PASS"
+				entry.row.BackgroundTransparency = 0.55
+				entry.border.Color = MUTED
+			else
+				local affordable = (state.scrap or 0) >= armorDef.price
+				entry.sub.Text = "+" .. armorDef.hp .. " max HP   -   " .. armorDef.price .. " monster coins"
+				entry.row.BackgroundTransparency = affordable and 0.1 or 0.45
+				entry.border.Color = affordable and armorDef.color or MUTED
+			end
 		end
 	end
 	if #state.upgrades > 0 then
@@ -615,7 +657,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	elseif input.KeyCode == Enum.KeyCode.Three then
 		pickIndex(3)
 	elseif input.KeyCode == Enum.KeyCode.B then
-		weaponPanel.Visible = not weaponPanel.Visible
+		gearPanel.Visible = not gearPanel.Visible
 	end
 end)
 

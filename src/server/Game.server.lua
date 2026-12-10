@@ -41,6 +41,7 @@ local ShopRoll = makeRemote("ShopRoll")
 local ShopResult = makeRemote("ShopResult")
 local ShopEquip = makeRemote("ShopEquip")
 local BuySword = makeRemote("BuySword")
+local BuyArmor = makeRemote("BuyArmor")
 
 Fighters.init({ Flash = Flash, Toast = Toast })
 
@@ -163,6 +164,7 @@ local function stateFor(player)
 		classId = fighter and fighter.classId or "Knight",
 		scrap = fighter and (fighter.scrap or 0) or 0,
 		tier = Fighters.tierFor(player),
+		armorTier = fighter and (fighter.armorTier or 0) or 0,
 		alive = Fighters.aliveCount(),
 		total = #Players:GetPlayers(),
 		coins = (PlayerData.get(player) and PlayerData.get(player).coins) or 0,
@@ -546,6 +548,34 @@ BuySword.OnServerEvent:Connect(function(player, tier)
 	fighter.scrap = fighter.scrap - price
 	Fighters.setTier(player, tier)
 	Toast:FireClient(player, Config.swordForTier(tier).name .. " bought!")
+end)
+
+BuyArmor.OnServerEvent:Connect(function(player, tier)
+	if typeof(tier) ~= "number" then
+		return
+	end
+	tier = math.floor(tier)
+
+	local fighter = Fighters.get(player)
+	local def = Config.Armor[tier]
+	if not fighter or not def then
+		return
+	end
+	if def.robux then
+		Toast:FireClient(player, "Godly Armor comes with the Godly game pass")
+		return
+	end
+	if (fighter.armorTier or 0) >= tier then
+		return
+	end
+	if (fighter.scrap or 0) < def.price then
+		Toast:FireClient(player, "You need " .. def.price .. " monster coins")
+		return
+	end
+
+	fighter.scrap = fighter.scrap - def.price
+	Fighters.setArmor(player, tier)
+	Toast:FireClient(player, def.name .. " equipped!  +" .. def.hp .. " max HP")
 end)
 
 local stateClock = 0

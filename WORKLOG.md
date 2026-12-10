@@ -217,3 +217,17 @@ being covered by the browser during checks, so only successful place loading is 
   DataStore: PlayerData only stores coins, unlocked classes/items and the equipped class.
 - Removed the now-unused Config.RoomSwordTier table (nothing referenced it after the shop
   replaced automatic upgrades).
+
+## 2026-12-10 — armor instead of flat HP, and a gear shop
+
+- Base health dropped to 500 (Config.PlayerMaxHP). Health now comes from armor bought with
+  monster coins: Rusty 50 (+75), Silver 100 (+125), Diamond 200 (+250), Radioactive 500
+  (+400), Godly 600 (game pass). All per run, reset at the lobby like swords.
+- Classes now contribute an HP *bonus* instead of an absolute number: Knight +0, Archer -50,
+  Mage +100, Paladin +200, Necromancer +50.
+- Fighters.setArmor applies the delta to current max health and heals by the same amount,
+  so boon HP bonuses stack on top correctly.
+- B now opens a two-column GEAR SHOP modal (weapons left, armor right) with owned/price
+  states and the monster-coin balance.
+- Server-validated BuyArmor remote: checks order, price, and refuses the Godly tier
+  (game-pass only).

@@ -54,6 +54,15 @@ pad - walk up to it and press **E** (or tap the prompt) to open the class reel.
 - A roll costs **75 coins** and spins a left-to-right reel that lands on a class.
 - Odds are shown in the panel: Archer 40%, Mage 30%, Paladin 20%, Necromancer 10%.
 - A class you already own pays back **25 coins**, so repeats are not a total loss.
+
+| Class | Rarity | HP bonus (500 base) | Speed | Damage | Swing |
+|---|---|---|---|---|---|
+| Knight | Starter (free) | +0 (500 HP) | 20 | 1.0x | 1.0x |
+| Archer | Uncommon | -50 (450 HP) | 24 | 0.9x | 1.25x faster |
+| Mage | Rare | +100 (600 HP) | 16 | 1.3x | 0.85x slower |
+| Paladin | Epic | +200 (700 HP) | 18 | 1.05x | 0.95x |
+| Necromancer | Legendary | +50 (550 HP) | 21 | 1.45x | 1.05x |
+
 - Any owned class can be equipped from the panel; your choice saves and applies to the
   next run (health, walk speed, damage and swing speed).
 - **Knight** is free and always owned.
@@ -62,6 +71,22 @@ pad - walk up to it and press **E** (or tap the prompt) to open the class reel.
 Coins persist through a DataStore. In Studio that needs
 **Game Settings -> Security -> Enable Studio Access to API Services**; without it the
 wallet still works but forgets between sessions.
+
+## Armor (monster coins)
+
+Health comes from armor, bought with monster coins during a run. You start at **500 HP** with
+no armor; press **B** and pick up the next tier:
+
+| Armor | Cost | Max HP gained |
+|---|---|---|
+| Rusty | 50 | +75 (575 total) |
+| Silver | 100 | +125 (625 total) |
+| Diamond | 200 | +250 (750 total) |
+| Radioactive | 500 | +400 (900 total) |
+| Godly | game pass | +600 (1000+ total) |
+
+Armor, like swords, is **per run only** - it resets when a new run starts. Your class adds its
+own HP bonus on top (see the class table above).
 
 ## The Archer (bow class)
 
