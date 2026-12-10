@@ -437,3 +437,23 @@ oAttackUntil.
 - Verified: all 12 Lua files parse (`node tools/check-lua.js`); place rebuilt.
 - Not playtested in Studio from this machine - first job is a visual pass on the ogre and
   skeleton, since those gained the most small parts.
+
+## 2026-12-10 - enemy preview renderer, and the three bugs it found
+
+- Added `tools/preview-enemies.js`: parses Enemies.lua, evaluates the base body plus every
+  `attach(...)` call (including the loops), and renders each enemy from two angles into
+  `preview/enemies-1..4.png`. Flat-shaded boxes, no Roblox materials - a placement check.
+- It immediately caught a shipped bug: the Knight's chest crest used `GOLD`, which is not a
+  constant in Enemies.lua. In Roblox that is `nil`, and `part.Color = nil` throws, so every
+  Knight would have failed to dress. Replaced with an explicit Color3.
+- Two long multi-line `attach(...)` calls (ogre club spikes, bone lord crown gems) were
+  rewritten onto one line with a local offset, which is also easier to read.
+- Placement fixes after looking at the renders:
+  - Castle Ogre's new skull pauldrons were 3x1.8x3 studs after the 2.3 scale - bigger than its
+    head and reading as white wings. Shrunk to 0.95x0.5x1.05 and moved out/up slightly.
+  - Bone Lord's shoulder spikes were sticking up beside the skull. Shrunk and moved back
+    behind the shoulders so they read as armour, not antennae.
+  - Bone Lord's neon guard was welded at the wrong end of the greatblade, leaving a cyan block
+    on the floor. Moved to the hilt end.
+  - Skeleton shoulder blades sat inside the cape; moved back so the tips show.
+- Verified: all 12 files parse, place rebuilt, four preview sheets regenerated and inspected.

@@ -262,7 +262,17 @@ src/server/Game.server.lua <- run flow: lobby -> rooms -> boons -> boss -> victo
 src/client/Hud.client.lua  <- HUD, ability buttons, boon cards, input
 tools/build-place.js       <- rebuilds RustToGodly.rbxlx from src/
 tools/check-lua.js         <- syntax check for all Lua files
+tools/preview-enemies.js   <- renders preview/enemies-*.png from the real part data
+preview/enemies-1..4.png   <- front and side view of every enemy (two per image)
 ```
+
+## Enemy previews
+
+`node tools/preview-enemies.js` reads the part sizes, offsets and rotations straight out of
+`Enemies.lua` and draws every enemy to `preview/`. It is not a Roblox render - flat-shaded
+boxes, no materials or lighting - but it catches the things that actually go wrong when
+models are placed by numbers: parts floating in mid-air, parts sunk inside a body, or a
+whole parent moving a detail somewhere silly. Run it after touching any enemy.
 
 ### Rebuilding the place after editing `src/`
 
