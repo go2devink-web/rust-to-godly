@@ -1,0 +1,107 @@
+-- Per-player saved data: coins, unlocked items, chosen class.
+-- Uses DataStore when it is available (published games, Studio with API services on)
+-- and quietly falls back to a session-only wallet when it is not.
+local DataStoreService = game:GetService("DataStoreService")
+
+local PlayerData = {}
+
+local store = nil
+pcall(function()
+	store = DataStoreService:GetDataStore("RustToGodlyWallet_v1")
+end)
+
+local cache = {}
+
+local function blank()
+	return {
+		coins = 0,
+		owned = {},
+		class = "Knight",
+	}
+end
+
+function PlayerData.load(player)
+	if cache[player] then
+		return cache[player]
+	end
+
+	local data = nil
+	if store then
+		local success, result = pcall(function()
+			return store:GetAsync("player_" .. tostring(player.UserId))
+		end)
+		if success and type(result) == "table" then
+			data = result
+		end
+	end
+
+	if not data then
+		data = blank()
+	end
+	if type(data.coins) ~= "number" then
+		data.coins = 0
+	end
+	if type(data.owned) ~= "table" then
+		data.owned = {}
+	end
+	if type(data.class) ~= "string" then
+		data.class = "Knight"
+	end
+
+	cache[player] = data
+	return data
+end
+
+function PlayerData.get(player)
+	return cache[player]
+end
+
+function PlayerData.addCoins(player, amount)
+	local data = cache[player] or PlayerData.load(player)
+	data.coins = math.max(0, math.floor((data.coins or 0) + amount))
+	return data.coins
+end
+
+function PlayerData.owns(player, itemId)
+	local data = cache[player]
+	if not data then
+		return false
+	end
+	for _, id in ipairs(data.owned) do
+		if id == itemId then
+			return true
+		end
+	end
+	return false
+end
+
+function PlayerData.grant(player, itemId)
+	local data = cache[player] or PlayerData.load(player)
+	if not PlayerData.owns(player, itemId) then
+		data.owned[#data.owned + 1] = itemId
+	end
+	return data.owned
+end
+
+function PlayerData.save(player)
+	local data = cache[player]
+	if not data or not store then
+		return
+	end
+	pcall(function()
+		store:SetAsync("player_" .. tostring(player.UserId), data)
+	end)
+end
+
+function PlayerData.release(player)
+	PlayerData.save(player)
+	cache[player] = nil
+end
+
+function PlayerData.saveAll()
+	for player in pairs(cache) do
+		PlayerData.save(player)
+	end
+end
+
+return PlayerData

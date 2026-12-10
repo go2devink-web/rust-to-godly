@@ -9,6 +9,7 @@ local World = require(script.Parent.World)
 local Enemies = require(script.Parent.Enemies)
 local Swords = require(script.Parent.Swords)
 local Fighters = require(script.Parent.Fighters)
+local PlayerData = require(script.Parent.PlayerData)
 
 Players.CharacterAutoLoads = false
 
@@ -153,6 +154,7 @@ local function stateFor(player)
 		upgrades = upgradeList,
 		alive = Fighters.aliveCount(),
 		total = #Players:GetPlayers(),
+		coins = (PlayerData.get(player) and PlayerData.get(player).coins) or 0,
 	}
 end
 
@@ -253,7 +255,12 @@ local function roomCleared()
 		timeLeft = Config.EndTime
 		World.setBossMode(false)
 		Enemies.clear()
-		Toast:FireAllClients("THE OGRE FALLS - VICTORY!")
+		Toast:FireAllClients("THE KEEP IS CLEARED - VICTORY!")
+		for _, player in ipairs(Players:GetPlayers()) do
+			local total = PlayerData.addCoins(player, 120)
+			Toast:FireClient(player, "VICTORY!  +120 coins  (you have " .. total .. ")")
+		end
+		PlayerData.saveAll()
 	else
 		Toast:FireAllClients("ROOM CLEARED")
 		giveUpgrades()
@@ -293,6 +300,7 @@ Enemies.onBossSummon = function()
 end
 
 local function joinPlayer(player)
+	PlayerData.load(player)
 	local fighter = Fighters.setup(player)
 	if fighter and room > 0 and not fighter.godly then
 		fighter.tier = Config.RoomSwordTier[room] or 1
@@ -306,6 +314,7 @@ for _, player in ipairs(Players:GetPlayers()) do
 end
 
 Players.PlayerRemoving:Connect(function(player)
+	PlayerData.release(player)
 	Fighters.remove(player)
 	actionLog[player] = nil
 	upgradeOptions[player] = nil

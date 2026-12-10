@@ -1,13 +1,13 @@
 <roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
-<Item class="Workspace" referent="RBX33">
+<Item class="Workspace" referent="RBX34">
 <Properties>
 <string name="Name">Workspace</string>
 </Properties>
-<Item class="Folder" referent="RBX31">
+<Item class="Folder" referent="RBX32">
 <Properties>
 <string name="Name">ArenaPreview</string>
 </Properties>
-<Item class="Part" referent="RBX12">
+<Item class="Part" referent="RBX13">
 <Properties>
 <string name="Name">Courtyard</string>
 <bool name="Anchored">true</bool>
@@ -16,7 +16,7 @@
 <Color3uint8 name="Color3uint8">5396572</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX13">
+<Item class="Part" referent="RBX14">
 <Properties>
 <string name="Name">Wall</string>
 <bool name="Anchored">true</bool>
@@ -25,7 +25,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX14">
+<Item class="Part" referent="RBX15">
 <Properties>
 <string name="Name">Wall</string>
 <bool name="Anchored">true</bool>
@@ -34,7 +34,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX15">
+<Item class="Part" referent="RBX16">
 <Properties>
 <string name="Name">Wall</string>
 <bool name="Anchored">true</bool>
@@ -43,7 +43,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX16">
+<Item class="Part" referent="RBX17">
 <Properties>
 <string name="Name">Wall</string>
 <bool name="Anchored">true</bool>
@@ -52,7 +52,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX17">
+<Item class="Part" referent="RBX18">
 <Properties>
 <string name="Name">Tower</string>
 <bool name="Anchored">true</bool>
@@ -61,7 +61,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX18">
+<Item class="Part" referent="RBX19">
 <Properties>
 <string name="Name">Tower</string>
 <bool name="Anchored">true</bool>
@@ -70,7 +70,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX19">
+<Item class="Part" referent="RBX20">
 <Properties>
 <string name="Name">Tower</string>
 <bool name="Anchored">true</bool>
@@ -79,7 +79,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX20">
+<Item class="Part" referent="RBX21">
 <Properties>
 <string name="Name">Tower</string>
 <bool name="Anchored">true</bool>
@@ -88,7 +88,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX21">
+<Item class="Part" referent="RBX22">
 <Properties>
 <string name="Name">Gate</string>
 <bool name="Anchored">true</bool>
@@ -98,7 +98,7 @@
 <float name="Transparency">0.15</float>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX22">
+<Item class="Part" referent="RBX23">
 <Properties>
 <string name="Name">Gate</string>
 <bool name="Anchored">true</bool>
@@ -108,7 +108,7 @@
 <float name="Transparency">0.15</float>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX23">
+<Item class="Part" referent="RBX24">
 <Properties>
 <string name="Name">Gate</string>
 <bool name="Anchored">true</bool>
@@ -118,7 +118,7 @@
 <float name="Transparency">0.15</float>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX24">
+<Item class="Part" referent="RBX25">
 <Properties>
 <string name="Name">Gate</string>
 <bool name="Anchored">true</bool>
@@ -128,7 +128,7 @@
 <float name="Transparency">0.15</float>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX25">
+<Item class="Part" referent="RBX26">
 <Properties>
 <string name="Name">Pillar</string>
 <bool name="Anchored">true</bool>
@@ -137,7 +137,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX26">
+<Item class="Part" referent="RBX27">
 <Properties>
 <string name="Name">Pillar</string>
 <bool name="Anchored">true</bool>
@@ -146,7 +146,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX27">
+<Item class="Part" referent="RBX28">
 <Properties>
 <string name="Name">Pillar</string>
 <bool name="Anchored">true</bool>
@@ -155,7 +155,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX28">
+<Item class="Part" referent="RBX29">
 <Properties>
 <string name="Name">Pillar</string>
 <bool name="Anchored">true</bool>
@@ -164,7 +164,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX29">
+<Item class="Part" referent="RBX30">
 <Properties>
 <string name="Name">Brazier</string>
 <bool name="Anchored">true</bool>
@@ -173,7 +173,7 @@
 <Color3uint8 name="Color3uint8">2106408</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX30">
+<Item class="Part" referent="RBX31">
 <Properties>
 <string name="Name">SpawnPad</string>
 <bool name="Anchored">true</bool>
@@ -183,7 +183,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Camera" referent="RBX32">
+<Item class="Camera" referent="RBX33">
 <Properties>
 <string name="Name">Camera</string>
 <float name="FieldOfView">68</float>
@@ -191,7 +191,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Lighting" referent="RBX34">
+<Item class="Lighting" referent="RBX35">
 <Properties>
 <string name="Name">Lighting</string>
 </Properties>
@@ -475,7 +475,7 @@ return Upgrades
 </Properties>
 </Item>
 </Item>
-<Item class="ServerScriptService" referent="RBX8">
+<Item class="ServerScriptService" referent="RBX9">
 <Properties>
 <string name="Name">ServerScriptService</string>
 </Properties>
@@ -493,6 +493,7 @@ local World = require(script.Parent.World)
 local Enemies = require(script.Parent.Enemies)
 local Swords = require(script.Parent.Swords)
 local Fighters = require(script.Parent.Fighters)
+local PlayerData = require(script.Parent.PlayerData)
 
 Players.CharacterAutoLoads = false
 
@@ -637,6 +638,7 @@ local function stateFor(player)
 		upgrades = upgradeList,
 		alive = Fighters.aliveCount(),
 		total = #Players:GetPlayers(),
+		coins = (PlayerData.get(player) and PlayerData.get(player).coins) or 0,
 	}
 end
 
@@ -737,7 +739,12 @@ local function roomCleared()
 		timeLeft = Config.EndTime
 		World.setBossMode(false)
 		Enemies.clear()
-		Toast:FireAllClients("THE OGRE FALLS - VICTORY!")
+		Toast:FireAllClients("THE KEEP IS CLEARED - VICTORY!")
+		for _, player in ipairs(Players:GetPlayers()) do
+			local total = PlayerData.addCoins(player, 120)
+			Toast:FireClient(player, "VICTORY!  +120 coins  (you have " .. total .. ")")
+		end
+		PlayerData.saveAll()
 	else
 		Toast:FireAllClients("ROOM CLEARED")
 		giveUpgrades()
@@ -777,6 +784,7 @@ Enemies.onBossSummon = function()
 end
 
 local function joinPlayer(player)
+	PlayerData.load(player)
 	local fighter = Fighters.setup(player)
 	if fighter and room > 0 and not fighter.godly then
 		fighter.tier = Config.RoomSwordTier[room] or 1
@@ -790,6 +798,7 @@ for _, player in ipairs(Players:GetPlayers()) do
 end
 
 Players.PlayerRemoving:Connect(function(player)
+	PlayerData.release(player)
 	Fighters.remove(player)
 	actionLog[player] = nil
 	upgradeOptions[player] = nil
@@ -3347,16 +3356,129 @@ return Fighters
 ]]></ProtectedString>
 </Properties>
 </Item>
+<Item class="ModuleScript" referent="RBX8">
+<Properties>
+<string name="Name">PlayerData</string>
+<ProtectedString name="Source"><![CDATA[-- Per-player saved data: coins, unlocked items, chosen class.
+-- Uses DataStore when it is available (published games, Studio with API services on)
+-- and quietly falls back to a session-only wallet when it is not.
+local DataStoreService = game:GetService("DataStoreService")
+
+local PlayerData = {}
+
+local store = nil
+pcall(function()
+	store = DataStoreService:GetDataStore("RustToGodlyWallet_v1")
+end)
+
+local cache = {}
+
+local function blank()
+	return {
+		coins = 0,
+		owned = {},
+		class = "Knight",
+	}
+end
+
+function PlayerData.load(player)
+	if cache[player] then
+		return cache[player]
+	end
+
+	local data = nil
+	if store then
+		local success, result = pcall(function()
+			return store:GetAsync("player_" .. tostring(player.UserId))
+		end)
+		if success and type(result) == "table" then
+			data = result
+		end
+	end
+
+	if not data then
+		data = blank()
+	end
+	if type(data.coins) ~= "number" then
+		data.coins = 0
+	end
+	if type(data.owned) ~= "table" then
+		data.owned = {}
+	end
+	if type(data.class) ~= "string" then
+		data.class = "Knight"
+	end
+
+	cache[player] = data
+	return data
+end
+
+function PlayerData.get(player)
+	return cache[player]
+end
+
+function PlayerData.addCoins(player, amount)
+	local data = cache[player] or PlayerData.load(player)
+	data.coins = math.max(0, math.floor((data.coins or 0) + amount))
+	return data.coins
+end
+
+function PlayerData.owns(player, itemId)
+	local data = cache[player]
+	if not data then
+		return false
+	end
+	for _, id in ipairs(data.owned) do
+		if id == itemId then
+			return true
+		end
+	end
+	return false
+end
+
+function PlayerData.grant(player, itemId)
+	local data = cache[player] or PlayerData.load(player)
+	if not PlayerData.owns(player, itemId) then
+		data.owned[#data.owned + 1] = itemId
+	end
+	return data.owned
+end
+
+function PlayerData.save(player)
+	local data = cache[player]
+	if not data or not store then
+		return
+	end
+	pcall(function()
+		store:SetAsync("player_" .. tostring(player.UserId), data)
+	end)
+end
+
+function PlayerData.release(player)
+	PlayerData.save(player)
+	cache[player] = nil
+end
+
+function PlayerData.saveAll()
+	for player in pairs(cache) do
+		PlayerData.save(player)
+	end
+end
+
+return PlayerData
+]]></ProtectedString>
+</Properties>
 </Item>
-<Item class="StarterPlayer" referent="RBX11">
+</Item>
+<Item class="StarterPlayer" referent="RBX12">
 <Properties>
 <string name="Name">StarterPlayer</string>
 </Properties>
-<Item class="StarterPlayerScripts" referent="RBX10">
+<Item class="StarterPlayerScripts" referent="RBX11">
 <Properties>
 <string name="Name">StarterPlayerScripts</string>
 </Properties>
-<Item class="LocalScript" referent="RBX9">
+<Item class="LocalScript" referent="RBX10">
 <Properties>
 <string name="Name">Hud</string>
 <ProtectedString name="Source"><![CDATA[-- RUST TO GODLY - HUD, crosshair, ability buttons, upgrade cards, input.
@@ -3520,6 +3642,12 @@ dmgLabel.TextXAlignment = Enum.TextXAlignment.Left
 local boonsLabel = makeLabel(left, "No boons yet", UDim2.new(1, -20, 0, 96), UDim2.fromOffset(10, 102), 12, GREEN)
 boonsLabel.TextWrapped = true
 boonsLabel.TextYAlignment = Enum.TextYAlignment.Top
+
+-- saved coin balance
+local coinBadge = makeFrame(gui, UDim2.fromOffset(170, 34), UDim2.new(0, 20, 0, 366), STONE, 0.18, 8)
+stroke(coinBadge, GOLD, 1.2)
+local coinLabel = makeLabel(coinBadge, "COINS 0", UDim2.new(1, -16, 1, 0), UDim2.fromOffset(12, 0), 15, GOLD, Enum.Font.GothamBold)
+coinLabel.TextXAlignment = Enum.TextXAlignment.Left
 
 -- ability buttons
 local abilities = {
@@ -3780,6 +3908,7 @@ StateRemote.OnClientEvent:Connect(function(state)
 
 	swordLabel.Text = state.sword
 	dmgLabel.Text = tostring(state.damage) .. " damage per swing"
+	coinLabel.Text = "COINS " .. tostring(state.coins or 0)
 	if #state.upgrades > 0 then
 		boonsLabel.Text = table.concat(state.upgrades, "  -  ")
 	else

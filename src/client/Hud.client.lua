@@ -160,6 +160,12 @@ local boonsLabel = makeLabel(left, "No boons yet", UDim2.new(1, -20, 0, 96), UDi
 boonsLabel.TextWrapped = true
 boonsLabel.TextYAlignment = Enum.TextYAlignment.Top
 
+-- saved coin balance
+local coinBadge = makeFrame(gui, UDim2.fromOffset(170, 34), UDim2.new(0, 20, 0, 366), STONE, 0.18, 8)
+stroke(coinBadge, GOLD, 1.2)
+local coinLabel = makeLabel(coinBadge, "COINS 0", UDim2.new(1, -16, 1, 0), UDim2.fromOffset(12, 0), 15, GOLD, Enum.Font.GothamBold)
+coinLabel.TextXAlignment = Enum.TextXAlignment.Left
+
 -- ability buttons
 local abilities = {
 	{ id = "Dash", label = "DASH", key = "SHIFT", color = Color3.fromRGB(120, 210, 255), action = "dash" },
@@ -419,6 +425,7 @@ StateRemote.OnClientEvent:Connect(function(state)
 
 	swordLabel.Text = state.sword
 	dmgLabel.Text = tostring(state.damage) .. " damage per swing"
+	coinLabel.Text = "COINS " .. tostring(state.coins or 0)
 	if #state.upgrades > 0 then
 		boonsLabel.Text = table.concat(state.upgrades, "  -  ")
 	else

@@ -14,6 +14,7 @@ const FILES = {
   enemies: "src/server/Enemies.lua",
   swords: "src/server/Swords.lua",
   fighters: "src/server/Fighters.lua",
+  playerdata: "src/server/PlayerData.lua",
   game: "src/server/Game.server.lua",
   hud: "src/client/Hud.client.lua",
 };
@@ -61,6 +62,7 @@ const serverScriptService = serviceItem("ServerScriptService", "ServerScriptServ
   scriptItem("ModuleScript", "Enemies", FILES.enemies),
   scriptItem("ModuleScript", "Swords", FILES.swords),
   scriptItem("ModuleScript", "Fighters", FILES.fighters),
+  scriptItem("ModuleScript", "PlayerData", FILES.playerdata),
 ]);
 
 const starterPlayerScripts = serviceItem("StarterPlayerScripts", "StarterPlayerScripts", [

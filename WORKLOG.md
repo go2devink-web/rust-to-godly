@@ -131,3 +131,13 @@ being covered by the browser during checks, so only successful place loading is 
 
 - Skeleton enemy got three moss patches (skull, chest, left thigh) and exactly one
   red-capped mushroom growing on the right of its skull, for ancient-ruin vibes.
+
+## 2026-12-10 — coin wallet (step 1 of the shop)
+
+- New server module PlayerData.lua: per-player coins, owned items and class,
+  loaded from a DataStore on join and saved on leave. If DataStore is unavailable
+  (Studio without API services) it silently falls back to a session-only wallet.
+- Beating the boss awards 120 coins and saves immediately. Toast tells each player their
+  new total.
+- HUD shows the saved balance under the HP panel.
+- Next: lobby shop panel + the left-to-right spinning gacha reel, then real classes.
