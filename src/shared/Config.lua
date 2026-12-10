@@ -16,10 +16,10 @@ Config.GodlyGamePassID = 0
 Config.GodlyFreeForTesting = false
 
 -- player
-Config.PlayerMaxHP = 110
+Config.PlayerMaxHP = 1000
 Config.PlayerWalkSpeed = 20
 Config.PlayerJumpPower = 52
-Config.HealBetweenRooms = 35
+Config.HealBetweenRooms = 300
 
 -- Sword tiers, weakest first. Room 1 starts at tier 1, each room upgrades you.
 Config.Swords = {
@@ -81,7 +81,7 @@ Config.Abilities = {
 	Dash = { cooldown = 3, power = 92, lift = 14, invuln = 0.4, boostSpeed = 34, boostTime = 1.2 },
 	Spin = { cooldown = 9, damage = 15, radius = 13, duration = 1.3, tick = 0.2 },
 	Slam = { cooldown = 11, damage = 45, radius = 15 },
-	Rally = { cooldown = 28, heal = 35 },
+	Rally = { cooldown = 28, heal = 250 },
 }
 
 Config.EnemySpawnPoints = {

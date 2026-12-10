@@ -222,10 +222,10 @@ Config.GodlyGamePassID = 0
 Config.GodlyFreeForTesting = false
 
 -- player
-Config.PlayerMaxHP = 110
+Config.PlayerMaxHP = 1000
 Config.PlayerWalkSpeed = 20
 Config.PlayerJumpPower = 52
-Config.HealBetweenRooms = 35
+Config.HealBetweenRooms = 300
 
 -- Sword tiers, weakest first. Room 1 starts at tier 1, each room upgrades you.
 Config.Swords = {
@@ -287,7 +287,7 @@ Config.Abilities = {
 	Dash = { cooldown = 3, power = 92, lift = 14, invuln = 0.4, boostSpeed = 34, boostTime = 1.2 },
 	Spin = { cooldown = 9, damage = 15, radius = 13, duration = 1.3, tick = 0.2 },
 	Slam = { cooldown = 11, damage = 45, radius = 15 },
-	Rally = { cooldown = 28, heal = 35 },
+	Rally = { cooldown = 28, heal = 250 },
 }
 
 Config.EnemySpawnPoints = {
@@ -353,10 +353,10 @@ Upgrades.list = {
 	{
 		id = "leech",
 		name = "Vampiric Blade",
-		desc = "Heal 3 HP per kill",
+		desc = "Heal 25 HP per kill",
 		color = Color3.fromRGB(255, 95, 150),
 		apply = function(stats)
-			stats.lifesteal = stats.lifesteal + 3
+			stats.lifesteal = stats.lifesteal + 25
 		end,
 	},
 	{
@@ -390,10 +390,10 @@ Upgrades.list = {
 	{
 		id = "armor",
 		name = "Blessed Armor",
-		desc = "+25 max HP, heals you",
+		desc = "+250 max HP, heals you",
 		color = Color3.fromRGB(140, 255, 160),
 		apply = function(stats)
-			stats.maxHp = stats.maxHp + 25
+			stats.maxHp = stats.maxHp + 250
 		end,
 	},
 	{
@@ -420,7 +420,7 @@ Upgrades.list = {
 		desc = "Rally heals more, recharges faster",
 		color = Color3.fromRGB(255, 240, 180),
 		apply = function(stats)
-			stats.rallyHeal = stats.rallyHeal + 15
+			stats.rallyHeal = stats.rallyHeal + 150
 			stats.rallyCooldownMul = stats.rallyCooldownMul * 0.7
 		end,
 	},
@@ -531,6 +531,52 @@ local upgradeOptions = {}
 local upgradePicked = {}
 local actionLog = {}
 
+local function pickKind(roomNumber, roll)
+	if roomNumber <= 1 then
+		return "Goblin"
+	end
+	if roomNumber == 2 then
+		if roll < 0.22 then
+			return "GoblinWarrior"
+		end
+		if roll < 0.5 then
+			return "Skeleton"
+		end
+		return "Goblin"
+	end
+	if roomNumber == 3 then
+		if roll < 0.16 then
+			return "GoblinBrute"
+		end
+		if roll < 0.38 then
+			return "GoblinWarrior"
+		end
+		if roll < 0.6 then
+			return "Skeleton"
+		end
+		if roll < 0.76 then
+			return "Archer"
+		end
+		return "Goblin"
+	end
+	if roll < 0.16 then
+		return "GoblinBrute"
+	end
+	if roll < 0.32 then
+		return "Knight"
+	end
+	if roll < 0.52 then
+		return "GoblinWarrior"
+	end
+	if roll < 0.74 then
+		return "Skeleton"
+	end
+	if roll < 0.88 then
+		return "Archer"
+	end
+	return "Goblin"
+end
+
 local function buildQueue(roomNumber)
 	local list = {}
 	if roomNumber >= Config.MaxRooms then
@@ -539,18 +585,7 @@ local function buildQueue(roomNumber)
 	end
 	local count = Config.roomEnemyCount(roomNumber)
 	for i = 1, count do
-		local kind = "Goblin"
-		local roll = rng:NextNumber()
-		if roomNumber >= 2 and roll < 0.34 then
-			kind = "Skeleton"
-		end
-		if roomNumber >= 3 and roll > 0.72 then
-			kind = "Archer"
-		end
-		if roomNumber >= 4 and roll > 0.88 then
-			kind = "Knight"
-		end
-		list[#list + 1] = { kind = kind, delay = 1 + i * 0.55 }
+		list[#list + 1] = { kind = pickKind(roomNumber, rng:NextNumber()), delay = 1 + i * 0.55 }
 	end
 	return list
 end
@@ -1458,7 +1493,7 @@ local KINDS = {
 	Goblin = {
 		hp = 30,
 		speed = 11,
-		damage = 8,
+		damage = 28,
 		reward = 4,
 		reach = 5.2,
 		scale = 0.8,
@@ -1480,10 +1515,64 @@ local KINDS = {
 			attach(club, "ClubHead", Vector3.new(0.85, 0.8, 0.85), Vector3.new(0, 1.15, 0), WOOD, Enum.Material.Wood)
 		end,
 	},
+	GoblinWarrior = {
+		hp = 90,
+		speed = 9,
+		damage = 50,
+		reward = 16,
+		reach = 6,
+		scale = 0.95,
+		skin = GOBLIN,
+		torsoColor = GOBLIN,
+		legColor = GOBLIN_DARK,
+		barHeight = 4.3,
+		dress = function(body)
+			local attach = body.attach
+			attach(body.upperTorso, "Tunic", Vector3.new(2.2, 1.5, 1.15), Vector3.new(0, -0.1, 0), LEATHER, Enum.Material.Fabric)
+			attach(body.upperTorso, "Belt", Vector3.new(2.25, 0.22, 1.2), Vector3.new(0, -0.8, 0), Color3.fromRGB(48, 36, 26), Enum.Material.Fabric)
+			attach(body.upperTorso, "PauldronL", Vector3.new(0.8, 0.35, 0.9), Vector3.new(-1.3, 1.15, 0), Color3.fromRGB(122, 114, 102), Enum.Material.Metal)
+			attach(body.upperTorso, "PauldronR", Vector3.new(0.8, 0.35, 0.9), Vector3.new(1.3, 1.15, 0), Color3.fromRGB(122, 114, 102), Enum.Material.Metal)
+			attach(body.head, "Helmet", Vector3.new(1.62, 0.62, 1.62), Vector3.new(0, 0.55, 0), Color3.fromRGB(122, 114, 102), Enum.Material.Metal)
+			attach(body.head, "EyeL", Vector3.new(0.3, 0.3, 0.12), Vector3.new(-0.32, 0.15, -0.78), Color3.fromRGB(255, 240, 140), Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.3, 0.3, 0.12), Vector3.new(0.32, 0.15, -0.78), Color3.fromRGB(255, 240, 140), Enum.Material.Neon)
+			attach(body.head, "Mouth", Vector3.new(0.6, 0.2, 0.1), Vector3.new(0, -0.4, -0.78), SHADOW)
+			attach(body.head, "Tusks", Vector3.new(0.5, 0.18, 0.12), Vector3.new(0, -0.32, -0.8), Color3.fromRGB(250, 246, 230))
+			attach(body.handL, "Shield", Vector3.new(1.7, 2.0, 0.26), Vector3.new(0, -0.2, -0.42), Color3.fromRGB(122, 114, 102), Enum.Material.Metal)
+			attach(body.handL, "ShieldBoss", Vector3.new(0.5, 0.5, 0.2), Vector3.new(0, -0.1, -0.58), Color3.fromRGB(180, 176, 166), Enum.Material.Metal)
+			local sword = attach(body.handR, "Sword", Vector3.new(0.24, 2.7, 0.45), Vector3.new(0, -1.15, -0.1), Color3.fromRGB(176, 180, 190), Enum.Material.Metal)
+			attach(sword, "Crossguard", Vector3.new(0.8, 0.16, 0.22), Vector3.new(0, -1.3, 0), Color3.fromRGB(150, 120, 60), Enum.Material.Metal)
+		end,
+	},
+	GoblinBrute = {
+		hp = 260,
+		speed = 6.5,
+		damage = 100,
+		reward = 30,
+		reach = 7,
+		scale = 1.35,
+		skin = GOBLIN_DARK,
+		torsoColor = GOBLIN_DARK,
+		legColor = Color3.fromRGB(70, 120, 70),
+		barHeight = 4.4,
+		dress = function(body)
+			local attach = body.attach
+			attach(body.upperTorso, "Belly", Vector3.new(2.35, 1.4, 1.2), Vector3.new(0, -0.35, -0.05), GOBLIN_DARK)
+			attach(body.lowerTorso, "Loincloth", Vector3.new(2.1, 0.8, 1.2), Vector3.new(0, -0.1, 0), Color3.fromRGB(74, 56, 40), Enum.Material.Fabric)
+			attach(body.head, "Brow", Vector3.new(1.15, 0.18, 0.14), Vector3.new(0, 0.45, -0.78), GOBLIN_DARK)
+			attach(body.head, "EyeL", Vector3.new(0.3, 0.3, 0.12), Vector3.new(-0.32, 0.15, -0.78), Color3.fromRGB(255, 150, 60), Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.3, 0.3, 0.12), Vector3.new(0.32, 0.15, -0.78), Color3.fromRGB(255, 150, 60), Enum.Material.Neon)
+			attach(body.head, "Mouth", Vector3.new(0.7, 0.24, 0.1), Vector3.new(0, -0.42, -0.78), SHADOW)
+			attach(body.head, "Tusks", Vector3.new(0.7, 0.24, 0.14), Vector3.new(0, -0.3, -0.8), Color3.fromRGB(250, 246, 230))
+			attach(body.head, "EarL", Vector3.new(0.32, 0.9, 0.5), Vector3.new(-0.85, 0.1, 0.05), GOBLIN_DARK, nil, 0, 0, math.rad(24))
+			attach(body.head, "EarR", Vector3.new(0.32, 0.9, 0.5), Vector3.new(0.85, 0.1, 0.05), GOBLIN_DARK, nil, 0, 0, math.rad(-24))
+			local club = attach(body.handR, "Club", Vector3.new(0.8, 3.4, 0.8), Vector3.new(0, -1.4, 0), WOOD, Enum.Material.Wood)
+			attach(club, "ClubHead", Vector3.new(1.7, 1.5, 1.7), Vector3.new(0, 1.9, 0), WOOD, Enum.Material.Wood)
+		end,
+	},
 	Skeleton = {
 		hp = 55,
 		speed = 9,
-		damage = 12,
+		damage = 40,
 		reward = 7,
 		reach = 5.6,
 		scale = 0.98,
@@ -1511,7 +1600,7 @@ local KINDS = {
 	Knight = {
 		hp = 150,
 		speed = 6.2,
-		damage = 18,
+		damage = 65,
 		reward = 14,
 		reach = 6.6,
 		scale = 1.1,
@@ -1539,7 +1628,7 @@ local KINDS = {
 	Archer = {
 		hp = 42,
 		speed = 6.8,
-		damage = 12,
+		damage = 35,
 		reward = 9,
 		scale = 0.98,
 		skin = Color3.fromRGB(214, 178, 132),
@@ -1568,7 +1657,7 @@ local KINDS = {
 	Boss = {
 		hp = 2600,
 		speed = 8,
-		damage = 26,
+		damage = 130,
 		reward = 200,
 		reach = 6,
 		scale = 2.3,
@@ -2653,7 +2742,7 @@ function Fighters.applyUpgrade(player, upgrade)
 	local humanoid = getHumanoid(player)
 	if f.stats.maxHp ~= oldMax and humanoid then
 		humanoid.MaxHealth = f.stats.maxHp
-		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + 25)
+		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + 250)
 	end
 	if humanoid then
 		humanoid.WalkSpeed = f.stats.walkSpeed

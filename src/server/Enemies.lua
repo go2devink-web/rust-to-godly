@@ -161,7 +161,7 @@ local KINDS = {
 	Goblin = {
 		hp = 30,
 		speed = 11,
-		damage = 8,
+		damage = 28,
 		reward = 4,
 		reach = 5.2,
 		scale = 0.8,
@@ -183,10 +183,64 @@ local KINDS = {
 			attach(club, "ClubHead", Vector3.new(0.85, 0.8, 0.85), Vector3.new(0, 1.15, 0), WOOD, Enum.Material.Wood)
 		end,
 	},
+	GoblinWarrior = {
+		hp = 90,
+		speed = 9,
+		damage = 50,
+		reward = 16,
+		reach = 6,
+		scale = 0.95,
+		skin = GOBLIN,
+		torsoColor = GOBLIN,
+		legColor = GOBLIN_DARK,
+		barHeight = 4.3,
+		dress = function(body)
+			local attach = body.attach
+			attach(body.upperTorso, "Tunic", Vector3.new(2.2, 1.5, 1.15), Vector3.new(0, -0.1, 0), LEATHER, Enum.Material.Fabric)
+			attach(body.upperTorso, "Belt", Vector3.new(2.25, 0.22, 1.2), Vector3.new(0, -0.8, 0), Color3.fromRGB(48, 36, 26), Enum.Material.Fabric)
+			attach(body.upperTorso, "PauldronL", Vector3.new(0.8, 0.35, 0.9), Vector3.new(-1.3, 1.15, 0), Color3.fromRGB(122, 114, 102), Enum.Material.Metal)
+			attach(body.upperTorso, "PauldronR", Vector3.new(0.8, 0.35, 0.9), Vector3.new(1.3, 1.15, 0), Color3.fromRGB(122, 114, 102), Enum.Material.Metal)
+			attach(body.head, "Helmet", Vector3.new(1.62, 0.62, 1.62), Vector3.new(0, 0.55, 0), Color3.fromRGB(122, 114, 102), Enum.Material.Metal)
+			attach(body.head, "EyeL", Vector3.new(0.3, 0.3, 0.12), Vector3.new(-0.32, 0.15, -0.78), Color3.fromRGB(255, 240, 140), Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.3, 0.3, 0.12), Vector3.new(0.32, 0.15, -0.78), Color3.fromRGB(255, 240, 140), Enum.Material.Neon)
+			attach(body.head, "Mouth", Vector3.new(0.6, 0.2, 0.1), Vector3.new(0, -0.4, -0.78), SHADOW)
+			attach(body.head, "Tusks", Vector3.new(0.5, 0.18, 0.12), Vector3.new(0, -0.32, -0.8), Color3.fromRGB(250, 246, 230))
+			attach(body.handL, "Shield", Vector3.new(1.7, 2.0, 0.26), Vector3.new(0, -0.2, -0.42), Color3.fromRGB(122, 114, 102), Enum.Material.Metal)
+			attach(body.handL, "ShieldBoss", Vector3.new(0.5, 0.5, 0.2), Vector3.new(0, -0.1, -0.58), Color3.fromRGB(180, 176, 166), Enum.Material.Metal)
+			local sword = attach(body.handR, "Sword", Vector3.new(0.24, 2.7, 0.45), Vector3.new(0, -1.15, -0.1), Color3.fromRGB(176, 180, 190), Enum.Material.Metal)
+			attach(sword, "Crossguard", Vector3.new(0.8, 0.16, 0.22), Vector3.new(0, -1.3, 0), Color3.fromRGB(150, 120, 60), Enum.Material.Metal)
+		end,
+	},
+	GoblinBrute = {
+		hp = 260,
+		speed = 6.5,
+		damage = 100,
+		reward = 30,
+		reach = 7,
+		scale = 1.35,
+		skin = GOBLIN_DARK,
+		torsoColor = GOBLIN_DARK,
+		legColor = Color3.fromRGB(70, 120, 70),
+		barHeight = 4.4,
+		dress = function(body)
+			local attach = body.attach
+			attach(body.upperTorso, "Belly", Vector3.new(2.35, 1.4, 1.2), Vector3.new(0, -0.35, -0.05), GOBLIN_DARK)
+			attach(body.lowerTorso, "Loincloth", Vector3.new(2.1, 0.8, 1.2), Vector3.new(0, -0.1, 0), Color3.fromRGB(74, 56, 40), Enum.Material.Fabric)
+			attach(body.head, "Brow", Vector3.new(1.15, 0.18, 0.14), Vector3.new(0, 0.45, -0.78), GOBLIN_DARK)
+			attach(body.head, "EyeL", Vector3.new(0.3, 0.3, 0.12), Vector3.new(-0.32, 0.15, -0.78), Color3.fromRGB(255, 150, 60), Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.3, 0.3, 0.12), Vector3.new(0.32, 0.15, -0.78), Color3.fromRGB(255, 150, 60), Enum.Material.Neon)
+			attach(body.head, "Mouth", Vector3.new(0.7, 0.24, 0.1), Vector3.new(0, -0.42, -0.78), SHADOW)
+			attach(body.head, "Tusks", Vector3.new(0.7, 0.24, 0.14), Vector3.new(0, -0.3, -0.8), Color3.fromRGB(250, 246, 230))
+			attach(body.head, "EarL", Vector3.new(0.32, 0.9, 0.5), Vector3.new(-0.85, 0.1, 0.05), GOBLIN_DARK, nil, 0, 0, math.rad(24))
+			attach(body.head, "EarR", Vector3.new(0.32, 0.9, 0.5), Vector3.new(0.85, 0.1, 0.05), GOBLIN_DARK, nil, 0, 0, math.rad(-24))
+			local club = attach(body.handR, "Club", Vector3.new(0.8, 3.4, 0.8), Vector3.new(0, -1.4, 0), WOOD, Enum.Material.Wood)
+			attach(club, "ClubHead", Vector3.new(1.7, 1.5, 1.7), Vector3.new(0, 1.9, 0), WOOD, Enum.Material.Wood)
+		end,
+	},
 	Skeleton = {
 		hp = 55,
 		speed = 9,
-		damage = 12,
+		damage = 40,
 		reward = 7,
 		reach = 5.6,
 		scale = 0.98,
@@ -214,7 +268,7 @@ local KINDS = {
 	Knight = {
 		hp = 150,
 		speed = 6.2,
-		damage = 18,
+		damage = 65,
 		reward = 14,
 		reach = 6.6,
 		scale = 1.1,
@@ -242,7 +296,7 @@ local KINDS = {
 	Archer = {
 		hp = 42,
 		speed = 6.8,
-		damage = 12,
+		damage = 35,
 		reward = 9,
 		scale = 0.98,
 		skin = Color3.fromRGB(214, 178, 132),
@@ -271,7 +325,7 @@ local KINDS = {
 	Boss = {
 		hp = 2600,
 		speed = 8,
-		damage = 26,
+		damage = 130,
 		reward = 200,
 		reach = 6,
 		scale = 2.3,

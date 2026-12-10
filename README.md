@@ -39,7 +39,8 @@ use your abilities, and tapping the world also swings.
 - **Lobby** (9s) → **Room 1** → boons → **Room 2** → … → **Room 5: boss** → Victory.
 - Every room you survive, your sword upgrades automatically. Room 5 keeps you on the
   Radioactive Sword so the boss still takes effort.
-- Enemies: Goblins (fast, weak), Skeletons (tougher), Archers (shoot arrows — close the
+- Enemies: Goblins (fast, weak), Goblin Warriors (shield + sword, 50 damage), Goblin
+  Brutes (huge club, 100 damage), Skeletons (tougher), Archers (shoot arrows — close the
   distance), Knights (slow tanks), and the Ogre (charges, stomps shockwaves, summons guards).
 - If you die you revive at the spawn point after 4 seconds. The run only ends in victory,
   so it is friendly to new players.

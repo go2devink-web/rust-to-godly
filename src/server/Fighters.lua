@@ -233,7 +233,7 @@ function Fighters.applyUpgrade(player, upgrade)
 	local humanoid = getHumanoid(player)
 	if f.stats.maxHp ~= oldMax and humanoid then
 		humanoid.MaxHealth = f.stats.maxHp
-		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + 25)
+		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + 250)
 	end
 	if humanoid then
 		humanoid.WalkSpeed = f.stats.walkSpeed

@@ -94,10 +94,23 @@ Replaced the box enemies with proper humanoid bodies.
 being covered by the browser during checks, so only successful place loading is confirmed.
 
 ## 2026-12-10 â€” wind rings: one continuous line each
-
 - Sword Spin rings rebuilt: 34 overlapping segments per ring (1.65x chord length) so each
   ring reads as one continuous white line instead of a dotted circle.
 - Added per-segment wobble (radius +-3.5%, small height jitter, slight length variance) so
   the rings look like wind and not a perfect machine circle.
 - Rotation unchanged: three rings, 6/9/12 stud radius, different heights, all spinning
   counter-clockwise at different speeds.
+
+## 2026-12-10 — 1000 HP and goblin warrior / brute
+
+- Player HP raised from 110 to 1000. Between-room heal 35 -> 300, Rally heal 35 -> 250,
+  Blessed Armor +25 -> +250 max HP, Vampiric Blade 3 -> 25 HP per kill, Devotion +150 heal.
+- New enemy: **Goblin Warrior** (armoured goblin, shield + sword, 90 HP, 50 damage, appears
+  from room 2).
+- New enemy: **Goblin Brute** (big belly, tusks, huge club, 260 HP, 100 damage, appears from
+  room 3).
+- Every existing enemy's damage rescaled for the new HP pool: goblin 28, skeleton 40,
+  archer 35, knight 65, ogre 130 (shockwave hits for 182).
+- Room spawn table is now a weighted pick (pickKind) so the new types mix in by room.
+- Balance note: enemy HP was left alone, so with 1000 HP the player survives far longer than
+  before. If rooms feel too easy, raise Config.enemyHPGrowth or the per-kind hp values.

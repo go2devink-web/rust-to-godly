@@ -33,10 +33,10 @@ Upgrades.list = {
 	{
 		id = "leech",
 		name = "Vampiric Blade",
-		desc = "Heal 3 HP per kill",
+		desc = "Heal 25 HP per kill",
 		color = Color3.fromRGB(255, 95, 150),
 		apply = function(stats)
-			stats.lifesteal = stats.lifesteal + 3
+			stats.lifesteal = stats.lifesteal + 25
 		end,
 	},
 	{
@@ -70,10 +70,10 @@ Upgrades.list = {
 	{
 		id = "armor",
 		name = "Blessed Armor",
-		desc = "+25 max HP, heals you",
+		desc = "+250 max HP, heals you",
 		color = Color3.fromRGB(140, 255, 160),
 		apply = function(stats)
-			stats.maxHp = stats.maxHp + 25
+			stats.maxHp = stats.maxHp + 250
 		end,
 	},
 	{
@@ -100,7 +100,7 @@ Upgrades.list = {
 		desc = "Rally heals more, recharges faster",
 		color = Color3.fromRGB(255, 240, 180),
 		apply = function(stats)
-			stats.rallyHeal = stats.rallyHeal + 15
+			stats.rallyHeal = stats.rallyHeal + 150
 			stats.rallyCooldownMul = stats.rallyCooldownMul * 0.7
 		end,
 	},

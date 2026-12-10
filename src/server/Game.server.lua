@@ -47,6 +47,52 @@ local upgradeOptions = {}
 local upgradePicked = {}
 local actionLog = {}
 
+local function pickKind(roomNumber, roll)
+	if roomNumber <= 1 then
+		return "Goblin"
+	end
+	if roomNumber == 2 then
+		if roll < 0.22 then
+			return "GoblinWarrior"
+		end
+		if roll < 0.5 then
+			return "Skeleton"
+		end
+		return "Goblin"
+	end
+	if roomNumber == 3 then
+		if roll < 0.16 then
+			return "GoblinBrute"
+		end
+		if roll < 0.38 then
+			return "GoblinWarrior"
+		end
+		if roll < 0.6 then
+			return "Skeleton"
+		end
+		if roll < 0.76 then
+			return "Archer"
+		end
+		return "Goblin"
+	end
+	if roll < 0.16 then
+		return "GoblinBrute"
+	end
+	if roll < 0.32 then
+		return "Knight"
+	end
+	if roll < 0.52 then
+		return "GoblinWarrior"
+	end
+	if roll < 0.74 then
+		return "Skeleton"
+	end
+	if roll < 0.88 then
+		return "Archer"
+	end
+	return "Goblin"
+end
+
 local function buildQueue(roomNumber)
 	local list = {}
 	if roomNumber >= Config.MaxRooms then
@@ -55,18 +101,7 @@ local function buildQueue(roomNumber)
 	end
 	local count = Config.roomEnemyCount(roomNumber)
 	for i = 1, count do
-		local kind = "Goblin"
-		local roll = rng:NextNumber()
-		if roomNumber >= 2 and roll < 0.34 then
-			kind = "Skeleton"
-		end
-		if roomNumber >= 3 and roll > 0.72 then
-			kind = "Archer"
-		end
-		if roomNumber >= 4 and roll > 0.88 then
-			kind = "Knight"
-		end
-		list[#list + 1] = { kind = kind, delay = 1 + i * 0.55 }
+		list[#list + 1] = { kind = pickKind(roomNumber, rng:NextNumber()), delay = 1 + i * 0.55 }
 	end
 	return list
 end
