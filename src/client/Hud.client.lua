@@ -1,0 +1,486 @@
+-- RUST TO GODLY - HUD, crosshair, ability buttons, upgrade cards, input.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local Upgrades = require(ReplicatedStorage:WaitForChild("Upgrades"))
+
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local Action = remotes:WaitForChild("Action")
+local Pick = remotes:WaitForChild("Pick")
+local StateRemote = remotes:WaitForChild("State")
+local CardsRemote = remotes:WaitForChild("Cards")
+local ToastRemote = remotes:WaitForChild("Toast")
+local FlashRemote = remotes:WaitForChild("Flash")
+
+local GOLD = Color3.fromRGB(232, 190, 96)
+local PARCHMENT = Color3.fromRGB(236, 224, 196)
+local MUTED = Color3.fromRGB(176, 164, 148)
+local STONE = Color3.fromRGB(24, 21, 19)
+local RED = Color3.fromRGB(206, 62, 62)
+local GREEN = Color3.fromRGB(130, 220, 140)
+
+local mouse = player:GetMouse()
+
+local function corner(instance, radius)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radius)
+	c.Parent = instance
+	return c
+end
+
+local function stroke(instance, color, thickness)
+	local s = Instance.new("UIStroke")
+	s.Color = color
+	s.Thickness = thickness or 1
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = instance
+	return s
+end
+
+local function makeFrame(parent, size, position, color, transparency, radius)
+	local f = Instance.new("Frame")
+	f.Size = size
+	f.Position = position
+	f.BackgroundColor3 = color or STONE
+	f.BackgroundTransparency = transparency or 0.1
+	f.BorderSizePixel = 0
+	f.Parent = parent
+	if radius then
+		corner(f, radius)
+	end
+	return f
+end
+
+local function makeLabel(parent, text, size, position, textSize, color, font)
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = size
+	l.Position = position
+	l.Text = text
+	l.TextSize = textSize or 16
+	l.TextColor3 = color or PARCHMENT
+	l.Font = font or Enum.Font.Gotham
+	l.TextXAlignment = Enum.TextXAlignment.Center
+	l.TextYAlignment = Enum.TextYAlignment.Center
+	l.Parent = parent
+	return l
+end
+
+local function aimDir()
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local camera = Workspace.CurrentCamera
+	if not root or not camera then
+		return nil
+	end
+	local origin = root.Position + Vector3.new(0, 2, 0)
+	local target = mouse.Hit.Position
+	local dir = target - origin
+	if Vector3.new(dir.X, 0, dir.Z).Magnitude < 4 then
+		local look = camera.CFrame.LookVector
+		dir = Vector3.new(look.X, 0, look.Z) * 10
+	end
+	return dir
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "RustToGodly"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.DisplayOrder = 20
+gui.Parent = playerGui
+
+local uiScale = Instance.new("UIScale")
+uiScale.Parent = gui
+local function updateScale()
+	local camera = Workspace.CurrentCamera
+	if camera then
+		uiScale.Scale = math.clamp(camera.ViewportSize.X / 1280, 0.7, 1.15)
+	end
+end
+updateScale()
+Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(updateScale)
+
+-- top panel
+local top = makeFrame(gui, UDim2.fromOffset(360, 76), UDim2.new(0.5, -180, 0, 18), STONE, 0.12, 10)
+stroke(top, GOLD, 1.4)
+local roomLabel = makeLabel(top, "ROOM 1 / 5", UDim2.new(1, -20, 0, 30), UDim2.fromOffset(10, 8), 24, GOLD, Enum.Font.Antique)
+local phaseLabel = makeLabel(top, "WAITING", UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 40), 13, MUTED)
+
+-- boss bar
+local bossPanel = makeFrame(gui, UDim2.fromOffset(520, 46), UDim2.new(0.5, -260, 0, 104), STONE, 0.12, 8)
+bossPanel.Visible = false
+local bossName = makeLabel(bossPanel, "CASTLE OGRE", UDim2.fromOffset(500, 18), UDim2.fromOffset(10, 3), 15, RED, Enum.Font.Antique)
+local bossBarBack = makeFrame(bossPanel, UDim2.fromOffset(500, 14), UDim2.fromOffset(10, 24), Color3.fromRGB(42, 16, 16), 0, 5)
+local bossBar = makeFrame(bossBarBack, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), RED, 0, 5)
+
+-- left panel: hp, sword, boons
+local left = makeFrame(gui, UDim2.fromOffset(260, 208), UDim2.new(0, 20, 0, 18), STONE, 0.18, 10)
+stroke(left, GOLD, 1.2)
+local hpText = makeLabel(left, "HP 110 / 110", UDim2.new(1, -20, 0, 20), UDim2.fromOffset(10, 8), 15, PARCHMENT, Enum.Font.GothamBold)
+hpText.TextXAlignment = Enum.TextXAlignment.Left
+local hpBarBack = makeFrame(left, UDim2.new(1, -20, 0, 16), UDim2.fromOffset(10, 32), Color3.fromRGB(44, 26, 26), 0, 6)
+local hpBar = makeFrame(hpBarBack, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), Color3.fromRGB(210, 70, 70), 0, 6)
+local swordLabel = makeLabel(left, "Rusty Sword", UDim2.new(1, -20, 0, 24), UDim2.fromOffset(10, 56), 18, GOLD, Enum.Font.Antique)
+swordLabel.TextXAlignment = Enum.TextXAlignment.Left
+local dmgLabel = makeLabel(left, "14 damage per swing", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 80), 12, MUTED)
+dmgLabel.TextXAlignment = Enum.TextXAlignment.Left
+local boonsLabel = makeLabel(left, "No boons yet", UDim2.new(1, -20, 0, 96), UDim2.fromOffset(10, 102), 12, GREEN)
+boonsLabel.TextWrapped = true
+boonsLabel.TextYAlignment = Enum.TextYAlignment.Top
+
+-- ability buttons
+local abilities = {
+	{ id = "Dash", label = "DASH", key = "SHIFT", color = Color3.fromRGB(120, 210, 255), action = "dash" },
+	{ id = "Spin", label = "SWORD SPIN", key = "E", color = Color3.fromRGB(200, 180, 255), action = "spin" },
+	{ id = "Slam", label = "GROUND SLAM", key = "Q", color = Color3.fromRGB(255, 175, 90), action = "slam" },
+	{ id = "Rally", label = "RALLY", key = "R", color = Color3.fromRGB(140, 240, 160), action = "rally" },
+}
+
+local abilityBox = Instance.new("Frame")
+abilityBox.BackgroundTransparency = 1
+abilityBox.Size = UDim2.fromOffset(160, 4 * 60 + 24)
+abilityBox.Position = UDim2.new(1, -182, 0.5, -132)
+abilityBox.Parent = gui
+
+local abilityLayout = Instance.new("UIListLayout")
+abilityLayout.Padding = UDim.new(0, 8)
+abilityLayout.Parent = abilityBox
+
+local abilityUI = {}
+for index, def in ipairs(abilities) do
+	local button = Instance.new("TextButton")
+	button.Size = UDim2.fromOffset(160, 60)
+	button.LayoutOrder = index
+	button.BackgroundColor3 = STONE
+	button.BackgroundTransparency = 0.15
+	button.AutoButtonColor = true
+	button.Text = ""
+	button.BorderSizePixel = 0
+	button.Parent = abilityBox
+	corner(button, 10)
+	stroke(button, def.color, 1.4)
+
+	local name = makeLabel(button, def.label, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(12, 8), 15, def.color, Enum.Font.Antique)
+	name.TextXAlignment = Enum.TextXAlignment.Left
+	local key = makeLabel(button, def.key, UDim2.new(1, -20, 0, 18), UDim2.fromOffset(12, 32), 11, MUTED)
+	key.TextXAlignment = Enum.TextXAlignment.Left
+	local cd = makeLabel(button, "", UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), 22, Color3.fromRGB(255, 255, 255), Enum.Font.GothamBold)
+
+	abilityUI[def.id] = { button = button, cd = cd, def = def }
+	button.Activated:Connect(function()
+		Action:FireServer(def.action, def.action == "dash" and aimDir() or nil)
+	end)
+end
+
+-- swing button (mainly for touch screens)
+local swingButton = Instance.new("TextButton")
+swingButton.Size = UDim2.fromOffset(118, 118)
+swingButton.Position = UDim2.new(1, -150, 1, -150)
+swingButton.BackgroundColor3 = Color3.fromRGB(58, 44, 28)
+swingButton.BackgroundTransparency = 0.1
+swingButton.Text = "SLASH"
+swingButton.TextColor3 = GOLD
+swingButton.Font = Enum.Font.Antique
+swingButton.TextSize = 22
+swingButton.BorderSizePixel = 0
+swingButton.Parent = gui
+corner(swingButton, 60)
+stroke(swingButton, GOLD, 2)
+swingButton.Activated:Connect(function()
+	Action:FireServer("swing", aimDir())
+end)
+
+-- hint
+local hint = makeLabel(gui, "LMB swing   -   SHIFT dash   -   E spin   -   Q slam   -   R rally", UDim2.fromOffset(760, 20), UDim2.new(0.5, -380, 1, -32), 12, MUTED)
+hint.TextTransparency = 0.25
+
+-- crosshair
+local crosshair = Instance.new("Frame")
+crosshair.Size = UDim2.fromOffset(6, 6)
+crosshair.BackgroundColor3 = PARCHMENT
+crosshair.BackgroundTransparency = 0.15
+crosshair.BorderSizePixel = 0
+crosshair.AnchorPoint = Vector2.new(0.5, 0.5)
+crosshair.Parent = gui
+corner(crosshair, 3)
+
+-- toast
+local toast = makeLabel(gui, "", UDim2.fromOffset(820, 64), UDim2.new(0.5, -410, 0.26, 0), 30, GOLD, Enum.Font.Antique)
+toast.TextTransparency = 1
+
+-- damage flash
+local flash = makeFrame(gui, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), Color3.fromRGB(190, 30, 30), 1)
+flash.ZIndex = 30
+
+-- down overlay
+local downPanel = makeFrame(gui, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), Color3.fromRGB(8, 5, 5), 0.45)
+downPanel.Visible = false
+downPanel.ZIndex = 32
+local downTitle = makeLabel(downPanel, "YOU FELL", UDim2.fromOffset(700, 70), UDim2.new(0.5, -350, 0.42, -20), 54, RED, Enum.Font.Antique)
+downTitle.ZIndex = 33
+local downSub = makeLabel(downPanel, "rising again...", UDim2.fromOffset(700, 40), UDim2.new(0.5, -350, 0.5, 30), 22, PARCHMENT)
+downSub.ZIndex = 33
+
+-- upgrade cards
+local cardsOverlay = makeFrame(gui, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), Color3.fromRGB(8, 6, 5), 0.35)
+cardsOverlay.Visible = false
+cardsOverlay.Active = true
+cardsOverlay.ZIndex = 40
+local cardsTitle = makeLabel(cardsOverlay, "CHOOSE YOUR BOON", UDim2.fromOffset(900, 54), UDim2.new(0.5, -450, 0.14, 0), 40, GOLD, Enum.Font.Antique)
+cardsTitle.ZIndex = 41
+local cardsHint = makeLabel(cardsOverlay, "click a card, or press 1 / 2 / 3", UDim2.fromOffset(700, 24), UDim2.new(0.5, -350, 0.14, 58), 14, MUTED)
+cardsHint.ZIndex = 41
+
+local cardRow = Instance.new("Frame")
+cardRow.BackgroundTransparency = 1
+cardRow.Size = UDim2.fromOffset(840, 300)
+cardRow.Position = UDim2.new(0.5, -420, 0.5, -150)
+cardRow.Parent = cardsOverlay
+local rowLayout = Instance.new("UIListLayout")
+rowLayout.FillDirection = Enum.FillDirection.Horizontal
+rowLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+rowLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+rowLayout.Padding = UDim.new(0, 18)
+rowLayout.Parent = cardRow
+
+local cardsVisible = false
+local currentOptions = {}
+
+local function clearCards()
+	for _, child in ipairs(cardRow:GetChildren()) do
+		if child:IsA("TextButton") then
+			child:Destroy()
+		end
+	end
+end
+
+local function pickIndex(index)
+	if not cardsVisible then
+		return
+	end
+	local id = currentOptions[index]
+	if not id then
+		return
+	end
+	Pick:FireServer(id)
+	cardsVisible = false
+	cardsOverlay.Visible = false
+	clearCards()
+end
+
+CardsRemote.OnClientEvent:Connect(function(ids)
+	clearCards()
+	currentOptions = ids or {}
+	if #currentOptions == 0 then
+		cardsVisible = false
+		cardsOverlay.Visible = false
+		return
+	end
+
+	cardsVisible = true
+	cardsOverlay.Visible = true
+
+	for index, id in ipairs(currentOptions) do
+		local def = Upgrades.byId(id)
+		if def then
+			local card = Instance.new("TextButton")
+			card.Size = UDim2.fromOffset(250, 290)
+			card.LayoutOrder = index
+			card.BackgroundColor3 = Color3.fromRGB(32, 26, 22)
+			card.BackgroundTransparency = 0.05
+			card.Text = ""
+			card.AutoButtonColor = true
+			card.BorderSizePixel = 0
+			card.ZIndex = 42
+			card.Parent = cardRow
+			corner(card, 14)
+			stroke(card, def.color, 2)
+
+			local strip = makeFrame(card, UDim2.new(1, 0, 0, 8), UDim2.fromOffset(0, 0), def.color, 0.1, 6)
+			strip.ZIndex = 43
+
+			local indexLabel = makeLabel(card, tostring(index), UDim2.fromOffset(40, 40), UDim2.fromOffset(14, 16), 18, def.color, Enum.Font.GothamBold)
+			indexLabel.TextXAlignment = Enum.TextXAlignment.Left
+			indexLabel.ZIndex = 43
+
+			local name = makeLabel(card, def.name, UDim2.new(1, -30, 0, 66), UDim2.fromOffset(15, 62), 23, def.color, Enum.Font.Antique)
+			name.TextWrapped = true
+			name.ZIndex = 43
+
+			local desc = makeLabel(card, def.desc, UDim2.new(1, -40, 0, 110), UDim2.fromOffset(20, 136), 15, PARCHMENT)
+			desc.TextWrapped = true
+			desc.TextYAlignment = Enum.TextYAlignment.Top
+			desc.ZIndex = 43
+
+			local take = makeLabel(card, "TAKE IT", UDim2.new(1, 0, 0, 24), UDim2.new(0, 0, 1, -36), 13, MUTED)
+			take.ZIndex = 43
+
+			card.Activated:Connect(function()
+				pickIndex(index)
+			end)
+		end
+	end
+end)
+
+ToastRemote.OnClientEvent:Connect(function(text)
+	toast.Text = text
+	toast.TextTransparency = 0
+	toast.Position = UDim2.new(0.5, -410, 0.26, 10)
+	TweenService:Create(toast, TweenInfo.new(0.25), {
+		Position = UDim2.new(0.5, -410, 0.26, 0),
+	}):Play()
+	task.delay(2.4, function()
+		TweenService:Create(toast, TweenInfo.new(0.5), {
+			TextTransparency = 1,
+		}):Play()
+	end)
+end)
+
+FlashRemote.OnClientEvent:Connect(function()
+	flash.BackgroundTransparency = 0.55
+	TweenService:Create(flash, TweenInfo.new(0.4), {
+		BackgroundTransparency = 1,
+	}):Play()
+end)
+
+local lastState = nil
+local stateTime = 0
+
+StateRemote.OnClientEvent:Connect(function(state)
+	lastState = state
+	stateTime = os.clock()
+
+	roomLabel.Text = "ROOM " .. state.room .. " / " .. state.maxRooms
+	if state.room == 0 then
+		roomLabel.Text = "THE KEEP"
+	end
+	if state.phase == "Lobby" then
+		phaseLabel.Text = "THE GATE OPENS IN " .. state.time .. "s"
+	elseif state.phase == "Fight" then
+		phaseLabel.Text = "FIGHT  -  " .. state.alive .. " / " .. state.total .. " STANDING"
+	elseif state.phase == "Upgrade" then
+		phaseLabel.Text = "CHOOSE A BOON  -  " .. state.time .. "s"
+	elseif state.phase == "Victory" then
+		phaseLabel.Text = "VICTORY"
+	elseif state.phase == "Defeat" then
+		phaseLabel.Text = "THE KEEP HAS FALLEN"
+	end
+
+	local hp = math.max(0, math.floor(state.hp))
+	local maxHp = state.maxHp > 0 and state.maxHp or 1
+	hpText.Text = "HP " .. hp .. " / " .. maxHp
+	hpBar.Size = UDim2.fromScale(math.clamp(state.hp / maxHp, 0, 1), 1)
+	if state.hp / maxHp < 0.3 then
+		hpBar.BackgroundColor3 = RED
+	else
+		hpBar.BackgroundColor3 = Color3.fromRGB(210, 70, 70)
+	end
+
+	swordLabel.Text = state.sword
+	dmgLabel.Text = tostring(state.damage) .. " damage per swing"
+	if #state.upgrades > 0 then
+		boonsLabel.Text = table.concat(state.upgrades, "  -  ")
+	else
+		boonsLabel.Text = "No boons yet"
+	end
+
+	if state.bossMax > 0 then
+		bossPanel.Visible = true
+		bossBar.Size = UDim2.fromScale(math.clamp(state.bossHP / state.bossMax, 0, 1), 1)
+	else
+		bossPanel.Visible = false
+	end
+
+	if state.down then
+		downPanel.Visible = true
+		downSub.Text = "rising again in " .. state.reviveIn .. "s"
+	else
+		downPanel.Visible = false
+	end
+end)
+
+local holdFire = false
+local lastFire = 0
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then
+		return
+	end
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		holdFire = true
+	elseif input.KeyCode == Enum.KeyCode.LeftShift then
+		Action:FireServer("dash", aimDir())
+	elseif input.KeyCode == Enum.KeyCode.E then
+		Action:FireServer("spin")
+	elseif input.KeyCode == Enum.KeyCode.Q then
+		Action:FireServer("slam")
+	elseif input.KeyCode == Enum.KeyCode.R then
+		Action:FireServer("rally")
+	elseif input.KeyCode == Enum.KeyCode.One then
+		pickIndex(1)
+	elseif input.KeyCode == Enum.KeyCode.Two then
+		pickIndex(2)
+	elseif input.KeyCode == Enum.KeyCode.Three then
+		pickIndex(3)
+	end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		holdFire = false
+	end
+end)
+
+UserInputService.TouchTapInWorld:Connect(function(position, processed)
+	if processed or cardsVisible then
+		return
+	end
+	Action:FireServer("swing", nil)
+end)
+
+player.CharacterAdded:Connect(function(character)
+	mouse.TargetFilter = character
+end)
+if player.Character then
+	mouse.TargetFilter = player.Character
+end
+
+if UserInputService.TouchEnabled and not UserInputService.MouseEnabled then
+	crosshair.Visible = false
+	hint.Visible = false
+	uiScale.Scale = 1
+end
+
+RunService.RenderStepped:Connect(function(dt)
+	local location = UserInputService:GetMouseLocation()
+	crosshair.Position = UDim2.fromOffset(location.X, location.Y)
+
+	local now = os.clock()
+	if holdFire and not cardsVisible and now - lastFire > 0.07 then
+		lastFire = now
+		Action:FireServer("swing", aimDir())
+	end
+
+	if lastState then
+		local elapsed = now - stateTime
+		for id, entry in pairs(abilityUI) do
+			local remaining = math.max(0, (lastState.cool[id] or 0) - elapsed)
+			if remaining > 0.05 then
+				entry.cd.Text = string.format("%.1f", remaining)
+				entry.cd.TextTransparency = 0.05
+				entry.button.BackgroundTransparency = 0.55
+			else
+				entry.cd.Text = ""
+				entry.button.BackgroundTransparency = 0.15
+			end
+		end
+	end
+end)

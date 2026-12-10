@@ -1,0 +1,402 @@
+-- RUST TO GODLY - run flow: lobby, 5 rooms, upgrades, boss, victory, repeat.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Upgrades = require(ReplicatedStorage:WaitForChild("Upgrades"))
+local World = require(script.Parent.World)
+local Enemies = require(script.Parent.Enemies)
+local Swords = require(script.Parent.Swords)
+local Fighters = require(script.Parent.Fighters)
+
+Players.CharacterAutoLoads = false
+
+local arena = World.build()
+Enemies.init(workspace)
+
+local remotes = Instance.new("Folder")
+remotes.Name = "Remotes"
+remotes.Parent = ReplicatedStorage
+
+local function makeRemote(name)
+	local remote = Instance.new("RemoteEvent")
+	remote.Name = name
+	remote.Parent = remotes
+	return remote
+end
+
+local Action = makeRemote("Action")
+local Pick = makeRemote("Pick")
+local State = makeRemote("State")
+local Toast = makeRemote("Toast")
+local Flash = makeRemote("Flash")
+local Cards = makeRemote("Cards")
+
+Fighters.init({ Flash = Flash, Toast = Toast })
+
+local rng = Random.new(9001)
+
+local phase = "Lobby"
+local timeLeft = Config.LobbyTime
+local room = 0
+local queue = {}
+local queueIndex = 1
+local queueElapsed = 0
+local upgradeOptions = {}
+local upgradePicked = {}
+local actionLog = {}
+
+local function buildQueue(roomNumber)
+	local list = {}
+	if roomNumber >= Config.MaxRooms then
+		list[#list + 1] = { kind = "Boss", delay = 2.5 }
+		return list
+	end
+	local count = Config.roomEnemyCount(roomNumber)
+	for i = 1, count do
+		local kind = "Goblin"
+		local roll = rng:NextNumber()
+		if roomNumber >= 2 and roll < 0.34 then
+			kind = "Skeleton"
+		end
+		if roomNumber >= 3 and roll > 0.72 then
+			kind = "Archer"
+		end
+		if roomNumber >= 4 and roll > 0.88 then
+			kind = "Knight"
+		end
+		list[#list + 1] = { kind = kind, delay = 1 + i * 0.55 }
+	end
+	return list
+end
+
+local function gatherTargets()
+	local targets = {}
+	for _, player in ipairs(Players:GetPlayers()) do
+		local character = player.Character
+		if character then
+			local humanoid = character:FindFirstChildOfClass("Humanoid")
+			local root = character:FindFirstChild("HumanoidRootPart")
+			if humanoid and root and humanoid.Health > 0 then
+				targets[#targets + 1] = { player = player, hrp = root }
+			end
+		end
+	end
+	return targets
+end
+
+local function teleportPlayer(player)
+	local character = player.Character
+	if not character then
+		return
+	end
+	local offset = Vector3.new(rng:NextNumber(-8, 8), 0, rng:NextNumber(-4, 4))
+	character:PivotTo(CFrame.new(Config.PlayerSpawn + offset))
+end
+
+local function stateFor(player)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local fighter = Fighters.get(player)
+	local boss = Enemies.boss()
+	local upgradeList = Fighters.upgradeNames(player)
+	return {
+		phase = phase,
+		room = room,
+		maxRooms = Config.MaxRooms,
+		time = math.max(0, math.ceil(timeLeft)),
+		hp = humanoid and humanoid.Health or 0,
+		maxHp = humanoid and humanoid.MaxHealth or Config.PlayerMaxHP,
+		down = fighter and fighter.down or false,
+		reviveIn = fighter and math.max(0, math.ceil(fighter.downUntil - os.clock())) or 0,
+		sword = Fighters.swordFor(player).name,
+		damage = Fighters.damageOf(player),
+		cool = Fighters.cooldowns(player),
+		bossHP = boss and boss.hp or 0,
+		bossMax = boss and boss.maxHp or 0,
+		upgrades = upgradeList,
+		alive = Fighters.aliveCount(),
+		total = #Players:GetPlayers(),
+	}
+end
+
+local function sendState(player)
+	State:FireClient(player, stateFor(player))
+end
+
+local function broadcast()
+	for _, player in ipairs(Players:GetPlayers()) do
+		State:FireClient(player, stateFor(player))
+	end
+end
+
+local function resetRoomState()
+	queue = {}
+	queueIndex = 1
+	queueElapsed = 0
+	upgradeOptions = {}
+	upgradePicked = {}
+end
+
+local function startLobby()
+	phase = "Lobby"
+	timeLeft = Config.LobbyTime
+	room = 0
+	resetRoomState()
+	Enemies.clear()
+	World.setBossMode(false)
+	World.setRoom(0)
+	Cards:FireAllClients({})
+	Fighters.reviveEnabled = true
+	Fighters.resetAll()
+end
+
+local function startRoom()
+	local playerCount = #Players:GetPlayers()
+	if playerCount == 0 then
+		startLobby()
+		return
+	end
+
+	room = room + 1
+	phase = "Fight"
+	timeLeft = 0
+	resetRoomState()
+	Enemies.clear()
+	queue = buildQueue(room)
+	World.setRoom(room)
+	World.setBossMode(room >= Config.MaxRooms)
+
+	for _, player in ipairs(Players:GetPlayers()) do
+		local fighter = Fighters.get(player)
+		if fighter then
+			if not fighter.godly then
+				fighter.tier = Config.RoomSwordTier[room] or 1
+				if player.Character then
+					Swords.equip(player.Character, Fighters.tierFor(player))
+				end
+			end
+			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0 }
+			Fighters.revive(player)
+			teleportPlayer(player)
+		end
+	end
+
+	if room >= Config.MaxRooms then
+		Toast:FireAllClients("THE CASTLE OGRE AWAKENS")
+	else
+		Toast:FireAllClients("ROOM " .. room .. " - FIGHT!")
+	end
+end
+
+local function giveUpgrades()
+	phase = "Upgrade"
+	timeLeft = Config.UpgradeTime
+	upgradeOptions = {}
+	upgradePicked = {}
+
+	for _, player in ipairs(Players:GetPlayers()) do
+		local fighter = Fighters.get(player)
+		Fighters.revive(player)
+		Fighters.heal(player, Config.HealBetweenRooms)
+		if fighter then
+			local options = Upgrades.roll(3, rng, fighter.upgradeIds)
+			local ids = {}
+			for _, upgrade in ipairs(options) do
+				ids[#ids + 1] = upgrade.id
+			end
+			upgradeOptions[player] = ids
+			Cards:FireClient(player, ids)
+		end
+	end
+end
+
+local function roomCleared()
+	if room >= Config.MaxRooms then
+		phase = "Victory"
+		timeLeft = Config.EndTime
+		World.setBossMode(false)
+		Enemies.clear()
+		Toast:FireAllClients("THE OGRE FALLS - VICTORY!")
+	else
+		Toast:FireAllClients("ROOM CLEARED")
+		giveUpgrades()
+	end
+end
+
+local function finishUpgrades()
+	for _, player in ipairs(Players:GetPlayers()) do
+		local ids = upgradeOptions[player]
+		if ids and not upgradePicked[player] and #ids > 0 then
+			local upgrade = Upgrades.byId(ids[1])
+			if upgrade then
+				Fighters.applyUpgrade(player, upgrade)
+			end
+			upgradePicked[player] = true
+		end
+	end
+	Cards:FireAllClients({})
+	startRoom()
+end
+
+Enemies.onKill = function(enemy, killer)
+	if killer then
+		local fighter = Fighters.get(killer)
+		if fighter and fighter.stats.lifesteal > 0 then
+			Fighters.heal(killer, fighter.stats.lifesteal)
+		end
+	end
+end
+
+Enemies.onHitPlayer = function(player, amount)
+	Fighters.damage(player, amount)
+end
+
+Enemies.onBossSummon = function()
+	Toast:FireAllClients("THE OGRE SUMMONS ITS GUARD")
+end
+
+local function joinPlayer(player)
+	local fighter = Fighters.setup(player)
+	if fighter and room > 0 and not fighter.godly then
+		fighter.tier = Config.RoomSwordTier[room] or 1
+	end
+	State:FireClient(player, stateFor(player))
+end
+
+Players.PlayerAdded:Connect(joinPlayer)
+for _, player in ipairs(Players:GetPlayers()) do
+	joinPlayer(player)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	Fighters.remove(player)
+	actionLog[player] = nil
+	upgradeOptions[player] = nil
+	upgradePicked[player] = nil
+end)
+
+Action.OnServerEvent:Connect(function(player, action, dir)
+	if typeof(action) ~= "string" then
+		return
+	end
+	if dir ~= nil and typeof(dir) ~= "Vector3" then
+		dir = nil
+	end
+
+	local now = os.clock()
+	local log = actionLog[player]
+	if not log or now - log.start > 1 then
+		log = { start = now, count = 0 }
+		actionLog[player] = log
+	end
+	log.count = log.count + 1
+	if log.count > 26 then
+		return
+	end
+
+	if phase == "Upgrade" or player.Character == nil then
+		return
+	end
+	local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.Health <= 0 then
+		return
+	end
+
+	if action == "swing" then
+		Fighters.swing(player, dir)
+	elseif action == "dash" then
+		Fighters.dash(player, dir)
+	elseif action == "spin" then
+		Fighters.spin(player)
+	elseif action == "slam" then
+		Fighters.slam(player)
+	elseif action == "rally" then
+		Fighters.rally(player)
+	end
+end)
+
+Pick.OnServerEvent:Connect(function(player, id)
+	if phase ~= "Upgrade" or typeof(id) ~= "string" then
+		return
+	end
+	local ids = upgradeOptions[player]
+	if not ids or upgradePicked[player] then
+		return
+	end
+	for _, optionId in ipairs(ids) do
+		if optionId == id then
+			local upgrade = Upgrades.byId(id)
+			if upgrade then
+				Fighters.applyUpgrade(player, upgrade)
+				Toast:FireClient(player, "Boons gained: " .. upgrade.name)
+			end
+			upgradePicked[player] = true
+			return
+		end
+	end
+end)
+
+local stateClock = 0
+
+RunService.Heartbeat:Connect(function(dt)
+	dt = math.min(dt, 0.2)
+
+	World.update(dt)
+	Swords.update(dt)
+	Fighters.update(dt)
+	Enemies.targets = gatherTargets()
+
+	if phase == "Lobby" then
+		if #Players:GetPlayers() > 0 then
+			timeLeft = timeLeft - dt
+		end
+		if timeLeft <= 0 then
+			startRoom()
+		end
+	elseif phase == "Fight" then
+		queueElapsed = queueElapsed + dt
+		while queueIndex <= #queue and queueElapsed >= queue[queueIndex].delay do
+			local entry = queue[queueIndex]
+			local spawnPoint = Config.EnemySpawnPoints[rng:NextInteger(1, #Config.EnemySpawnPoints)]
+			Enemies.spawn(entry.kind, spawnPoint, room)
+			queueIndex = queueIndex + 1
+		end
+
+		Enemies.update(dt)
+
+		if #Players:GetPlayers() > 0 and queueIndex > #queue and Enemies.count() == 0 then
+			roomCleared()
+		end
+	elseif phase == "Upgrade" then
+		timeLeft = timeLeft - dt
+		local allPicked = true
+		for _, player in ipairs(Players:GetPlayers()) do
+			if not upgradePicked[player] then
+				allPicked = false
+				break
+			end
+		end
+		if allPicked and #Players:GetPlayers() > 0 then
+			timeLeft = math.min(timeLeft, 0.6)
+		end
+		if timeLeft <= 0 then
+			finishUpgrades()
+		end
+	elseif phase == "Victory" or phase == "Defeat" then
+		Enemies.update(dt)
+		timeLeft = timeLeft - dt
+		if timeLeft <= 0 then
+			startLobby()
+		end
+	end
+
+	stateClock = stateClock + dt
+	if stateClock >= 0.12 then
+		stateClock = 0
+		broadcast()
+	end
+end)
+
+startLobby()

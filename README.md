@@ -1,0 +1,141 @@
+# Rust to Godly
+
+A medieval boss-rush dungeon for Roblox. You start with a **Rusty Sword**, fight through
+five rooms of goblins, skeletons, knights and archers, and your blade upgrades every
+room: **Rusty → Silver → Diamond → Radioactive → Godly**. After each room you pick one of
+three upgrade cards (called "boons"). Room 5 is a boss fight against the **Castle Ogre**.
+
+Made to be played solo or with friends in the same server (co-op: enemies chase whoever
+is closest, everyone gets their own boons).
+
+![status](https://img.shields.io/badge/status-playable-brightgreen)
+
+## Play it in 60 seconds (no coding)
+
+1. Install **Roblox Studio** (free) from https://create.roblox.com
+2. Download `RustToGodly.rbxlx` from this repo.
+3. Open Roblox Studio → **File → Open from File** → pick `RustToGodly.rbxlx`.
+4. Press the big **Play** button. The arena builds itself, the HUD appears, and the
+   first room starts after a short countdown.
+
+That is the whole game. Nothing to install, no plugins, no assets to upload.
+
+## Controls
+
+| Action | Key / input |
+|--------|-------------|
+| Swing sword | Left mouse button (hold to keep swinging) |
+| Dash | `Shift` |
+| Sword Spin (damage everything around you) | `E` |
+| Ground Slam (leap and smash) | `Q` |
+| Rally (heal yourself) | `R` |
+| Pick a boon | Click a card, or press `1` `2` `3` |
+
+On phones/tablets: the on-screen **SLASH** button attacks, the four buttons on the right
+use your abilities, and tapping the world also swings.
+
+## How a run works
+
+- **Lobby** (9s) → **Room 1** → boons → **Room 2** → … → **Room 5: boss** → Victory.
+- Every room you survive, your sword upgrades automatically. Room 5 keeps you on the
+  Radioactive Sword so the boss still takes effort.
+- Enemies: Goblins (fast, weak), Skeletons (tougher), Archers (shoot arrows — close the
+  distance), Knights (slow tanks), and the Ogre (charges, stomps shockwaves, summons guards).
+- If you die you revive at the spawn point after 4 seconds. The run only ends in victory,
+  so it is friendly to new players.
+
+## The Godly Sword (300 Robux)
+
+The Godly Sword is a Roblox **game pass**. Roblox does not let a place file create a game
+pass by itself, so there are two one-time steps:
+
+### 1. Create the pass
+
+1. Go to https://create.roblox.com → your experience (create it first, see below) →
+   **Monetization → Passes → Create a Pass**.
+2. Name it `Godly Sword`, price it **300 Robux**, description
+   "Start every run with the Godly Sword."
+3. Save it, then copy the **Pass ID** (a number in the pass's URL).
+
+### 2. Paste the ID
+
+Open `src/shared/Config.lua` (or, inside Studio, `ReplicatedStorage → Config`) and set:
+
+```lua
+Config.GodlyGamePassID = 123456789   -- your pass id
+```
+
+Players who own the pass now start every run with the Godly Sword (70 damage, fastest
+swing, longest reach). Everyone else still climbs the normal sword ladder.
+
+**Want to try the Godly Sword before you have a pass?** Set
+`Config.GodlyFreeForTesting = true` — every player gets it. Set it back to `false` before
+you publish for real.
+
+## Publishing the game to Roblox
+
+1. In Studio: **File → Publish to Roblox**. Give it a name and create the experience.
+2. Roblox will hand you a place file URL; that is your live game.
+3. Create the game pass (above) and paste the ID into `Config`.
+4. Publish again so the live game has the pass ID.
+
+## Tuning (all in one file)
+
+Everything worth changing lives in `src/shared/Config.lua` (or `ReplicatedStorage → Config`):
+
+| Setting | What it does |
+|---------|--------------|
+| `MaxRooms` | How many rooms a run has (5 by default, boss is the last room) |
+| `Swords` | Every sword's damage, swing speed, range and colour |
+| `RoomSwordTier` | Which sword each room gives you |
+| `Abilities` | Cooldowns, damage, radius of dash/spin/slam/rally |
+| `PlayerMaxHP`, `PlayerWalkSpeed` | How tough and fast you are |
+| `roomEnemyCount(room)` | How many enemies spawn per room |
+| `enemyHPGrowth(room)` | How much enemy HP grows per room |
+
+Boons (upgrade cards) are in `src/shared/Upgrades.lua` — each card is a name, a
+description and one line that changes a stat. Add your own by copying a card.
+
+## Repo layout
+
+```
+RustToGodly.rbxlx          <- the one-click place file (this is the game)
+default.project.json       <- Rojo project, for people who sync source with Studio
+src/shared/Config.lua      <- tuning numbers
+src/shared/Upgrades.lua    <- boon cards
+src/server/World.lua       <- builds the keep, walls, torches, gates, dais
+src/server/Enemies.lua     <- goblins/skeletons/knights/archers + ogre boss AI
+src/server/Swords.lua      <- builds the sword in your hand and swings it
+src/server/Fighters.lua    <- player stats, attacks, abilities, upgrades
+src/server/Game.server.lua <- run flow: lobby -> rooms -> boons -> boss -> victory
+src/client/Hud.client.lua  <- HUD, ability buttons, boon cards, input
+tools/build-place.js       <- rebuilds RustToGodly.rbxlx from src/
+tools/check-lua.js         <- syntax check for all Lua files
+```
+
+### Rebuilding the place after editing `src/`
+
+```powershell
+node tools/check-lua.js     # syntax check
+node tools/build-place.js   # regenerates RustToGodly.rbxlx
+```
+
+Then open `RustToGodly.rbxlx` in Studio and play.
+
+### Using Rojo instead (optional)
+
+If you prefer editing files in an external editor and syncing live into Studio, install
+[Rojo](https://rojo.space) and run `rojo serve` in this folder, then connect the Rojo
+Studio plugin using `default.project.json`.
+
+## Known limits / next steps
+
+- No sound effects yet (sword swings, hits, boss roars). Add `Sound` objects with your own
+  free audio IDs in `Swords.lua` / `Enemies.lua`.
+- Enemy and sword models are built from parts, not meshes. Mesh models would look fancier.
+- No leaderboard or saved progress between sessions yet — every run starts fresh.
+- The Godly Sword is per-server unlock via game pass ownership, checked when a player joins.
+
+## License
+
+MIT. Change it, sell it, share it.

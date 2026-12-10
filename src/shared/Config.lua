@@ -1,0 +1,108 @@
+-- RUST TO GODLY - all the tuning numbers live here.
+-- Change a number, press Play again, and the game plays differently.
+local Config = {}
+
+Config.MaxRooms = 5
+Config.LobbyTime = 9
+Config.UpgradeTime = 18
+Config.EndTime = 9
+Config.ReviveTime = 4
+
+-- Put the id of your "Godly Sword" game pass here (README explains how to make one).
+Config.GodlyGamePassID = 0
+
+-- Testing switch: set this to true to hand the Godly Sword to everyone (before you
+-- have a game pass id), or leave false to keep it exclusive to pass owners.
+Config.GodlyFreeForTesting = false
+
+-- player
+Config.PlayerMaxHP = 110
+Config.PlayerWalkSpeed = 20
+Config.PlayerJumpPower = 52
+Config.HealBetweenRooms = 35
+
+-- Sword tiers, weakest first. Room 1 starts at tier 1, each room upgrades you.
+Config.Swords = {
+	{
+		id = "rusty",
+		name = "Rusty Sword",
+		damage = 14,
+		cooldown = 0.5,
+		range = 9,
+		color = Color3.fromRGB(165, 135, 100),
+		glow = Color3.fromRGB(120, 90, 60),
+	},
+	{
+		id = "silver",
+		name = "Silver Sword",
+		damage = 22,
+		cooldown = 0.45,
+		range = 9.5,
+		color = Color3.fromRGB(220, 225, 240),
+		glow = Color3.fromRGB(180, 215, 255),
+	},
+	{
+		id = "diamond",
+		name = "Diamond Sword",
+		damage = 32,
+		cooldown = 0.4,
+		range = 10,
+		color = Color3.fromRGB(120, 235, 255),
+		glow = Color3.fromRGB(90, 220, 255),
+	},
+	{
+		id = "radioactive",
+		name = "Radioactive Sword",
+		damage = 46,
+		cooldown = 0.35,
+		range = 10.5,
+		color = Color3.fromRGB(150, 255, 90),
+		glow = Color3.fromRGB(120, 255, 40),
+	},
+	{
+		id = "godly",
+		name = "Godly Sword",
+		damage = 70,
+		cooldown = 0.3,
+		range = 12,
+		color = Color3.fromRGB(255, 215, 90),
+		glow = Color3.fromRGB(255, 240, 160),
+	},
+}
+
+-- Which sword the room gives you. Room 5 (boss) keeps the radioactive sword.
+Config.RoomSwordTier = { 1, 2, 3, 4, 4 }
+
+Config.SwingDuration = 0.22
+Config.SwingHitDelay = 0.08
+Config.SwingArcDegrees = 110
+
+Config.Abilities = {
+	Dash = { cooldown = 3, power = 62, invuln = 0.35 },
+	Spin = { cooldown = 9, damage = 15, radius = 13, duration = 1.3, tick = 0.2 },
+	Slam = { cooldown = 11, damage = 45, radius = 15 },
+	Rally = { cooldown = 28, heal = 35 },
+}
+
+Config.EnemySpawnPoints = {
+	Vector3.new(-64, 4, -64),
+	Vector3.new(64, 4, -64),
+	Vector3.new(-64, 4, 64),
+	Vector3.new(64, 4, 64),
+}
+Config.PlayerSpawn = Vector3.new(0, 5, 58)
+
+function Config.roomEnemyCount(room)
+	return 6 + room * 2
+end
+
+function Config.enemyHPGrowth(room)
+	return 1 + 0.4 * (room - 1)
+end
+
+function Config.swordForTier(tier)
+	local index = math.clamp(tier or 1, 1, #Config.Swords)
+	return Config.Swords[index]
+end
+
+return Config
