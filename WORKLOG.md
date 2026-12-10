@@ -569,3 +569,15 @@ oAttackUntil.
   again on click so a purchase is applied without rejoining.
 - Pills are static (the bundle does the shaking) and read "- OWNED" in green once bought, so the
   screen does not vibrate in three places at once.
+
+## 2026-12-10 - all three pass buttons are rainbow
+
+- The Godly banner and the two boost pills now cycle a rainbow: 40 pre-built ColorSequences
+  using Color3.fromHSV, swapped by index each frame so nothing is allocated per frame.
+  The whole colour wheel scrolls along the bar every ~2.5 seconds.
+- Text is white with a dark text stroke, because gold on rainbow is unreadable.
+- One RenderStepped loop drives all three gradients, so they stay in step. Owned passes stop
+  cycling and settle on a green gradient instead of freezing mid-rainbow.
+- The shake, shine and BEST VALUE tag still only run while the bundle is unowned.
+- Removed the old start/stop shake machinery: a single passOwned flag gates it now, which is
+  fewer states to get wrong.
