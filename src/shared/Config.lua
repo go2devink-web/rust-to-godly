@@ -78,7 +78,7 @@ Config.SwingHitDelay = 0.08
 Config.SwingArcDegrees = 110
 
 Config.Abilities = {
-	Dash = { cooldown = 3, power = 62, invuln = 0.35 },
+	Dash = { cooldown = 3, power = 92, lift = 14, invuln = 0.4, boostSpeed = 34, boostTime = 1.2 },
 	Spin = { cooldown = 9, damage = 15, radius = 13, duration = 1.3, tick = 0.2 },
 	Slam = { cooldown = 11, damage = 45, radius = 15 },
 	Rally = { cooldown = 28, heal = 35 },

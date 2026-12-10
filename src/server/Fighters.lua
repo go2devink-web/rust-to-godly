@@ -11,6 +11,7 @@ local Enemies = require(script.Parent.Enemies)
 local Fighters = {}
 
 local fighters = {}
+local spinEffects = {}
 
 Fighters.reviveEnabled = true
 Fighters.flashRemote = nil
@@ -117,6 +118,7 @@ function Fighters.onCharacter(player, character)
 	end
 	f.down = false
 	f.downUntil = 0
+	f.boostUntil = nil
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		humanoid.MaxHealth = f.stats.maxHp
@@ -130,6 +132,15 @@ function Fighters.onCharacter(player, character)
 		teleportToSpawn(player, math.random(-6, 6))
 	end
 	Swords.equip(character, Fighters.tierFor(player))
+	task.delay(0.9, function()
+		if character.Parent then
+			Swords.realign(character)
+		end
+	end)
+	if spinEffects[player] then
+		destroySpinEffect(spinEffects[player])
+		spinEffects[player] = nil
+	end
 end
 
 function Fighters.setup(player)
@@ -187,6 +198,10 @@ function Fighters.setup(player)
 
 	if not player.Character then
 		player:LoadCharacter()
+	else
+		task.spawn(function()
+			Fighters.onCharacter(player, player.Character)
+		end)
 	end
 	return f
 end
@@ -314,8 +329,7 @@ local function spawnSlash(origin, look, range, color)
 	end)
 end
 
-local function spawnBurst(position, color, radius)
-	local burst = Instance.new("Part")
+local function spawnBurst(position, color, radius)	local burst = Instance.new("Part")
 	burst.Anchored = true
 	burst.CanCollide = false
 	burst.CanQuery = false
@@ -425,12 +439,126 @@ function Fighters.dash(player, dir)
 			move = flat.Unit
 		end
 	end
+	local flatMove = Vector3.new(move.X, 0, move.Z)
+	if flatMove.Magnitude < 0.01 then
+		flatMove = Vector3.new(0, 0, 1)
+	end
+	flatMove = flatMove.Unit
+
 	f.cooldowns.Dash = now + Config.Abilities.Dash.cooldown * f.stats.dashCooldownMul
 	f.invulnUntil = now + Config.Abilities.Dash.invuln
+	f.boostUntil = now + Config.Abilities.Dash.boostTime
+	humanoid.WalkSpeed = Config.Abilities.Dash.boostSpeed
 
-	root.AssemblyLinearVelocity = Vector3.new(move.X, 0, move.Z) * Config.Abilities.Dash.power
-		+ Vector3.new(0, 9, 0)
+	root.AssemblyLinearVelocity = flatMove * Config.Abilities.Dash.power
+		+ Vector3.new(0, Config.Abilities.Dash.lift, 0)
 	spawnBurst(root.Position, Color3.fromRGB(120, 210, 255), 5)
+
+	-- speed streaks left behind
+	for i = 1, 6 do
+		local streak = Instance.new("Part")
+		streak.Anchored = true
+		streak.CanCollide = false
+		streak.CanQuery = false
+		streak.CanTouch = false
+		streak.Material = Enum.Material.Neon
+		streak.Color = Color3.fromRGB(150, 225, 255)
+		streak.Transparency = 0.3
+		streak.Size = Vector3.new(0.3, 0.3, 1.5 + i * 0.6)
+		local pos = root.Position - flatMove * (i * 2) + Vector3.new(0, 1.2 + (i % 3) * 0.7, 0)
+		streak.CFrame = CFrame.lookAt(pos, pos + flatMove)
+		streak.Parent = workspace
+		TweenService:Create(streak, TweenInfo.new(0.35), {
+			Transparency = 1,
+			Size = streak.Size * 0.2,
+		}):Play()
+		task.delay(0.4, function()
+			if streak.Parent then
+				streak:Destroy()
+			end
+		end)
+	end
+end
+
+-- Three white wind rings that orbit the player, fast, counter-clockwise.
+local RING_SETTINGS = {
+	{ radius = 6, height = 0.6, speed = 9 },
+	{ radius = 9, height = 2.0, speed = 7.5 },
+	{ radius = 12, height = 3.4, speed = 6 },
+}
+
+local function destroySpinEffect(effect)
+	if effect and effect.model and effect.model.Parent then
+		effect.model:Destroy()
+	end
+end
+
+local function createSpinEffect(root)
+	local model = Instance.new("Model")
+	model.Name = "SpinWind"
+	model.Parent = workspace
+
+	local rings = {}
+	for _, setting in ipairs(RING_SETTINGS) do
+		local hub = Instance.new("Part")
+		hub.Name = "Hub"
+		hub.Size = Vector3.new(0.2, 0.2, 0.2)
+		hub.Transparency = 1
+		hub.Anchored = true
+		hub.CanCollide = false
+		hub.CanQuery = false
+		hub.CanTouch = false
+		hub.CFrame = CFrame.new(root.Position + Vector3.new(0, setting.height, 0))
+		hub.Parent = model
+		if not model.PrimaryPart then
+			model.PrimaryPart = hub
+		end
+
+		local segments = 26
+		local circumference = 2 * math.pi * setting.radius
+		local segLength = (circumference / segments) * 1.15
+		for i = 1, segments do
+			local angle = (i / segments) * math.pi * 2
+			local piece = Instance.new("Part")
+			piece.Name = "Wind"
+			piece.Size = Vector3.new(segLength, 0.28, 0.28)
+			piece.Material = Enum.Material.Neon
+			piece.Color = Color3.fromRGB(255, 255, 255)
+			piece.Transparency = 0.05
+			piece.Anchored = false
+			piece.CanCollide = false
+			piece.CanQuery = false
+			piece.CanTouch = false
+			piece.Massless = true
+			piece.CFrame = hub.CFrame
+				* CFrame.new(math.cos(angle) * setting.radius, 0, math.sin(angle) * setting.radius)
+				* CFrame.Angles(0, angle - math.pi / 2, 0)
+			piece.Parent = model
+
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = hub
+			weld.Part1 = piece
+			weld.Parent = piece
+		end
+
+		rings[#rings + 1] = {
+			hub = hub,
+			height = setting.height,
+			speed = setting.speed,
+			angle = 0,
+		}
+	end
+
+	return { model = model, rings = rings, center = root.Position }
+end
+
+local function updateSpinEffect(effect, root, dt)
+	local center = root and root.Position or effect.center
+	for _, ring in ipairs(effect.rings) do
+		ring.angle = ring.angle + ring.speed * dt
+		ring.hub.CFrame = CFrame.new(center + Vector3.new(0, ring.height, 0))
+			* CFrame.Angles(0, ring.angle, 0)
+	end
 end
 
 function Fighters.spin(player)
@@ -443,13 +571,18 @@ function Fighters.spin(player)
 		return
 	end
 	local humanoid = getHumanoid(player)
-	if not humanoid or humanoid.Health <= 0 then
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
 		return
 	end
 	f.cooldowns.Spin = now + Config.Abilities.Spin.cooldown
 	f.spinningUntil = now + Config.Abilities.Spin.duration
 	f.nextSpinTick = now
-	spawnBurst(getRoot(player).Position, Color3.fromRGB(200, 180, 255), Config.Abilities.Spin.radius)
+
+	if spinEffects[player] then
+		destroySpinEffect(spinEffects[player])
+	end
+	spinEffects[player] = createSpinEffect(root)
 end
 
 function Fighters.slam(player)
@@ -564,6 +697,19 @@ end
 function Fighters.update(dt)
 	local now = os.clock()
 	for player, f in pairs(fighters) do
+		local root = getRoot(player)
+		if root and root.Position.Y < -80 then
+			teleportToSpawn(player, 0)
+		end
+
+		if f.boostUntil and now > f.boostUntil then
+			f.boostUntil = nil
+			local humanoid = getHumanoid(player)
+			if humanoid then
+				humanoid.WalkSpeed = f.stats.walkSpeed
+			end
+		end
+
 		if f.down and Fighters.reviveEnabled and now >= f.downUntil then
 			f.down = false
 			task.spawn(function()
@@ -571,35 +717,22 @@ function Fighters.update(dt)
 			end)
 		end
 
-		if now < f.spinningUntil then
-			if now >= f.nextSpinTick then
-				f.nextSpinTick = now + Config.Abilities.Spin.tick
-				local root = getRoot(player)
-				local humanoid = getHumanoid(player)
-				if root and humanoid and humanoid.Health > 0 then
-					Enemies.damageInRadius(root.Position, Config.Abilities.Spin.radius, Config.Abilities.Spin.damage * f.stats.spinMul, player)
-					local ring = Instance.new("Part")
-					ring.Anchored = true
-					ring.CanCollide = false
-					ring.CanQuery = false
-					ring.CanTouch = false
-					ring.Shape = Enum.PartType.Ball
-					ring.Material = Enum.Material.Neon
-					ring.Color = Color3.fromRGB(215, 195, 255)
-					ring.Transparency = 0.65
-					ring.Size = Vector3.new(3, 3, 3)
-					ring.Position = Vector3.new(root.Position.X, 2, root.Position.Z)
-					ring.Parent = workspace
-					TweenService:Create(ring, TweenInfo.new(0.2), {
-						Size = Vector3.new(Config.Abilities.Spin.radius * 2, 3, Config.Abilities.Spin.radius * 2),
-						Transparency = 1,
-					}):Play()
-					task.delay(0.25, function()
-						if ring.Parent then
-							ring:Destroy()
-						end
-					end)
-				end
+		local effect = spinEffects[player]
+		if effect then
+			if now >= f.spinningUntil then
+				destroySpinEffect(effect)
+				spinEffects[player] = nil
+			else
+				updateSpinEffect(effect, getRoot(player), dt)
+			end
+		end
+
+		if now < f.spinningUntil and now >= f.nextSpinTick then
+			f.nextSpinTick = now + Config.Abilities.Spin.tick
+			local root = getRoot(player)
+			local humanoid = getHumanoid(player)
+			if root and humanoid and humanoid.Health > 0 then
+				Enemies.damageInRadius(root.Position, Config.Abilities.Spin.radius, Config.Abilities.Spin.damage * f.stats.spinMul, player)
 			end
 		end
 	end

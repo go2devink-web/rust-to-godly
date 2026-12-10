@@ -97,32 +97,56 @@ gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.DisplayOrder = 20
 gui.Parent = playerGui
 
+-- Hide Roblox's own health bar and backpack: this game draws its own HP panel.
+task.spawn(function()
+	local StarterGui = game:GetService("StarterGui")
+	for _ = 1, 12 do
+		local ok = pcall(function()
+			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
+			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+		end)
+		if ok then
+			break
+		end
+		task.wait(0.5)
+	end
+end)
+
 local uiScale = Instance.new("UIScale")
 uiScale.Parent = gui
 local function updateScale()
 	local camera = Workspace.CurrentCamera
 	if camera then
-		uiScale.Scale = math.clamp(camera.ViewportSize.X / 1280, 0.7, 1.15)
+		-- never scale above 1: anchors like (1, -182) would push the ability buttons off screen
+		uiScale.Scale = math.clamp(camera.ViewportSize.X / 1280, 0.7, 1)
 	end
 end
 updateScale()
 Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(updateScale)
 
+task.delay(3, function()
+	print("RUSTTOGODLY_DEBUG gui=" .. tostring(gui.AbsoluteSize)
+		.. " camera=" .. tostring(Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize)
+		.. " scale=" .. tostring(uiScale.Scale))
+end)
+
 -- top panel
-local top = makeFrame(gui, UDim2.fromOffset(360, 76), UDim2.new(0.5, -180, 0, 18), STONE, 0.12, 10)
+local top = makeFrame(gui, UDim2.fromOffset(360, 76), UDim2.new(0.5, 0, 0, 16), STONE, 0.12, 10)
+top.AnchorPoint = Vector2.new(0.5, 0)
 stroke(top, GOLD, 1.4)
 local roomLabel = makeLabel(top, "ROOM 1 / 5", UDim2.new(1, -20, 0, 30), UDim2.fromOffset(10, 8), 24, GOLD, Enum.Font.Antique)
 local phaseLabel = makeLabel(top, "WAITING", UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 40), 13, MUTED)
 
 -- boss bar
-local bossPanel = makeFrame(gui, UDim2.fromOffset(520, 46), UDim2.new(0.5, -260, 0, 104), STONE, 0.12, 8)
+local bossPanel = makeFrame(gui, UDim2.fromOffset(520, 46), UDim2.new(0.5, 0, 0, 100), STONE, 0.12, 8)
+bossPanel.AnchorPoint = Vector2.new(0.5, 0)
 bossPanel.Visible = false
 local bossName = makeLabel(bossPanel, "CASTLE OGRE", UDim2.fromOffset(500, 18), UDim2.fromOffset(10, 3), 15, RED, Enum.Font.Antique)
 local bossBarBack = makeFrame(bossPanel, UDim2.fromOffset(500, 14), UDim2.fromOffset(10, 24), Color3.fromRGB(42, 16, 16), 0, 5)
 local bossBar = makeFrame(bossBarBack, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), RED, 0, 5)
 
 -- left panel: hp, sword, boons
-local left = makeFrame(gui, UDim2.fromOffset(260, 208), UDim2.new(0, 20, 0, 18), STONE, 0.18, 10)
+local left = makeFrame(gui, UDim2.fromOffset(260, 208), UDim2.new(0, 20, 0, 150), STONE, 0.18, 10)
 stroke(left, GOLD, 1.2)
 local hpText = makeLabel(left, "HP 110 / 110", UDim2.new(1, -20, 0, 20), UDim2.fromOffset(10, 8), 15, PARCHMENT, Enum.Font.GothamBold)
 hpText.TextXAlignment = Enum.TextXAlignment.Left
@@ -147,7 +171,8 @@ local abilities = {
 local abilityBox = Instance.new("Frame")
 abilityBox.BackgroundTransparency = 1
 abilityBox.Size = UDim2.fromOffset(160, 4 * 60 + 24)
-abilityBox.Position = UDim2.new(1, -182, 0.5, -132)
+abilityBox.AnchorPoint = Vector2.new(1, 0.5)
+abilityBox.Position = UDim2.new(1, -24, 0.5, 0)
 abilityBox.Parent = gui
 
 local abilityLayout = Instance.new("UIListLayout")
@@ -183,7 +208,8 @@ end
 -- swing button (mainly for touch screens)
 local swingButton = Instance.new("TextButton")
 swingButton.Size = UDim2.fromOffset(118, 118)
-swingButton.Position = UDim2.new(1, -150, 1, -150)
+swingButton.AnchorPoint = Vector2.new(1, 1)
+swingButton.Position = UDim2.new(1, -24, 1, -24)
 swingButton.BackgroundColor3 = Color3.fromRGB(58, 44, 28)
 swingButton.BackgroundTransparency = 0.1
 swingButton.Text = "SLASH"
@@ -199,7 +225,8 @@ swingButton.Activated:Connect(function()
 end)
 
 -- hint
-local hint = makeLabel(gui, "LMB swing   -   SHIFT dash   -   E spin   -   Q slam   -   R rally", UDim2.fromOffset(760, 20), UDim2.new(0.5, -380, 1, -32), 12, MUTED)
+local hint = makeLabel(gui, "LMB swing   -   SHIFT dash   -   E spin   -   Q slam   -   R rally", UDim2.fromOffset(760, 20), UDim2.new(0.5, 0, 1, -12), 12, MUTED)
+hint.AnchorPoint = Vector2.new(0.5, 1)
 hint.TextTransparency = 0.25
 
 -- crosshair
@@ -213,7 +240,8 @@ crosshair.Parent = gui
 corner(crosshair, 3)
 
 -- toast
-local toast = makeLabel(gui, "", UDim2.fromOffset(820, 64), UDim2.new(0.5, -410, 0.26, 0), 30, GOLD, Enum.Font.Antique)
+local toast = makeLabel(gui, "", UDim2.fromOffset(820, 64), UDim2.new(0.5, 0, 0.26, 0), 30, GOLD, Enum.Font.Antique)
+toast.AnchorPoint = Vector2.new(0.5, 0)
 toast.TextTransparency = 1
 
 -- damage flash
@@ -224,9 +252,11 @@ flash.ZIndex = 30
 local downPanel = makeFrame(gui, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), Color3.fromRGB(8, 5, 5), 0.45)
 downPanel.Visible = false
 downPanel.ZIndex = 32
-local downTitle = makeLabel(downPanel, "YOU FELL", UDim2.fromOffset(700, 70), UDim2.new(0.5, -350, 0.42, -20), 54, RED, Enum.Font.Antique)
+local downTitle = makeLabel(downPanel, "YOU FELL", UDim2.fromOffset(700, 70), UDim2.new(0.5, 0, 0.42, 0), 54, RED, Enum.Font.Antique)
+downTitle.AnchorPoint = Vector2.new(0.5, 0.5)
 downTitle.ZIndex = 33
-local downSub = makeLabel(downPanel, "rising again...", UDim2.fromOffset(700, 40), UDim2.new(0.5, -350, 0.5, 30), 22, PARCHMENT)
+local downSub = makeLabel(downPanel, "rising again...", UDim2.fromOffset(700, 40), UDim2.new(0.5, 0, 0.5, 30), 22, PARCHMENT)
+downSub.AnchorPoint = Vector2.new(0.5, 0)
 downSub.ZIndex = 33
 
 -- upgrade cards
@@ -234,15 +264,18 @@ local cardsOverlay = makeFrame(gui, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0
 cardsOverlay.Visible = false
 cardsOverlay.Active = true
 cardsOverlay.ZIndex = 40
-local cardsTitle = makeLabel(cardsOverlay, "CHOOSE YOUR BOON", UDim2.fromOffset(900, 54), UDim2.new(0.5, -450, 0.14, 0), 40, GOLD, Enum.Font.Antique)
+local cardsTitle = makeLabel(cardsOverlay, "CHOOSE YOUR BOON", UDim2.fromOffset(900, 54), UDim2.new(0.5, 0, 0.14, 0), 40, GOLD, Enum.Font.Antique)
+cardsTitle.AnchorPoint = Vector2.new(0.5, 0)
 cardsTitle.ZIndex = 41
-local cardsHint = makeLabel(cardsOverlay, "click a card, or press 1 / 2 / 3", UDim2.fromOffset(700, 24), UDim2.new(0.5, -350, 0.14, 58), 14, MUTED)
+local cardsHint = makeLabel(cardsOverlay, "click a card, or press 1 / 2 / 3", UDim2.fromOffset(700, 24), UDim2.new(0.5, 0, 0.14, 58), 14, MUTED)
+cardsHint.AnchorPoint = Vector2.new(0.5, 0)
 cardsHint.ZIndex = 41
 
 local cardRow = Instance.new("Frame")
 cardRow.BackgroundTransparency = 1
 cardRow.Size = UDim2.fromOffset(840, 300)
-cardRow.Position = UDim2.new(0.5, -420, 0.5, -150)
+cardRow.AnchorPoint = Vector2.new(0.5, 0.5)
+cardRow.Position = UDim2.new(0.5, 0, 0.5, 0)
 cardRow.Parent = cardsOverlay
 local rowLayout = Instance.new("UIListLayout")
 rowLayout.FillDirection = Enum.FillDirection.Horizontal
@@ -333,9 +366,9 @@ end)
 ToastRemote.OnClientEvent:Connect(function(text)
 	toast.Text = text
 	toast.TextTransparency = 0
-	toast.Position = UDim2.new(0.5, -410, 0.26, 10)
+	toast.Position = UDim2.new(0.5, 0, 0.26, 10)
 	TweenService:Create(toast, TweenInfo.new(0.25), {
-		Position = UDim2.new(0.5, -410, 0.26, 0),
+		Position = UDim2.new(0.5, 0, 0.26, 0),
 	}):Play()
 	task.delay(2.4, function()
 		TweenService:Create(toast, TweenInfo.new(0.5), {
@@ -457,6 +490,7 @@ if UserInputService.TouchEnabled and not UserInputService.MouseEnabled then
 	crosshair.Visible = false
 	hint.Visible = false
 	uiScale.Scale = 1
+	left.Position = UDim2.new(0, 16, 0, 56)
 end
 
 RunService.RenderStepped:Connect(function(dt)

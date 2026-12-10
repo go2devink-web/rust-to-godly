@@ -34,3 +34,36 @@ Built **Rust to Godly** from scratch as a medieval boss-rush dungeon.
 - Add sound effects and a hit-pause ("juice") on sword impacts.
 - Save best clear time / wins per player (DataStore).
 - Add a second boss and a "hard mode" room modifier.
+
+## 2026-12-10 — fix: opening the file showed empty sky
+
+The place file had no saved geometry, so Studio's edit view was empty until Play was pressed.
+- Added a static `ArenaPreview` folder to `RustToGodly.rbxlx` (floor, walls, towers, gates,
+  pillars, brazier, spawn pad) plus a saved camera shot, so the keep is visible on open.
+- `World.lua` deletes `ArenaPreview` on start, so the real arena does not double up.
+- Fighters now handle a player who already has a character when the game starts, and any
+  player who falls below the map is teleported back to spawn.
+
+## 2026-12-10 — enemies, sword, dash, wind rings
+
+- Enemies are now little part-built characters instead of single cubes: goblins with ears,
+  glowing eyes and a club; skeletons with ribs, jaw and a rusty blade; knights with helmet,
+  crest, visor, shield and sword; archers with cloak, hood and bow; the ogre has a head,
+  horns, glowing eyes, belt and club.
+- Sword is mounted on the **torso** instead of the hand. The hand is driven by the idle
+  animation, which kept twisting the blade into the ground. The torso is stable.
+- Sword got bigger (6.4-stud blade), a bright edge for tier 2+, a point light and a swing
+  trail.
+- Dash now launches you forward (92 studs/s + upward lift) and gives a 1.2s walk-speed
+  boost to 34, plus speed streaks behind you.
+- Sword Spin draws three white wind rings (26 segments each) orbiting the player
+  counter-clockwise at different speeds and heights, replacing the single expanding sphere.
+- HUD: right-anchored panels use AnchorPoint so the ability buttons stop sliding off screen;
+  HP panel moved below Roblox's own top bar; the default health/backpack icons are hidden.
+
+**Known issues for next session**
+- Wind rings still look like many separate dashes. Requested change: one continuous,
+  slightly irregular line per ring ("like real wind") instead of a tidy dotted circle.
+- Ability column position on high-DPI screens still needs checking; a temporary
+  `RUSTTOGODLY_DEBUG` print reports GUI size in the Output window.
+- The torso-mounted sword and the new rings have not been play-tested in Studio yet.

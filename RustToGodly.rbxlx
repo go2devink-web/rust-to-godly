@@ -1,11 +1,197 @@
 <roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
-<Item class="Workspace" referent="RBX12">
+<Item class="Workspace" referent="RBX33">
 <Properties>
 <string name="Name">Workspace</string>
 </Properties>
-
+<Item class="Folder" referent="RBX31">
+<Properties>
+<string name="Name">ArenaPreview</string>
+</Properties>
+<Item class="Part" referent="RBX12">
+<Properties>
+<string name="Name">Courtyard</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>184</X><Y>4</Y><Z>184</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>0</X><Y>-2</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">5396572</Color3uint8>
+</Properties>
 </Item>
-<Item class="Lighting" referent="RBX13">
+<Item class="Part" referent="RBX13">
+<Properties>
+<string name="Name">Wall</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>184</X><Y>24</Y><Z>6</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>0</X><Y>12</Y><Z>90</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">6318188</Color3uint8>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX14">
+<Properties>
+<string name="Name">Wall</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>184</X><Y>24</Y><Z>6</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>0</X><Y>12</Y><Z>-90</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">6318188</Color3uint8>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX15">
+<Properties>
+<string name="Name">Wall</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>6</X><Y>24</Y><Z>184</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>90</X><Y>12</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">6318188</Color3uint8>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX16">
+<Properties>
+<string name="Name">Wall</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>6</X><Y>24</Y><Z>184</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>-90</X><Y>12</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">6318188</Color3uint8>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX17">
+<Properties>
+<string name="Name">Tower</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>20</X><Y>34</Y><Z>20</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>-84</X><Y>17</Y><Z>-84</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">6318188</Color3uint8>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX18">
+<Properties>
+<string name="Name">Tower</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>20</X><Y>34</Y><Z>20</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>84</X><Y>17</Y><Z>-84</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">6318188</Color3uint8>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX19">
+<Properties>
+<string name="Name">Tower</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>20</X><Y>34</Y><Z>20</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>-84</X><Y>17</Y><Z>84</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">6318188</Color3uint8>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX20">
+<Properties>
+<string name="Name">Tower</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>20</X><Y>34</Y><Z>20</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>84</X><Y>17</Y><Z>84</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">6318188</Color3uint8>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX21">
+<Properties>
+<string name="Name">Gate</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>26</X><Y>18</Y><Z>8</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>0</X><Y>9</Y><Z>86</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">2236966</Color3uint8>
+<float name="Transparency">0.15</float>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX22">
+<Properties>
+<string name="Name">Gate</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>26</X><Y>18</Y><Z>8</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>0</X><Y>9</Y><Z>-86</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">2236966</Color3uint8>
+<float name="Transparency">0.15</float>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX23">
+<Properties>
+<string name="Name">Gate</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>8</X><Y>18</Y><Z>26</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>86</X><Y>9</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">2236966</Color3uint8>
+<float name="Transparency">0.15</float>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX24">
+<Properties>
+<string name="Name">Gate</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>8</X><Y>18</Y><Z>26</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>-86</X><Y>9</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">2236966</Color3uint8>
+<float name="Transparency">0.15</float>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX25">
+<Properties>
+<string name="Name">Pillar</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>8</X><Y>22</Y><Z>8</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>-34</X><Y>11</Y><Z>-34</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">6318188</Color3uint8>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX26">
+<Properties>
+<string name="Name">Pillar</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>8</X><Y>22</Y><Z>8</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>34</X><Y>11</Y><Z>-34</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">6318188</Color3uint8>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX27">
+<Properties>
+<string name="Name">Pillar</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>8</X><Y>22</Y><Z>8</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>-34</X><Y>11</Y><Z>34</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">6318188</Color3uint8>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX28">
+<Properties>
+<string name="Name">Pillar</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>8</X><Y>22</Y><Z>8</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>34</X><Y>11</Y><Z>34</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">6318188</Color3uint8>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX29">
+<Properties>
+<string name="Name">Brazier</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>4</X><Y>3</Y><Z>4</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>0</X><Y>2</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">2106408</Color3uint8>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX30">
+<Properties>
+<string name="Name">SpawnPad</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>28</X><Y>1</Y><Z>28</Z></Vector3>
+<CoordinateFrame name="CFrame"><X>0</X><Y>0.5</Y><Z>58</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Color3uint8 name="Color3uint8">7252164</Color3uint8>
+</Properties>
+</Item>
+</Item>
+<Item class="Camera" referent="RBX32">
+<Properties>
+<string name="Name">Camera</string>
+<float name="FieldOfView">68</float>
+<CoordinateFrame name="CFrame"><X>0</X><Y>88</Y><Z>172</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>0.910728794598455</R11><R12>0.4130049184806947</R12><R20>0</R20><R21>-0.4130049184806947</R21><R22>0.910728794598455</R22></CoordinateFrame>
+</Properties>
+</Item>
+</Item>
+<Item class="Lighting" referent="RBX34">
 <Properties>
 <string name="Name">Lighting</string>
 </Properties>
@@ -98,7 +284,7 @@ Config.SwingHitDelay = 0.08
 Config.SwingArcDegrees = 110
 
 Config.Abilities = {
-	Dash = { cooldown = 3, power = 62, invuln = 0.35 },
+	Dash = { cooldown = 3, power = 92, lift = 14, invuln = 0.4, boostSpeed = 34, boostTime = 1.2 },
 	Spin = { cooldown = 9, damage = 15, radius = 13, duration = 1.3, tick = 0.2 },
 	Slam = { cooldown = 11, damage = 45, radius = 15 },
 	Rally = { cooldown = 28, heal = 35 },
@@ -1032,6 +1218,10 @@ local function buildSpawnPad(folder)
 end
 
 function World.build()
+	local preview = workspace:FindFirstChild("ArenaPreview")
+	if preview then
+		preview:Destroy()
+	end
 	if arena then
 		arena:Destroy()
 	end
@@ -1105,7 +1295,8 @@ return World
 <Item class="ModuleScript" referent="RBX5">
 <Properties>
 <string name="Name">Enemies</string>
-<ProtectedString name="Source"><![CDATA[-- Medieval enemies: goblins, skeletons, knights, archers, and the castle ogre boss.
+<ProtectedString name="Source"><![CDATA[-- Medieval enemies built from little part models: goblins, skeletons, knights,
+-- archers and the castle ogre boss. Each one has a body, head, eyes and a weapon.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -1124,74 +1315,142 @@ Enemies.onKill = nil
 Enemies.onHitPlayer = nil
 Enemies.onBossSummon = nil
 
+local GOBLIN = Color3.fromRGB(112, 190, 108)
+local GOBLIN_DARK = Color3.fromRGB(84, 150, 82)
+local BONE = Color3.fromRGB(234, 230, 210)
+local STEEL = Color3.fromRGB(178, 186, 200)
+local DARK_STEEL = Color3.fromRGB(92, 98, 114)
+local WOOD = Color3.fromRGB(96, 66, 42)
+local OGRE = Color3.fromRGB(158, 118, 78)
+local SHADOW = Color3.fromRGB(26, 22, 24)
+
+local function newPiece(root, name, size, offset, color, material, transparency)
+	local piece = Instance.new("Part")
+	piece.Name = name
+	piece.Size = size
+	piece.Anchored = false
+	piece.CanCollide = false
+	piece.CanQuery = false
+	piece.CanTouch = false
+	piece.Massless = true
+	piece.TopSurface = Enum.SurfaceType.Smooth
+	piece.BottomSurface = Enum.SurfaceType.Smooth
+	piece.Color = color
+	piece.Material = material or Enum.Material.Slate
+	piece.Transparency = transparency or 0
+	piece.CFrame = root.CFrame * offset
+	piece.Parent = root.Parent
+
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = root
+	weld.Part1 = piece
+	weld.Parent = piece
+
+	return piece
+end
+
 local KINDS = {
 	Goblin = {
 		hp = 30,
 		speed = 11,
 		damage = 8,
-		size = Vector3.new(3.6, 4.2, 3.6),
-		color = Color3.fromRGB(112, 190, 108),
 		reward = 4,
 		reach = 5.2,
+		body = Vector3.new(3.2, 3, 2.6),
+		color = GOBLIN,
+		barHeight = 7,
+		build = function(root)
+			newPiece(root, "Head", Vector3.new(2.4, 2.2, 2.4), CFrame.new(0, 2.3, -0.1), GOBLIN_DARK)
+			newPiece(root, "EarL", Vector3.new(0.4, 1.3, 0.7), CFrame.new(-1.3, 2.5, 0) * CFrame.Angles(0, 0, math.rad(20)), GOBLIN_DARK)
+			newPiece(root, "EarR", Vector3.new(0.4, 1.3, 0.7), CFrame.new(1.3, 2.5, 0) * CFrame.Angles(0, 0, math.rad(-20)), GOBLIN_DARK)
+			newPiece(root, "EyeL", Vector3.new(0.4, 0.4, 0.2), CFrame.new(-0.55, 2.45, -1.25), Color3.fromRGB(255, 240, 140), Enum.Material.Neon)
+			newPiece(root, "EyeR", Vector3.new(0.4, 0.4, 0.2), CFrame.new(0.55, 2.45, -1.25), Color3.fromRGB(255, 240, 140), Enum.Material.Neon)
+			newPiece(root, "Club", Vector3.new(0.55, 2.9, 0.55), CFrame.new(1.85, 0.3, -0.5) * CFrame.Angles(0, 0, math.rad(22)), WOOD, Enum.Material.Wood)
+			newPiece(root, "ClubHead", Vector3.new(0.95, 0.9, 0.95), CFrame.new(2.35, 1.55, -0.5) * CFrame.Angles(0, 0, math.rad(22)), WOOD, Enum.Material.Wood)
+		end,
 	},
 	Skeleton = {
 		hp = 55,
 		speed = 9,
 		damage = 12,
-		size = Vector3.new(3.8, 5.4, 3.8),
-		color = Color3.fromRGB(228, 226, 208),
 		reward = 7,
 		reach = 5.6,
+		body = Vector3.new(2.8, 3.2, 2),
+		color = BONE,
+		barHeight = 7.5,
+		build = function(root)
+			newPiece(root, "Head", Vector3.new(2.2, 2, 2.2), CFrame.new(0, 2.5, 0), BONE)
+			newPiece(root, "Jaw", Vector3.new(1.7, 0.5, 1.5), CFrame.new(0, 1.3, -0.1), BONE)
+			newPiece(root, "Rib1", Vector3.new(2.95, 0.3, 0.3), CFrame.new(0, 0.8, -1.02), DARK_STEEL)
+			newPiece(root, "Rib2", Vector3.new(2.6, 0.3, 0.3), CFrame.new(0, 0.1, -1.02), DARK_STEEL)
+			newPiece(root, "EyeL", Vector3.new(0.42, 0.42, 0.2), CFrame.new(-0.5, 2.6, -1.05), SHADOW)
+			newPiece(root, "EyeR", Vector3.new(0.42, 0.42, 0.2), CFrame.new(0.5, 2.6, -1.05), SHADOW)
+			newPiece(root, "RustyBlade", Vector3.new(0.26, 3.2, 0.5), CFrame.new(1.75, 0.7, -0.6) * CFrame.Angles(0, 0, math.rad(-18)), Color3.fromRGB(150, 132, 106), Enum.Material.Metal)
+		end,
 	},
 	Knight = {
 		hp = 150,
 		speed = 6.2,
 		damage = 18,
-		size = Vector3.new(5.6, 7, 5.6),
-		color = Color3.fromRGB(140, 62, 74),
 		reward = 14,
 		reach = 6.6,
+		body = Vector3.new(4.4, 5, 3.2),
+		color = Color3.fromRGB(132, 62, 72),
+		barHeight = 9.5,
+		build = function(root)
+			newPiece(root, "Helmet", Vector3.new(3.2, 2.4, 3.1), CFrame.new(0, 3.5, 0), STEEL, Enum.Material.Metal)
+			newPiece(root, "Crest", Vector3.new(0.4, 1.8, 2.8), CFrame.new(0, 4.8, 0), Color3.fromRGB(224, 62, 62), Enum.Material.Neon)
+			newPiece(root, "Visor", Vector3.new(2.3, 0.3, 0.25), CFrame.new(0, 3.55, -1.55), SHADOW)
+			newPiece(root, "Shield", Vector3.new(2.9, 3.4, 0.45), CFrame.new(-2.7, 0.8, -0.6), DARK_STEEL, Enum.Material.Metal)
+			newPiece(root, "Sword", Vector3.new(0.32, 3.9, 0.6), CFrame.new(2.75, 1, -0.7), STEEL, Enum.Material.Metal)
+		end,
 	},
 	Archer = {
 		hp = 42,
 		speed = 6.8,
 		damage = 12,
-		size = Vector3.new(3.8, 5.2, 3.8),
-		color = Color3.fromRGB(214, 176, 92),
 		reward = 9,
+		body = Vector3.new(3.2, 3.8, 2.2),
+		color = Color3.fromRGB(214, 178, 132),
+		barHeight = 8,
 		ranged = true,
+		build = function(root)
+			newPiece(root, "Cloak", Vector3.new(3.6, 2.2, 2.6), CFrame.new(0, 1.3, 0.3), Color3.fromRGB(60, 92, 66), Enum.Material.Fabric)
+			newPiece(root, "Head", Vector3.new(2.2, 1.9, 2.2), CFrame.new(0, 3.2, 0), Color3.fromRGB(214, 178, 132))
+			newPiece(root, "Hood", Vector3.new(2.8, 1.2, 2.6), CFrame.new(0, 4, 0.1), Color3.fromRGB(52, 80, 58), Enum.Material.Fabric)
+			newPiece(root, "EyeL", Vector3.new(0.38, 0.38, 0.2), CFrame.new(-0.5, 3.25, -1.05), Color3.fromRGB(255, 236, 150), Enum.Material.Neon)
+			newPiece(root, "EyeR", Vector3.new(0.38, 0.38, 0.2), CFrame.new(0.5, 3.25, -1.05), Color3.fromRGB(255, 236, 150), Enum.Material.Neon)
+			newPiece(root, "Bow", Vector3.new(0.22, 3.7, 0.22), CFrame.new(1.7, 2, -0.7), WOOD, Enum.Material.Wood)
+			newPiece(root, "String", Vector3.new(0.06, 3.5, 0.06), CFrame.new(1.55, 2, -1), Color3.fromRGB(240, 238, 230))
+		end,
 	},
 	Boss = {
 		hp = 2600,
 		speed = 8,
 		damage = 26,
-		size = Vector3.new(16, 20, 16),
-		color = Color3.fromRGB(154, 84, 52),
 		reward = 200,
+		reach = 6,
+		body = Vector3.new(13, 14, 10),
+		color = OGRE,
+		barHeight = 20,
 		boss = true,
+		build = function(root)
+			newPiece(root, "Head", Vector3.new(8, 6, 7.5), CFrame.new(0, 9.5, -1), OGRE)
+			newPiece(root, "HornL", Vector3.new(1.3, 3.4, 1.3), CFrame.new(-3.4, 12.6, -0.5) * CFrame.Angles(0, 0, math.rad(28)), BONE)
+			newPiece(root, "HornR", Vector3.new(1.3, 3.4, 1.3), CFrame.new(3.4, 12.6, -0.5) * CFrame.Angles(0, 0, math.rad(-28)), BONE)
+			newPiece(root, "EyeL", Vector3.new(1, 1, 0.4), CFrame.new(-2.1, 9.6, -4.4), Color3.fromRGB(255, 60, 50), Enum.Material.Neon)
+			newPiece(root, "EyeR", Vector3.new(1, 1, 0.4), CFrame.new(2.1, 9.6, -4.4), Color3.fromRGB(255, 60, 50), Enum.Material.Neon)
+			newPiece(root, "Belt", Vector3.new(13.3, 1.2, 10.3), CFrame.new(0, -3.5, 0), Color3.fromRGB(62, 46, 36), Enum.Material.Fabric)
+			newPiece(root, "Club", Vector3.new(2.8, 11, 2.8), CFrame.new(7.6, 0.5, -1) * CFrame.Angles(0, 0, math.rad(18)), WOOD, Enum.Material.Wood)
+		end,
 	},
 }
-
-local function newPart(props)
-	local p = Instance.new("Part")
-	p.Anchored = true
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.Material = Enum.Material.SmoothPlastic
-	p.TopSurface = Enum.SurfaceType.Smooth
-	p.BottomSurface = Enum.SurfaceType.Smooth
-	for key, value in pairs(props) do
-		p[key] = value
-	end
-	return p
-end
 
 local function makeHealthBar(part, height, boss)
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "HealthBar"
-	billboard.Size = UDim2.fromOffset(boss and 140 or 54, boss and 14 or 7)
-	billboard.StudsOffsetWorldSpace = Vector3.new(0, height / 2 + 2.4, 0)
+	billboard.Size = UDim2.fromOffset(boss and 150 or 54, boss and 14 or 7)
+	billboard.StudsOffsetWorldSpace = Vector3.new(0, height, 0)
 	billboard.AlwaysOnTop = true
 	billboard.MaxDistance = 220
 	billboard.Adornee = part
@@ -1232,6 +1491,32 @@ local function nearestTarget(position)
 	return best, bestDist
 end
 
+local function deathBurst(position, color, size)
+	local burst = Instance.new("Part")
+	burst.Shape = Enum.PartType.Ball
+	burst.Anchored = true
+	burst.CanCollide = false
+	burst.CanQuery = false
+	burst.CanTouch = false
+	burst.Material = Enum.Material.Neon
+	burst.Color = color
+	burst.Transparency = 0.35
+	burst.Size = Vector3.new(size, size, size)
+	burst.Position = position
+	burst.Parent = workspace
+
+	TweenService:Create(burst, TweenInfo.new(0.3), {
+		Size = Vector3.new(size * 3, size * 3, size * 3),
+		Transparency = 1,
+	}):Play()
+
+	task.delay(0.35, function()
+		if burst.Parent then
+			burst:Destroy()
+		end
+	end)
+end
+
 function Enemies.init(parent)
 	if folder then
 		folder:Destroy()
@@ -1260,7 +1545,7 @@ end
 
 function Enemies.boss()
 	for _, enemy in ipairs(list) do
-		if enemy.alive and enemy.kind == "Boss" then
+		if enemy.alive and enemy.isBoss then
 			return enemy
 		end
 	end
@@ -1273,29 +1558,41 @@ function Enemies.spawn(kind, position, room)
 	end
 	local def = KINDS[kind] or KINDS.Goblin
 	local growth = Config.enemyHPGrowth(room or 1)
-	local scale = def.boss and 1 or growth
-	local hp = def.hp * scale
-	local size = def.size
-	local part = newPart({
-		Name = kind,
-		Size = size,
-		Position = position + Vector3.new(0, size.Y / 2 + 0.4, 0),
-		Color = def.color,
-		Material = def.boss and Enum.Material.Neon or Enum.Material.Slate,
-	})
-	part.Transparency = def.boss and 0.05 or 0
-	part.Parent = folder
+	local hp = def.hp * (def.boss and 1 or growth)
+	local size = def.body
+	local groundY = 0.8
+	local center = Vector3.new(position.X, groundY + size.Y / 2, position.Z)
+
+	local model = Instance.new("Model")
+	model.Name = kind
+
+	local root = Instance.new("Part")
+	root.Name = "Body"
+	root.Size = size
+	root.Anchored = true
+	root.CanCollide = false
+	root.CanQuery = false
+	root.CanTouch = false
+	root.Color = def.color
+	root.Material = Enum.Material.Slate
+	root.CFrame = CFrame.lookAt(center, center + Vector3.new(0, 0, 1))
+	root.Parent = model
+	model.PrimaryPart = root
+	model.Parent = folder
+
+	def.build(root)
 
 	local light = Instance.new("PointLight")
-	light.Color = def.color
-	light.Range = def.boss and 50 or 16
-	light.Brightness = def.boss and 3 or 0.8
-	light.Parent = part
+	light.Color = def.boss and Color3.fromRGB(255, 90, 60) or def.color
+	light.Range = def.boss and 55 or 14
+	light.Brightness = def.boss and 2.2 or 0.5
+	light.Parent = root
 
 	local enemy = {
 		kind = kind,
-		part = part,
-		fill = makeHealthBar(part, size.Y, def.boss),
+		model = model,
+		part = root,
+		fill = makeHealthBar(root, def.barHeight, def.boss),
 		hp = hp,
 		maxHp = hp,
 		speed = def.speed,
@@ -1304,7 +1601,7 @@ function Enemies.spawn(kind, position, room)
 		reach = def.reach or 5.5,
 		ranged = def.ranged or false,
 		isBoss = def.boss or false,
-		hitRadius = size.X * 0.5 + 1,
+		hitRadius = math.max(size.X, size.Z) * 0.5 + 1,
 		alive = true,
 		nextMelee = 0,
 		nextShot = os.clock() + 1.5,
@@ -1313,8 +1610,8 @@ function Enemies.spawn(kind, position, room)
 		chargeDir = Vector3.new(0, 0, 1),
 		slamTimer = def.boss and 7 or 0,
 		summoned = {},
-		baseY = position.Y + size.Y / 2 + 0.4,
 		baseColor = def.color,
+		baseY = center.Y,
 	}
 
 	list[#list + 1] = enemy
@@ -1323,17 +1620,15 @@ end
 
 local function removeEnemy(enemy)
 	enemy.alive = false
-	local part = enemy.part
-	if part and part.Parent then
-		TweenService:Create(part, TweenInfo.new(0.3), {
-			Size = part.Size * 1.4,
-			Transparency = 1,
-		}):Play()
-		task.delay(0.35, function()
-			if part and part.Parent then
-				part:Destroy()
-			end
-		end)
+	local root = enemy.part
+	local model = enemy.model
+	if root then
+		deathBurst(root.Position, enemy.baseColor, math.max(root.Size.X, root.Size.Y) * 0.7)
+	end
+	if model and model.Parent then
+		model:Destroy()
+	elseif root and root.Parent then
+		root:Destroy()
 	end
 end
 
@@ -1364,21 +1659,33 @@ function Enemies.damageInRadius(origin, radius, amount, killer)
 	end
 end
 
+local function effectPart(props)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for key, value in pairs(props) do
+		p[key] = value
+	end
+	p.Parent = folder
+	return p
+end
+
 local function spawnArrow(enemy, target)
 	local origin = enemy.part.Position + Vector3.new(0, 1.5, 0)
 	local aim = target.hrp.Position + Vector3.new(0, 1, 0)
 	local dir = (aim - origin).Unit
-	local arrow = newPart({
-		Name = "Arrow",
-		Size = Vector3.new(0.3, 0.3, 2.6),
-		CFrame = CFrame.lookAt(origin, aim),
-		Color = Color3.fromRGB(240, 200, 120),
-		Material = Enum.Material.Neon,
-	})
-	arrow.Parent = folder
-
 	arrows[#arrows + 1] = {
-		part = arrow,
+		part = effectPart({
+			Name = "Arrow",
+			Size = Vector3.new(0.3, 0.3, 2.6),
+			CFrame = CFrame.lookAt(origin, aim),
+			Color = Color3.fromRGB(240, 200, 120),
+			Material = Enum.Material.Neon,
+		}),
 		dir = dir,
 		speed = 58,
 		damage = enemy.damage,
@@ -1388,19 +1695,16 @@ end
 
 local function spawnShockwave(enemy)
 	local origin = enemy.part.Position
-	local ring = newPart({
-		Name = "Shockwave",
-		Size = Vector3.new(4, 1.6, 4),
-		Shape = Enum.PartType.Ball,
-		Position = Vector3.new(origin.X, 1.5, origin.Z),
-		Color = Color3.fromRGB(255, 70, 60),
-		Material = Enum.Material.Neon,
-		Transparency = 0.55,
-	})
-	ring.Parent = folder
-
 	shockwaves[#shockwaves + 1] = {
-		part = ring,
+		part = effectPart({
+			Name = "Shockwave",
+			Size = Vector3.new(4, 1.6, 4),
+			Shape = Enum.PartType.Ball,
+			Position = Vector3.new(origin.X, 1.5, origin.Z),
+			Color = Color3.fromRGB(255, 70, 60),
+			Material = Enum.Material.Neon,
+			Transparency = 0.55,
+		}),
 		radius = 3,
 		speed = 34,
 		maxRadius = 66,
@@ -1413,13 +1717,14 @@ end
 local function updateBoss(enemy, dt, target)
 	local now = os.clock()
 	local hpFrac = enemy.hp / enemy.maxHp
+
 	for index, threshold in ipairs({ 0.66, 0.33 }) do
 		if not enemy.summoned[index] and hpFrac <= threshold then
 			enemy.summoned[index] = true
 			local center = enemy.part.Position
 			for i = 1, 3 do
 				local angle = (i / 3) * math.pi * 2
-				Enemies.spawn("Skeleton", center + Vector3.new(math.cos(angle) * 10, 0, math.sin(angle) * 10), 4)
+				Enemies.spawn("Skeleton", center + Vector3.new(math.cos(angle) * 12, 0, math.sin(angle) * 12), 4)
 			end
 			if Enemies.onBossSummon then
 				Enemies.onBossSummon()
@@ -1622,7 +1927,9 @@ end
 
 function Enemies.clear()
 	for _, enemy in ipairs(list) do
-		if enemy.part and enemy.part.Parent then
+		if enemy.model and enemy.model.Parent then
+			enemy.model:Destroy()
+		elseif enemy.part and enemy.part.Parent then
 			enemy.part:Destroy()
 		end
 		enemy.alive = false
@@ -1649,7 +1956,9 @@ return Enemies
 <Item class="ModuleScript" referent="RBX6">
 <Properties>
 <string name="Name">Swords</string>
-<ProtectedString name="Source"><![CDATA[-- Builds the sword in the player's hand (blade, guard, grip, pommel) and swings it.
+<ProtectedString name="Source"><![CDATA[-- Builds the sword the player carries (blade, guard, grip, pommel, glow) and swings it.
+-- The sword is mounted on the torso, not the hand: the hand is driven by animations
+-- and used to twist the blade into the ground. The torso stays upright and stable.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
@@ -1674,12 +1983,42 @@ local function newSwordPart(props)
 	return p
 end
 
-local function findHand(character)
-	return character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
+local function findMount(character)
+	return character:FindFirstChild("UpperTorso")
+		or character:FindFirstChild("Torso")
+		or character:FindFirstChild("HumanoidRootPart")
 end
 
-local function gripCFrame(hand)
-	return hand.CFrame * CFrame.new(0, -0.55, -0.35) * CFrame.Angles(math.rad(-95), 0, math.rad(4))
+-- Where the blade sits, relative to the torso: out in front, slightly to the right,
+-- tipped up so the tip clears the ground.
+local function swordBase(mount, distance)
+	local look = mount.CFrame.LookVector
+	local right = mount.CFrame.RightVector
+	local flatLook = Vector3.new(look.X, 0, look.Z)
+	if flatLook.Magnitude < 0.01 then
+		flatLook = Vector3.new(0, 0, 1)
+	end
+	flatLook = flatLook.Unit
+	local flatRight = Vector3.new(right.X, 0, right.Z)
+	if flatRight.Magnitude < 0.01 then
+		flatRight = Vector3.new(1, 0, 0)
+	end
+	flatRight = flatRight.Unit
+
+	local yAxis = (flatLook * 0.94 + Vector3.new(0, 0.34, 0)).Unit
+	local xAxis = flatRight - yAxis * flatRight:Dot(yAxis)
+	if xAxis.Magnitude < 0.01 then
+		xAxis = Vector3.new(1, 0, 0)
+	end
+	xAxis = xAxis.Unit
+	local zAxis = xAxis:Cross(yAxis)
+
+	local position = mount.Position
+		+ flatLook * (distance or 4.6)
+		+ flatRight * 0.9
+		+ Vector3.new(0, 0.9, 0)
+
+	return CFrame.fromMatrix(position, xAxis, yAxis, zAxis)
 end
 
 function Swords.remove(character)
@@ -1691,12 +2030,15 @@ end
 
 function Swords.equip(character, tier)
 	Swords.remove(character)
-	local hand = findHand(character)
-	if not hand then
+	local mount = findMount(character)
+	if not mount then
 		return nil
 	end
+
 	local sword = Config.swordForTier(tier)
-	local base = gripCFrame(hand)
+	local base = swordBase(mount, 4.6)
+	local gripOffset = mount.CFrame:Inverse() * base
+	local trailColor = sword.color:Lerp(Color3.new(1, 1, 1), 0.45)
 
 	local model = Instance.new("Model")
 	model.Name = "EquippedSword"
@@ -1704,9 +2046,9 @@ function Swords.equip(character, tier)
 
 	local blade = newSwordPart({
 		Name = "Blade",
-		Size = Vector3.new(0.36, 5.6, 1.15),
+		Size = Vector3.new(0.45, 6.4, 1.4),
 		Color = sword.color,
-		Material = (tier >= 3) and Enum.Material.Neon or Enum.Material.Metal,
+		Material = (tier >= 2) and Enum.Material.Neon or Enum.Material.Metal,
 		CFrame = base,
 	})
 	blade.Parent = model
@@ -1714,28 +2056,28 @@ function Swords.equip(character, tier)
 
 	local guard = newSwordPart({
 		Name = "Guard",
-		Size = Vector3.new(0.7, 0.45, 3.6),
-		Color = Color3.fromRGB(196, 162, 74),
+		Size = Vector3.new(0.95, 0.55, 4.2),
+		Color = Color3.fromRGB(206, 172, 84),
 		Material = Enum.Material.Metal,
-		CFrame = base * CFrame.new(0, -2.95, 0),
+		CFrame = base * CFrame.new(0, -3.35, 0),
 	})
 	guard.Parent = model
 
 	local grip = newSwordPart({
 		Name = "Grip",
-		Size = Vector3.new(0.55, 2.2, 0.55),
+		Size = Vector3.new(0.62, 2.4, 0.62),
 		Color = Color3.fromRGB(74, 48, 34),
 		Material = Enum.Material.Wood,
-		CFrame = base * CFrame.new(0, -4.15, 0),
+		CFrame = base * CFrame.new(0, -4.65, 0),
 	})
 	grip.Parent = model
 
 	local pommel = newSwordPart({
 		Name = "Pommel",
-		Size = Vector3.new(0.85, 0.85, 0.85),
-		Color = Color3.fromRGB(210, 176, 90),
+		Size = Vector3.new(1, 1, 1),
+		Color = Color3.fromRGB(228, 192, 100),
 		Material = Enum.Material.Metal,
-		CFrame = base * CFrame.new(0, -5.4, 0),
+		CFrame = base * CFrame.new(0, -6, 0),
 	})
 	pommel.Parent = model
 
@@ -1749,37 +2091,83 @@ function Swords.equip(character, tier)
 	if tier >= 2 then
 		local light = Instance.new("PointLight")
 		light.Color = sword.glow
-		light.Range = 8 + tier * 4
-		light.Brightness = 0.6 + tier * 0.5
+		light.Range = 10 + tier * 4
+		light.Brightness = 0.8 + tier * 0.5
 		light.Parent = blade
+
+		local edge = newSwordPart({
+			Name = "Edge",
+			Size = Vector3.new(0.12, 6.2, 0.22),
+			Color = sword.glow,
+			Material = Enum.Material.Neon,
+			CFrame = base,
+		})
+		edge.Parent = model
+		local edgeWeld = Instance.new("WeldConstraint")
+		edgeWeld.Part0 = blade
+		edgeWeld.Part1 = edge
+		edgeWeld.Parent = edge
 	end
+
+	local top = Instance.new("Attachment")
+	top.Name = "TrailTop"
+	top.Position = Vector3.new(0, 2.6, 0)
+	top.Parent = blade
+
+	local bottom = Instance.new("Attachment")
+	bottom.Name = "TrailBottom"
+	bottom.Position = Vector3.new(0, -2.6, 0)
+	bottom.Parent = blade
+
+	local trail = Instance.new("Trail")
+	trail.Attachment0 = top
+	trail.Attachment1 = bottom
+	trail.Lifetime = 0.16
+	trail.MinLength = 0.2
+	trail.Color = ColorSequence.new(trailColor)
+	trail.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.25),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	trail.Parent = blade
 
 	local motor = Instance.new("Motor6D")
 	motor.Name = "SwordMotor"
-	motor.Part0 = hand
+	motor.Part0 = mount
 	motor.Part1 = blade
-	motor.C0 = base
+	motor.C0 = gripOffset
 	motor.C1 = CFrame.new()
-	motor.Parent = hand
+	motor.Parent = mount
 
 	return model
 end
 
-function Swords.swing(character, swingDuration)
-	local hand = findHand(character)
-	if not hand then
+-- Re-point the sword forward. Cheap safety net after a respawn.
+function Swords.realign(character)
+	local mount = findMount(character)
+	local model = character:FindFirstChild("EquippedSword")
+	if not mount or not model then
 		return
 	end
-	local motor = hand:FindFirstChild("SwordMotor")
-	local blade = character:FindFirstChild("EquippedSword")
+	local motor = mount:FindFirstChild("SwordMotor")
 	if not motor then
 		return
 	end
-	if not blade then
+	motor.C0 = mount.CFrame:Inverse() * swordBase(mount, 4.6)
+	swings[mount] = nil
+end
+
+function Swords.swing(character, swingDuration)
+	local mount = findMount(character)
+	if not mount then
+		return
+	end
+	local motor = mount:FindFirstChild("SwordMotor")
+	if not motor then
 		return
 	end
 
-	swings[hand] = {
+	swings[mount] = {
 		motor = motor,
 		base = motor.C0,
 		elapsed = 0,
@@ -1788,19 +2176,19 @@ function Swords.swing(character, swingDuration)
 end
 
 function Swords.update(dt)
-	for hand, state in pairs(swings) do
-		if not hand.Parent or not state.motor.Parent then
-			swings[hand] = nil
+	for mount, state in pairs(swings) do
+		if not mount.Parent or not state.motor.Parent then
+			swings[mount] = nil
 		else
 			state.elapsed = state.elapsed + dt
 			local t = math.clamp(state.elapsed / state.duration, 0, 1)
 			local arc = math.sin(t * math.pi)
-			local yaw = math.rad(-90 + 180 * t)
-			local pitch = math.rad(-26 * arc)
+			local yaw = math.rad(-55 + 120 * t)
+			local pitch = math.rad(-18 * arc)
 			state.motor.C0 = state.base * CFrame.Angles(pitch, yaw, 0)
 			if t >= 1 then
 				state.motor.C0 = state.base
-				swings[hand] = nil
+				swings[mount] = nil
 			end
 		end
 	end
@@ -1826,6 +2214,7 @@ local Enemies = require(script.Parent.Enemies)
 local Fighters = {}
 
 local fighters = {}
+local spinEffects = {}
 
 Fighters.reviveEnabled = true
 Fighters.flashRemote = nil
@@ -1932,6 +2321,7 @@ function Fighters.onCharacter(player, character)
 	end
 	f.down = false
 	f.downUntil = 0
+	f.boostUntil = nil
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		humanoid.MaxHealth = f.stats.maxHp
@@ -1945,6 +2335,15 @@ function Fighters.onCharacter(player, character)
 		teleportToSpawn(player, math.random(-6, 6))
 	end
 	Swords.equip(character, Fighters.tierFor(player))
+	task.delay(0.9, function()
+		if character.Parent then
+			Swords.realign(character)
+		end
+	end)
+	if spinEffects[player] then
+		destroySpinEffect(spinEffects[player])
+		spinEffects[player] = nil
+	end
 end
 
 function Fighters.setup(player)
@@ -2002,6 +2401,10 @@ function Fighters.setup(player)
 
 	if not player.Character then
 		player:LoadCharacter()
+	else
+		task.spawn(function()
+			Fighters.onCharacter(player, player.Character)
+		end)
 	end
 	return f
 end
@@ -2129,8 +2532,7 @@ local function spawnSlash(origin, look, range, color)
 	end)
 end
 
-local function spawnBurst(position, color, radius)
-	local burst = Instance.new("Part")
+local function spawnBurst(position, color, radius)	local burst = Instance.new("Part")
 	burst.Anchored = true
 	burst.CanCollide = false
 	burst.CanQuery = false
@@ -2240,12 +2642,126 @@ function Fighters.dash(player, dir)
 			move = flat.Unit
 		end
 	end
+	local flatMove = Vector3.new(move.X, 0, move.Z)
+	if flatMove.Magnitude < 0.01 then
+		flatMove = Vector3.new(0, 0, 1)
+	end
+	flatMove = flatMove.Unit
+
 	f.cooldowns.Dash = now + Config.Abilities.Dash.cooldown * f.stats.dashCooldownMul
 	f.invulnUntil = now + Config.Abilities.Dash.invuln
+	f.boostUntil = now + Config.Abilities.Dash.boostTime
+	humanoid.WalkSpeed = Config.Abilities.Dash.boostSpeed
 
-	root.AssemblyLinearVelocity = Vector3.new(move.X, 0, move.Z) * Config.Abilities.Dash.power
-		+ Vector3.new(0, 9, 0)
+	root.AssemblyLinearVelocity = flatMove * Config.Abilities.Dash.power
+		+ Vector3.new(0, Config.Abilities.Dash.lift, 0)
 	spawnBurst(root.Position, Color3.fromRGB(120, 210, 255), 5)
+
+	-- speed streaks left behind
+	for i = 1, 6 do
+		local streak = Instance.new("Part")
+		streak.Anchored = true
+		streak.CanCollide = false
+		streak.CanQuery = false
+		streak.CanTouch = false
+		streak.Material = Enum.Material.Neon
+		streak.Color = Color3.fromRGB(150, 225, 255)
+		streak.Transparency = 0.3
+		streak.Size = Vector3.new(0.3, 0.3, 1.5 + i * 0.6)
+		local pos = root.Position - flatMove * (i * 2) + Vector3.new(0, 1.2 + (i % 3) * 0.7, 0)
+		streak.CFrame = CFrame.lookAt(pos, pos + flatMove)
+		streak.Parent = workspace
+		TweenService:Create(streak, TweenInfo.new(0.35), {
+			Transparency = 1,
+			Size = streak.Size * 0.2,
+		}):Play()
+		task.delay(0.4, function()
+			if streak.Parent then
+				streak:Destroy()
+			end
+		end)
+	end
+end
+
+-- Three white wind rings that orbit the player, fast, counter-clockwise.
+local RING_SETTINGS = {
+	{ radius = 6, height = 0.6, speed = 9 },
+	{ radius = 9, height = 2.0, speed = 7.5 },
+	{ radius = 12, height = 3.4, speed = 6 },
+}
+
+local function destroySpinEffect(effect)
+	if effect and effect.model and effect.model.Parent then
+		effect.model:Destroy()
+	end
+end
+
+local function createSpinEffect(root)
+	local model = Instance.new("Model")
+	model.Name = "SpinWind"
+	model.Parent = workspace
+
+	local rings = {}
+	for _, setting in ipairs(RING_SETTINGS) do
+		local hub = Instance.new("Part")
+		hub.Name = "Hub"
+		hub.Size = Vector3.new(0.2, 0.2, 0.2)
+		hub.Transparency = 1
+		hub.Anchored = true
+		hub.CanCollide = false
+		hub.CanQuery = false
+		hub.CanTouch = false
+		hub.CFrame = CFrame.new(root.Position + Vector3.new(0, setting.height, 0))
+		hub.Parent = model
+		if not model.PrimaryPart then
+			model.PrimaryPart = hub
+		end
+
+		local segments = 26
+		local circumference = 2 * math.pi * setting.radius
+		local segLength = (circumference / segments) * 1.15
+		for i = 1, segments do
+			local angle = (i / segments) * math.pi * 2
+			local piece = Instance.new("Part")
+			piece.Name = "Wind"
+			piece.Size = Vector3.new(segLength, 0.28, 0.28)
+			piece.Material = Enum.Material.Neon
+			piece.Color = Color3.fromRGB(255, 255, 255)
+			piece.Transparency = 0.05
+			piece.Anchored = false
+			piece.CanCollide = false
+			piece.CanQuery = false
+			piece.CanTouch = false
+			piece.Massless = true
+			piece.CFrame = hub.CFrame
+				* CFrame.new(math.cos(angle) * setting.radius, 0, math.sin(angle) * setting.radius)
+				* CFrame.Angles(0, angle - math.pi / 2, 0)
+			piece.Parent = model
+
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = hub
+			weld.Part1 = piece
+			weld.Parent = piece
+		end
+
+		rings[#rings + 1] = {
+			hub = hub,
+			height = setting.height,
+			speed = setting.speed,
+			angle = 0,
+		}
+	end
+
+	return { model = model, rings = rings, center = root.Position }
+end
+
+local function updateSpinEffect(effect, root, dt)
+	local center = root and root.Position or effect.center
+	for _, ring in ipairs(effect.rings) do
+		ring.angle = ring.angle + ring.speed * dt
+		ring.hub.CFrame = CFrame.new(center + Vector3.new(0, ring.height, 0))
+			* CFrame.Angles(0, ring.angle, 0)
+	end
 end
 
 function Fighters.spin(player)
@@ -2258,13 +2774,18 @@ function Fighters.spin(player)
 		return
 	end
 	local humanoid = getHumanoid(player)
-	if not humanoid or humanoid.Health <= 0 then
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
 		return
 	end
 	f.cooldowns.Spin = now + Config.Abilities.Spin.cooldown
 	f.spinningUntil = now + Config.Abilities.Spin.duration
 	f.nextSpinTick = now
-	spawnBurst(getRoot(player).Position, Color3.fromRGB(200, 180, 255), Config.Abilities.Spin.radius)
+
+	if spinEffects[player] then
+		destroySpinEffect(spinEffects[player])
+	end
+	spinEffects[player] = createSpinEffect(root)
 end
 
 function Fighters.slam(player)
@@ -2379,6 +2900,19 @@ end
 function Fighters.update(dt)
 	local now = os.clock()
 	for player, f in pairs(fighters) do
+		local root = getRoot(player)
+		if root and root.Position.Y < -80 then
+			teleportToSpawn(player, 0)
+		end
+
+		if f.boostUntil and now > f.boostUntil then
+			f.boostUntil = nil
+			local humanoid = getHumanoid(player)
+			if humanoid then
+				humanoid.WalkSpeed = f.stats.walkSpeed
+			end
+		end
+
 		if f.down and Fighters.reviveEnabled and now >= f.downUntil then
 			f.down = false
 			task.spawn(function()
@@ -2386,35 +2920,22 @@ function Fighters.update(dt)
 			end)
 		end
 
-		if now < f.spinningUntil then
-			if now >= f.nextSpinTick then
-				f.nextSpinTick = now + Config.Abilities.Spin.tick
-				local root = getRoot(player)
-				local humanoid = getHumanoid(player)
-				if root and humanoid and humanoid.Health > 0 then
-					Enemies.damageInRadius(root.Position, Config.Abilities.Spin.radius, Config.Abilities.Spin.damage * f.stats.spinMul, player)
-					local ring = Instance.new("Part")
-					ring.Anchored = true
-					ring.CanCollide = false
-					ring.CanQuery = false
-					ring.CanTouch = false
-					ring.Shape = Enum.PartType.Ball
-					ring.Material = Enum.Material.Neon
-					ring.Color = Color3.fromRGB(215, 195, 255)
-					ring.Transparency = 0.65
-					ring.Size = Vector3.new(3, 3, 3)
-					ring.Position = Vector3.new(root.Position.X, 2, root.Position.Z)
-					ring.Parent = workspace
-					TweenService:Create(ring, TweenInfo.new(0.2), {
-						Size = Vector3.new(Config.Abilities.Spin.radius * 2, 3, Config.Abilities.Spin.radius * 2),
-						Transparency = 1,
-					}):Play()
-					task.delay(0.25, function()
-						if ring.Parent then
-							ring:Destroy()
-						end
-					end)
-				end
+		local effect = spinEffects[player]
+		if effect then
+			if now >= f.spinningUntil then
+				destroySpinEffect(effect)
+				spinEffects[player] = nil
+			else
+				updateSpinEffect(effect, getRoot(player), dt)
+			end
+		end
+
+		if now < f.spinningUntil and now >= f.nextSpinTick then
+			f.nextSpinTick = now + Config.Abilities.Spin.tick
+			local root = getRoot(player)
+			local humanoid = getHumanoid(player)
+			if root and humanoid and humanoid.Health > 0 then
+				Enemies.damageInRadius(root.Position, Config.Abilities.Spin.radius, Config.Abilities.Spin.damage * f.stats.spinMul, player)
 			end
 		end
 	end
@@ -2535,32 +3056,56 @@ gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.DisplayOrder = 20
 gui.Parent = playerGui
 
+-- Hide Roblox's own health bar and backpack: this game draws its own HP panel.
+task.spawn(function()
+	local StarterGui = game:GetService("StarterGui")
+	for _ = 1, 12 do
+		local ok = pcall(function()
+			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
+			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+		end)
+		if ok then
+			break
+		end
+		task.wait(0.5)
+	end
+end)
+
 local uiScale = Instance.new("UIScale")
 uiScale.Parent = gui
 local function updateScale()
 	local camera = Workspace.CurrentCamera
 	if camera then
-		uiScale.Scale = math.clamp(camera.ViewportSize.X / 1280, 0.7, 1.15)
+		-- never scale above 1: anchors like (1, -182) would push the ability buttons off screen
+		uiScale.Scale = math.clamp(camera.ViewportSize.X / 1280, 0.7, 1)
 	end
 end
 updateScale()
 Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(updateScale)
 
+task.delay(3, function()
+	print("RUSTTOGODLY_DEBUG gui=" .. tostring(gui.AbsoluteSize)
+		.. " camera=" .. tostring(Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize)
+		.. " scale=" .. tostring(uiScale.Scale))
+end)
+
 -- top panel
-local top = makeFrame(gui, UDim2.fromOffset(360, 76), UDim2.new(0.5, -180, 0, 18), STONE, 0.12, 10)
+local top = makeFrame(gui, UDim2.fromOffset(360, 76), UDim2.new(0.5, 0, 0, 16), STONE, 0.12, 10)
+top.AnchorPoint = Vector2.new(0.5, 0)
 stroke(top, GOLD, 1.4)
 local roomLabel = makeLabel(top, "ROOM 1 / 5", UDim2.new(1, -20, 0, 30), UDim2.fromOffset(10, 8), 24, GOLD, Enum.Font.Antique)
 local phaseLabel = makeLabel(top, "WAITING", UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 40), 13, MUTED)
 
 -- boss bar
-local bossPanel = makeFrame(gui, UDim2.fromOffset(520, 46), UDim2.new(0.5, -260, 0, 104), STONE, 0.12, 8)
+local bossPanel = makeFrame(gui, UDim2.fromOffset(520, 46), UDim2.new(0.5, 0, 0, 100), STONE, 0.12, 8)
+bossPanel.AnchorPoint = Vector2.new(0.5, 0)
 bossPanel.Visible = false
 local bossName = makeLabel(bossPanel, "CASTLE OGRE", UDim2.fromOffset(500, 18), UDim2.fromOffset(10, 3), 15, RED, Enum.Font.Antique)
 local bossBarBack = makeFrame(bossPanel, UDim2.fromOffset(500, 14), UDim2.fromOffset(10, 24), Color3.fromRGB(42, 16, 16), 0, 5)
 local bossBar = makeFrame(bossBarBack, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), RED, 0, 5)
 
 -- left panel: hp, sword, boons
-local left = makeFrame(gui, UDim2.fromOffset(260, 208), UDim2.new(0, 20, 0, 18), STONE, 0.18, 10)
+local left = makeFrame(gui, UDim2.fromOffset(260, 208), UDim2.new(0, 20, 0, 150), STONE, 0.18, 10)
 stroke(left, GOLD, 1.2)
 local hpText = makeLabel(left, "HP 110 / 110", UDim2.new(1, -20, 0, 20), UDim2.fromOffset(10, 8), 15, PARCHMENT, Enum.Font.GothamBold)
 hpText.TextXAlignment = Enum.TextXAlignment.Left
@@ -2585,7 +3130,8 @@ local abilities = {
 local abilityBox = Instance.new("Frame")
 abilityBox.BackgroundTransparency = 1
 abilityBox.Size = UDim2.fromOffset(160, 4 * 60 + 24)
-abilityBox.Position = UDim2.new(1, -182, 0.5, -132)
+abilityBox.AnchorPoint = Vector2.new(1, 0.5)
+abilityBox.Position = UDim2.new(1, -24, 0.5, 0)
 abilityBox.Parent = gui
 
 local abilityLayout = Instance.new("UIListLayout")
@@ -2621,7 +3167,8 @@ end
 -- swing button (mainly for touch screens)
 local swingButton = Instance.new("TextButton")
 swingButton.Size = UDim2.fromOffset(118, 118)
-swingButton.Position = UDim2.new(1, -150, 1, -150)
+swingButton.AnchorPoint = Vector2.new(1, 1)
+swingButton.Position = UDim2.new(1, -24, 1, -24)
 swingButton.BackgroundColor3 = Color3.fromRGB(58, 44, 28)
 swingButton.BackgroundTransparency = 0.1
 swingButton.Text = "SLASH"
@@ -2637,7 +3184,8 @@ swingButton.Activated:Connect(function()
 end)
 
 -- hint
-local hint = makeLabel(gui, "LMB swing   -   SHIFT dash   -   E spin   -   Q slam   -   R rally", UDim2.fromOffset(760, 20), UDim2.new(0.5, -380, 1, -32), 12, MUTED)
+local hint = makeLabel(gui, "LMB swing   -   SHIFT dash   -   E spin   -   Q slam   -   R rally", UDim2.fromOffset(760, 20), UDim2.new(0.5, 0, 1, -12), 12, MUTED)
+hint.AnchorPoint = Vector2.new(0.5, 1)
 hint.TextTransparency = 0.25
 
 -- crosshair
@@ -2651,7 +3199,8 @@ crosshair.Parent = gui
 corner(crosshair, 3)
 
 -- toast
-local toast = makeLabel(gui, "", UDim2.fromOffset(820, 64), UDim2.new(0.5, -410, 0.26, 0), 30, GOLD, Enum.Font.Antique)
+local toast = makeLabel(gui, "", UDim2.fromOffset(820, 64), UDim2.new(0.5, 0, 0.26, 0), 30, GOLD, Enum.Font.Antique)
+toast.AnchorPoint = Vector2.new(0.5, 0)
 toast.TextTransparency = 1
 
 -- damage flash
@@ -2662,9 +3211,11 @@ flash.ZIndex = 30
 local downPanel = makeFrame(gui, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), Color3.fromRGB(8, 5, 5), 0.45)
 downPanel.Visible = false
 downPanel.ZIndex = 32
-local downTitle = makeLabel(downPanel, "YOU FELL", UDim2.fromOffset(700, 70), UDim2.new(0.5, -350, 0.42, -20), 54, RED, Enum.Font.Antique)
+local downTitle = makeLabel(downPanel, "YOU FELL", UDim2.fromOffset(700, 70), UDim2.new(0.5, 0, 0.42, 0), 54, RED, Enum.Font.Antique)
+downTitle.AnchorPoint = Vector2.new(0.5, 0.5)
 downTitle.ZIndex = 33
-local downSub = makeLabel(downPanel, "rising again...", UDim2.fromOffset(700, 40), UDim2.new(0.5, -350, 0.5, 30), 22, PARCHMENT)
+local downSub = makeLabel(downPanel, "rising again...", UDim2.fromOffset(700, 40), UDim2.new(0.5, 0, 0.5, 30), 22, PARCHMENT)
+downSub.AnchorPoint = Vector2.new(0.5, 0)
 downSub.ZIndex = 33
 
 -- upgrade cards
@@ -2672,15 +3223,18 @@ local cardsOverlay = makeFrame(gui, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0
 cardsOverlay.Visible = false
 cardsOverlay.Active = true
 cardsOverlay.ZIndex = 40
-local cardsTitle = makeLabel(cardsOverlay, "CHOOSE YOUR BOON", UDim2.fromOffset(900, 54), UDim2.new(0.5, -450, 0.14, 0), 40, GOLD, Enum.Font.Antique)
+local cardsTitle = makeLabel(cardsOverlay, "CHOOSE YOUR BOON", UDim2.fromOffset(900, 54), UDim2.new(0.5, 0, 0.14, 0), 40, GOLD, Enum.Font.Antique)
+cardsTitle.AnchorPoint = Vector2.new(0.5, 0)
 cardsTitle.ZIndex = 41
-local cardsHint = makeLabel(cardsOverlay, "click a card, or press 1 / 2 / 3", UDim2.fromOffset(700, 24), UDim2.new(0.5, -350, 0.14, 58), 14, MUTED)
+local cardsHint = makeLabel(cardsOverlay, "click a card, or press 1 / 2 / 3", UDim2.fromOffset(700, 24), UDim2.new(0.5, 0, 0.14, 58), 14, MUTED)
+cardsHint.AnchorPoint = Vector2.new(0.5, 0)
 cardsHint.ZIndex = 41
 
 local cardRow = Instance.new("Frame")
 cardRow.BackgroundTransparency = 1
 cardRow.Size = UDim2.fromOffset(840, 300)
-cardRow.Position = UDim2.new(0.5, -420, 0.5, -150)
+cardRow.AnchorPoint = Vector2.new(0.5, 0.5)
+cardRow.Position = UDim2.new(0.5, 0, 0.5, 0)
 cardRow.Parent = cardsOverlay
 local rowLayout = Instance.new("UIListLayout")
 rowLayout.FillDirection = Enum.FillDirection.Horizontal
@@ -2771,9 +3325,9 @@ end)
 ToastRemote.OnClientEvent:Connect(function(text)
 	toast.Text = text
 	toast.TextTransparency = 0
-	toast.Position = UDim2.new(0.5, -410, 0.26, 10)
+	toast.Position = UDim2.new(0.5, 0, 0.26, 10)
 	TweenService:Create(toast, TweenInfo.new(0.25), {
-		Position = UDim2.new(0.5, -410, 0.26, 0),
+		Position = UDim2.new(0.5, 0, 0.26, 0),
 	}):Play()
 	task.delay(2.4, function()
 		TweenService:Create(toast, TweenInfo.new(0.5), {
@@ -2895,6 +3449,7 @@ if UserInputService.TouchEnabled and not UserInputService.MouseEnabled then
 	crosshair.Visible = false
 	hint.Visible = false
 	uiScale.Scale = 1
+	left.Position = UDim2.new(0, 16, 0, 56)
 end
 
 RunService.RenderStepped:Connect(function(dt)

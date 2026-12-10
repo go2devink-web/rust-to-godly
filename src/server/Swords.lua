@@ -1,4 +1,6 @@
--- Builds the sword in the player's hand (blade, guard, grip, pommel) and swings it.
+-- Builds the sword the player carries (blade, guard, grip, pommel, glow) and swings it.
+-- The sword is mounted on the torso, not the hand: the hand is driven by animations
+-- and used to twist the blade into the ground. The torso stays upright and stable.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
@@ -23,12 +25,42 @@ local function newSwordPart(props)
 	return p
 end
 
-local function findHand(character)
-	return character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
+local function findMount(character)
+	return character:FindFirstChild("UpperTorso")
+		or character:FindFirstChild("Torso")
+		or character:FindFirstChild("HumanoidRootPart")
 end
 
-local function gripCFrame(hand)
-	return hand.CFrame * CFrame.new(0, -0.55, -0.35) * CFrame.Angles(math.rad(-95), 0, math.rad(4))
+-- Where the blade sits, relative to the torso: out in front, slightly to the right,
+-- tipped up so the tip clears the ground.
+local function swordBase(mount, distance)
+	local look = mount.CFrame.LookVector
+	local right = mount.CFrame.RightVector
+	local flatLook = Vector3.new(look.X, 0, look.Z)
+	if flatLook.Magnitude < 0.01 then
+		flatLook = Vector3.new(0, 0, 1)
+	end
+	flatLook = flatLook.Unit
+	local flatRight = Vector3.new(right.X, 0, right.Z)
+	if flatRight.Magnitude < 0.01 then
+		flatRight = Vector3.new(1, 0, 0)
+	end
+	flatRight = flatRight.Unit
+
+	local yAxis = (flatLook * 0.94 + Vector3.new(0, 0.34, 0)).Unit
+	local xAxis = flatRight - yAxis * flatRight:Dot(yAxis)
+	if xAxis.Magnitude < 0.01 then
+		xAxis = Vector3.new(1, 0, 0)
+	end
+	xAxis = xAxis.Unit
+	local zAxis = xAxis:Cross(yAxis)
+
+	local position = mount.Position
+		+ flatLook * (distance or 4.6)
+		+ flatRight * 0.9
+		+ Vector3.new(0, 0.9, 0)
+
+	return CFrame.fromMatrix(position, xAxis, yAxis, zAxis)
 end
 
 function Swords.remove(character)
@@ -40,12 +72,15 @@ end
 
 function Swords.equip(character, tier)
 	Swords.remove(character)
-	local hand = findHand(character)
-	if not hand then
+	local mount = findMount(character)
+	if not mount then
 		return nil
 	end
+
 	local sword = Config.swordForTier(tier)
-	local base = gripCFrame(hand)
+	local base = swordBase(mount, 4.6)
+	local gripOffset = mount.CFrame:Inverse() * base
+	local trailColor = sword.color:Lerp(Color3.new(1, 1, 1), 0.45)
 
 	local model = Instance.new("Model")
 	model.Name = "EquippedSword"
@@ -53,9 +88,9 @@ function Swords.equip(character, tier)
 
 	local blade = newSwordPart({
 		Name = "Blade",
-		Size = Vector3.new(0.36, 5.6, 1.15),
+		Size = Vector3.new(0.45, 6.4, 1.4),
 		Color = sword.color,
-		Material = (tier >= 3) and Enum.Material.Neon or Enum.Material.Metal,
+		Material = (tier >= 2) and Enum.Material.Neon or Enum.Material.Metal,
 		CFrame = base,
 	})
 	blade.Parent = model
@@ -63,28 +98,28 @@ function Swords.equip(character, tier)
 
 	local guard = newSwordPart({
 		Name = "Guard",
-		Size = Vector3.new(0.7, 0.45, 3.6),
-		Color = Color3.fromRGB(196, 162, 74),
+		Size = Vector3.new(0.95, 0.55, 4.2),
+		Color = Color3.fromRGB(206, 172, 84),
 		Material = Enum.Material.Metal,
-		CFrame = base * CFrame.new(0, -2.95, 0),
+		CFrame = base * CFrame.new(0, -3.35, 0),
 	})
 	guard.Parent = model
 
 	local grip = newSwordPart({
 		Name = "Grip",
-		Size = Vector3.new(0.55, 2.2, 0.55),
+		Size = Vector3.new(0.62, 2.4, 0.62),
 		Color = Color3.fromRGB(74, 48, 34),
 		Material = Enum.Material.Wood,
-		CFrame = base * CFrame.new(0, -4.15, 0),
+		CFrame = base * CFrame.new(0, -4.65, 0),
 	})
 	grip.Parent = model
 
 	local pommel = newSwordPart({
 		Name = "Pommel",
-		Size = Vector3.new(0.85, 0.85, 0.85),
-		Color = Color3.fromRGB(210, 176, 90),
+		Size = Vector3.new(1, 1, 1),
+		Color = Color3.fromRGB(228, 192, 100),
 		Material = Enum.Material.Metal,
-		CFrame = base * CFrame.new(0, -5.4, 0),
+		CFrame = base * CFrame.new(0, -6, 0),
 	})
 	pommel.Parent = model
 
@@ -98,37 +133,83 @@ function Swords.equip(character, tier)
 	if tier >= 2 then
 		local light = Instance.new("PointLight")
 		light.Color = sword.glow
-		light.Range = 8 + tier * 4
-		light.Brightness = 0.6 + tier * 0.5
+		light.Range = 10 + tier * 4
+		light.Brightness = 0.8 + tier * 0.5
 		light.Parent = blade
+
+		local edge = newSwordPart({
+			Name = "Edge",
+			Size = Vector3.new(0.12, 6.2, 0.22),
+			Color = sword.glow,
+			Material = Enum.Material.Neon,
+			CFrame = base,
+		})
+		edge.Parent = model
+		local edgeWeld = Instance.new("WeldConstraint")
+		edgeWeld.Part0 = blade
+		edgeWeld.Part1 = edge
+		edgeWeld.Parent = edge
 	end
+
+	local top = Instance.new("Attachment")
+	top.Name = "TrailTop"
+	top.Position = Vector3.new(0, 2.6, 0)
+	top.Parent = blade
+
+	local bottom = Instance.new("Attachment")
+	bottom.Name = "TrailBottom"
+	bottom.Position = Vector3.new(0, -2.6, 0)
+	bottom.Parent = blade
+
+	local trail = Instance.new("Trail")
+	trail.Attachment0 = top
+	trail.Attachment1 = bottom
+	trail.Lifetime = 0.16
+	trail.MinLength = 0.2
+	trail.Color = ColorSequence.new(trailColor)
+	trail.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.25),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	trail.Parent = blade
 
 	local motor = Instance.new("Motor6D")
 	motor.Name = "SwordMotor"
-	motor.Part0 = hand
+	motor.Part0 = mount
 	motor.Part1 = blade
-	motor.C0 = base
+	motor.C0 = gripOffset
 	motor.C1 = CFrame.new()
-	motor.Parent = hand
+	motor.Parent = mount
 
 	return model
 end
 
-function Swords.swing(character, swingDuration)
-	local hand = findHand(character)
-	if not hand then
+-- Re-point the sword forward. Cheap safety net after a respawn.
+function Swords.realign(character)
+	local mount = findMount(character)
+	local model = character:FindFirstChild("EquippedSword")
+	if not mount or not model then
 		return
 	end
-	local motor = hand:FindFirstChild("SwordMotor")
-	local blade = character:FindFirstChild("EquippedSword")
+	local motor = mount:FindFirstChild("SwordMotor")
 	if not motor then
 		return
 	end
-	if not blade then
+	motor.C0 = mount.CFrame:Inverse() * swordBase(mount, 4.6)
+	swings[mount] = nil
+end
+
+function Swords.swing(character, swingDuration)
+	local mount = findMount(character)
+	if not mount then
+		return
+	end
+	local motor = mount:FindFirstChild("SwordMotor")
+	if not motor then
 		return
 	end
 
-	swings[hand] = {
+	swings[mount] = {
 		motor = motor,
 		base = motor.C0,
 		elapsed = 0,
@@ -137,19 +218,19 @@ function Swords.swing(character, swingDuration)
 end
 
 function Swords.update(dt)
-	for hand, state in pairs(swings) do
-		if not hand.Parent or not state.motor.Parent then
-			swings[hand] = nil
+	for mount, state in pairs(swings) do
+		if not mount.Parent or not state.motor.Parent then
+			swings[mount] = nil
 		else
 			state.elapsed = state.elapsed + dt
 			local t = math.clamp(state.elapsed / state.duration, 0, 1)
 			local arc = math.sin(t * math.pi)
-			local yaw = math.rad(-90 + 180 * t)
-			local pitch = math.rad(-26 * arc)
+			local yaw = math.rad(-55 + 120 * t)
+			local pitch = math.rad(-18 * arc)
 			state.motor.C0 = state.base * CFrame.Angles(pitch, yaw, 0)
 			if t >= 1 then
 				state.motor.C0 = state.base
-				swings[hand] = nil
+				swings[mount] = nil
 			end
 		end
 	end

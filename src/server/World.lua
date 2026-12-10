@@ -326,6 +326,10 @@ local function buildSpawnPad(folder)
 end
 
 function World.build()
+	local preview = workspace:FindFirstChild("ArenaPreview")
+	if preview then
+		preview:Destroy()
+	end
 	if arena then
 		arena:Destroy()
 	end
