@@ -365,3 +365,13 @@ oAttackUntil.
   the cursor is usable, then re-locks when the panel closes.
 - The place now sets StarterPlayer.EnableMouseLockOption = false, because Roblox's built-in
   shift lock is bound to Shift and would fight with the Sprint ability.
+
+## 2026-12-10 — dying restarts the room
+
+- Fighters.onDeath fires the first time a player's health hits 0 in a room.
+- Game queues a 2.5 second delay, then estartRoom(): clears enemies, summoned servants and
+  projectiles, rebuilds the room's spawn queue, resets the boss, zeroes every ability cooldown
+  and the hit combo, revives and teleports all players, and toasts "ROOM n RESTARTED".
+- Progress inside the room is lost; sword tier, armor tier, boons and monster coins are kept,
+  so it is a room reset rather than a run reset.
+- Guarded by phase: if the room got cleared in the meantime the restart is skipped.

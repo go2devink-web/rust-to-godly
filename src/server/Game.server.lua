@@ -264,8 +264,58 @@ local function giveUpgrades()
 	end
 end
 
-local function roomCleared()
-	if room >= Config.MaxRooms then
+local restartQueued = false
+
+local function restartRoom()
+	if phase ~= "Fight" then
+		return
+	end
+
+	Enemies.clear()
+	Servants.clear()
+	Shots.clear()
+	queue = buildQueue(room)
+	queueIndex = 1
+	queueElapsed = 0
+	World.setRoom(room)
+
+	for _, player in ipairs(Players:GetPlayers()) do
+		local fighter = Fighters.get(player)
+		if fighter then
+			fighter.cooldowns = {
+				Dash = 0, Spin = 0, Slam = 0, Rally = 0,
+				Hunter = 0, Rain = 0, Berserk = 0,
+				Nova = 0, Meteor = 0, Chain = 0,
+				Rush = 0, Consecrate = 0, Aegis = 0,
+				Grenade = 0, Reinforce = 0, Airstrike = 0,
+				Scythe = 0, Harvest = 0, Army = 0,
+				Judgement = 0, Ascend = 0, Realm = 0,
+			}
+			fighter.hitCombo = 0
+			fighter.hitComboExpire = 0
+			Fighters.revive(player)
+			teleportPlayer(player)
+		end
+	end
+
+	Toast:FireAllClients("ROOM " .. room .. " RESTARTED")
+end
+
+Fighters.onDeath = function(player)
+	if phase ~= "Fight" or restartQueued then
+		return
+	end
+	restartQueued = true
+	Toast:FireAllClients("YOU FELL - RESTARTING ROOM " .. room)
+	task.delay(2.5, function()
+		restartQueued = false
+		if phase == "Fight" then
+			restartRoom()
+		end
+	end)
+end
+
+local function roomCleared()	if room >= Config.MaxRooms then
 		phase = "Victory"
 		timeLeft = Config.EndTime
 		World.setBossMode(false)
@@ -334,8 +384,7 @@ Enemies.onBossSummon = function()
 	Toast:FireAllClients("THE OGRE SUMMONS ITS GUARD")
 end
 
-local function joinPlayer(player)
-	PlayerData.load(player)
+local function joinPlayer(player)	PlayerData.load(player)
 	local fighter = Fighters.setup(player)
 
 	task.spawn(function()

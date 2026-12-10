@@ -17,6 +17,7 @@ local fighters = {}
 local spinEffects = {}
 
 Fighters.reviveEnabled = true
+Fighters.onDeath = nil
 Fighters.flashRemote = nil
 Fighters.toastRemote = nil
 
@@ -417,6 +418,9 @@ function Fighters.damage(player, amount, source)
 	if humanoid.Health <= 0 and not f.down then
 		f.down = true
 		f.downUntil = os.clock() + Config.ReviveTime
+		if Fighters.onDeath then
+			Fighters.onDeath(player)
+		end
 	end
 end
 
