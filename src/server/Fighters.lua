@@ -487,6 +487,8 @@ local RING_SETTINGS = {
 	{ radius = 12, height = 3.4, speed = 6 },
 }
 
+local windRng = Random.new(4321)
+
 local function destroySpinEffect(effect)
 	if effect and effect.model and effect.model.Parent then
 		effect.model:Destroy()
@@ -514,14 +516,18 @@ local function createSpinEffect(root)
 			model.PrimaryPart = hub
 		end
 
-		local segments = 26
+		local segments = 34
 		local circumference = 2 * math.pi * setting.radius
-		local segLength = (circumference / segments) * 1.15
+		-- Segments overlap so each ring reads as one continuous line.
+		local segLength = (circumference / segments) * 1.65
 		for i = 1, segments do
 			local angle = (i / segments) * math.pi * 2
+			local wobble = 1 + (windRng:NextNumber() - 0.5) * 0.07
+			local radius = setting.radius * wobble
+			local lift = (windRng:NextNumber() - 0.5) * 0.6
 			local piece = Instance.new("Part")
 			piece.Name = "Wind"
-			piece.Size = Vector3.new(segLength, 0.28, 0.28)
+			piece.Size = Vector3.new(segLength * (0.92 + windRng:NextNumber() * 0.16), 0.24, 0.24)
 			piece.Material = Enum.Material.Neon
 			piece.Color = Color3.fromRGB(255, 255, 255)
 			piece.Transparency = 0.05
@@ -531,7 +537,7 @@ local function createSpinEffect(root)
 			piece.CanTouch = false
 			piece.Massless = true
 			piece.CFrame = hub.CFrame
-				* CFrame.new(math.cos(angle) * setting.radius, 0, math.sin(angle) * setting.radius)
+				* CFrame.new(math.cos(angle) * radius, lift, math.sin(angle) * radius)
 				* CFrame.Angles(0, angle - math.pi / 2, 0)
 			piece.Parent = model
 

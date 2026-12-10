@@ -92,3 +92,12 @@ Replaced the box enemies with proper humanoid bodies.
 
 **Not verified**: the new rigs have not been seen in Play mode. The Studio window kept
 being covered by the browser during checks, so only successful place loading is confirmed.
+
+## 2026-12-10 — wind rings: one continuous line each
+
+- Sword Spin rings rebuilt: 34 overlapping segments per ring (1.65x chord length) so each
+  ring reads as one continuous white line instead of a dotted circle.
+- Added per-segment wobble (radius +-3.5%, small height jitter, slight length variance) so
+  the rings look like wind and not a perfect machine circle.
+- Rotation unchanged: three rings, 6/9/12 stud radius, different heights, all spinning
+  counter-clockwise at different speeds.
