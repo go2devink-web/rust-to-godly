@@ -411,3 +411,29 @@ oAttackUntil.
   the stone around them.
 - Cost note: Future lighting is heavier on low-end devices; if mobile struggles, the fallback is
   to set Technology back to ShadowMap (3).
+
+## 2026-12-10 - detailed enemy models
+
+- Every enemy now carries a second layer of detail on top of its base rig. The rig itself is
+  unchanged (15 parts, R15 joint names), so movement, damage flash and health bars still work.
+- buildBody now also exposes lowerArmL/R, lowerLegL/R and footL/footR so armour and boots can be
+  welded to them.
+- Goblin: nose, wart, chest sash, belt pouch with flap, loincloth, pointed shoes, armband,
+  two metal studs on the club.
+- Goblin Warrior: helmet plume + base, cheek guards, gorget, belt buckle, thigh plates, knee
+  guards, steel-toed boots, shield rim, sword pommel.
+- Goblin Brute: fur mantle with trim, bone shoulder spurs, nose ring, two belly plates, wrist
+  wraps, knee spikes, three rope wraps and a bone spike on the club.
+- Skeleton: collarbones, four spine segments, shoulder blades, hip bone, tattered skirt, jaw
+  teeth, skull crack, brow socket, finger bones.
+- Knight: gorget, chest crest + gold mark, cape, visor slits, helmet rim, pauldron rims, arm
+  cuffs, thigh plates, knee guards, sabatons, sword pommel.
+- Archer: hood brim, face mask with stitch, leather bracers, quiver strap and cap, belt pouch,
+  knee wraps, boots, wrapped bow grip.
+- Castle Ogre: skull pauldrons with horns, three back spines, arm bands, belt skull, nostrils,
+  chin, tusks, toe claws, four bone spikes around the club head.
+- Bone Lord: robe with hem, collar, cape trim, shoulder spikes, three crown gems, jaw fangs,
+  chest chains, three claws per hand, two blade runes, neon guard.
+- Verified: all 12 Lua files parse (`node tools/check-lua.js`); place rebuilt.
+- Not playtested in Studio from this machine - first job is a visual pass on the ogre and
+  skeleton, since those gained the most small parts.

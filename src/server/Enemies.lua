@@ -148,10 +148,16 @@ local function buildBody(model, root, spec)
 	body.head = head
 	body.upperArmL = upperArmL
 	body.upperArmR = upperArmR
+	body.lowerArmL = lowerArmL
+	body.lowerArmR = lowerArmR
 	body.handL = handL
 	body.handR = handR
 	body.upperLegL = upperLegL
 	body.upperLegR = upperLegR
+	body.lowerLegL = lowerLegL
+	body.lowerLegR = lowerLegR
+	body.footL = footL
+	body.footR = footR
 	body.attach = attach
 	body.weld = weld
 
@@ -182,6 +188,19 @@ local KINDS = {
 			attach(body.head, "Teeth", Vector3.new(0.42, 0.1, 0.08), Vector3.new(0, -0.32, -0.8), Color3.fromRGB(250, 246, 230))
 			local club = attach(body.handR, "Club", Vector3.new(0.4, 2.2, 0.4), Vector3.new(0, -0.9, 0), WOOD, Enum.Material.Wood)
 			attach(club, "ClubHead", Vector3.new(0.85, 0.8, 0.85), Vector3.new(0, 1.15, 0), WOOD, Enum.Material.Wood)
+
+			-- scrappy goblin detail
+			attach(body.head, "Nose", Vector3.new(0.28, 0.22, 0.34), Vector3.new(0, -0.1, -0.86), GOBLIN_DARK)
+			attach(body.head, "Wart", Vector3.new(0.16, 0.16, 0.16), Vector3.new(0.42, 0.5, -0.5), GOBLIN_DARK)
+			attach(body.upperTorso, "Sash", Vector3.new(0.3, 2.4, 1.1), Vector3.new(0, 0.1, 0), Color3.fromRGB(96, 62, 48), Enum.Material.Fabric, 0, 0, math.rad(30))
+			attach(body.upperTorso, "Pouch", Vector3.new(0.55, 0.62, 0.42), Vector3.new(-0.72, -0.72, -0.44), LEATHER, Enum.Material.Fabric)
+			attach(body.upperTorso, "PouchFlap", Vector3.new(0.58, 0.2, 0.45), Vector3.new(-0.72, -0.44, -0.44), Color3.fromRGB(132, 100, 66), Enum.Material.Fabric)
+			attach(body.lowerTorso, "Loincloth", Vector3.new(1.5, 0.75, 1.1), Vector3.new(0, -0.32, -0.02), Color3.fromRGB(84, 62, 44), Enum.Material.Fabric)
+			attach(body.footL, "ShoeL", Vector3.new(1.02, 0.34, 1.46), Vector3.new(0, -0.1, -0.04), LEATHER, Enum.Material.Fabric)
+			attach(body.footR, "ShoeR", Vector3.new(1.02, 0.34, 1.46), Vector3.new(0, -0.1, -0.04), LEATHER, Enum.Material.Fabric)
+			attach(body.upperArmL, "ArmBand", Vector3.new(0.95, 0.3, 0.95), Vector3.new(0, 0.4, 0), Color3.fromRGB(150, 104, 60), Enum.Material.Fabric)
+			attach(club, "Stud1", Vector3.new(0.24, 0.24, 0.9), Vector3.new(0, 1.15, 0), Color3.fromRGB(120, 122, 118), Enum.Material.Metal)
+			attach(club, "Stud2", Vector3.new(0.9, 0.24, 0.24), Vector3.new(0, 1.15, 0), Color3.fromRGB(120, 122, 118), Enum.Material.Metal)
 		end,
 	},
 	GoblinWarrior = {
@@ -210,6 +229,22 @@ local KINDS = {
 			attach(body.handL, "ShieldBoss", Vector3.new(0.5, 0.5, 0.2), Vector3.new(0, -0.1, -0.58), Color3.fromRGB(180, 176, 166), Enum.Material.Metal)
 			local sword = attach(body.handR, "Sword", Vector3.new(0.24, 2.7, 0.45), Vector3.new(0, -1.15, -0.1), Color3.fromRGB(176, 180, 190), Enum.Material.Metal)
 			attach(sword, "Crossguard", Vector3.new(0.8, 0.16, 0.22), Vector3.new(0, -1.3, 0), Color3.fromRGB(150, 120, 60), Enum.Material.Metal)
+
+			-- warrior kit: plume, cheek guards, knee plates, steel-toed boots
+			attach(body.head, "Plume", Vector3.new(0.18, 1.5, 0.5), Vector3.new(0, 1.28, 0.1), Color3.fromRGB(198, 64, 58), Enum.Material.Fabric)
+			attach(body.head, "PlumeBase", Vector3.new(0.3, 0.2, 0.3), Vector3.new(0, 0.9, 0.1), Color3.fromRGB(150, 120, 60), Enum.Material.Metal)
+			attach(body.head, "CheekL", Vector3.new(0.18, 0.6, 0.7), Vector3.new(-0.8, 0, -0.4), Color3.fromRGB(122, 114, 102), Enum.Material.Metal)
+			attach(body.head, "CheekR", Vector3.new(0.18, 0.6, 0.7), Vector3.new(0.8, 0, -0.4), Color3.fromRGB(122, 114, 102), Enum.Material.Metal)
+			attach(body.upperTorso, "Gorget", Vector3.new(1.5, 0.32, 1.1), Vector3.new(0, 1.0, 0), Color3.fromRGB(150, 144, 132), Enum.Material.Metal)
+			attach(body.lowerTorso, "BeltBuckle", Vector3.new(0.4, 0.4, 0.2), Vector3.new(0, -0.1, -0.55), Color3.fromRGB(184, 148, 70), Enum.Material.Metal)
+			attach(body.upperLegL, "ThighPlate", Vector3.new(1.05, 0.6, 1.05), Vector3.new(0, 0.45, -0.05), Color3.fromRGB(122, 114, 102), Enum.Material.Metal)
+			attach(body.upperLegR, "ThighPlate", Vector3.new(1.05, 0.6, 1.05), Vector3.new(0, 0.45, -0.05), Color3.fromRGB(122, 114, 102), Enum.Material.Metal)
+			attach(body.lowerLegL, "KneeL", Vector3.new(0.95, 0.4, 0.55), Vector3.new(0, 0.62, -0.42), Color3.fromRGB(150, 144, 132), Enum.Material.Metal)
+			attach(body.lowerLegR, "KneeR", Vector3.new(0.95, 0.4, 0.55), Vector3.new(0, 0.62, -0.42), Color3.fromRGB(150, 144, 132), Enum.Material.Metal)
+			attach(body.footL, "BootL", Vector3.new(1.1, 0.55, 1.42), Vector3.new(0, 0.05, -0.02), Color3.fromRGB(96, 92, 84), Enum.Material.Metal)
+			attach(body.footR, "BootR", Vector3.new(1.1, 0.55, 1.42), Vector3.new(0, 0.05, -0.02), Color3.fromRGB(96, 92, 84), Enum.Material.Metal)
+			attach(body.handL, "ShieldRim", Vector3.new(1.82, 2.12, 0.12), Vector3.new(0, -0.2, -0.52), Color3.fromRGB(150, 144, 132), Enum.Material.Metal)
+			attach(sword, "Pommel", Vector3.new(0.4, 0.34, 0.4), Vector3.new(0, -1.48, 0), Color3.fromRGB(184, 148, 70), Enum.Material.Metal)
 		end,
 	},
 	GoblinBrute = {
@@ -236,6 +271,23 @@ local KINDS = {
 			attach(body.head, "EarR", Vector3.new(0.32, 0.9, 0.5), Vector3.new(0.85, 0.1, 0.05), GOBLIN_DARK, nil, 0, 0, math.rad(-24))
 			local club = attach(body.handR, "Club", Vector3.new(0.8, 3.4, 0.8), Vector3.new(0, -1.4, 0), WOOD, Enum.Material.Wood)
 			attach(club, "ClubHead", Vector3.new(1.7, 1.5, 1.7), Vector3.new(0, 1.9, 0), WOOD, Enum.Material.Wood)
+
+			-- brute: fur mantle, bone spurs, rope-wrapped club
+			attach(body.upperTorso, "Mantle", Vector3.new(2.7, 0.9, 1.4), Vector3.new(0, 1.05, 0), Color3.fromRGB(64, 48, 36), Enum.Material.Fabric)
+			attach(body.upperTorso, "MantleTrim", Vector3.new(2.8, 0.18, 1.45), Vector3.new(0, 0.66, 0), Color3.fromRGB(96, 74, 52), Enum.Material.Fabric)
+			attach(body.upperArmL, "SpurL", Vector3.new(0.3, 0.9, 0.3), Vector3.new(0.35, 0.55, 0), BONE, nil, 0, 0, math.rad(-18))
+			attach(body.upperArmR, "SpurR", Vector3.new(0.3, 0.9, 0.3), Vector3.new(-0.35, 0.55, 0), BONE, nil, 0, 0, math.rad(18))
+			attach(body.head, "NoseRing", Vector3.new(0.42, 0.42, 0.1), Vector3.new(0, -0.3, -0.82), Color3.fromRGB(198, 162, 82), Enum.Material.Metal)
+			attach(body.upperTorso, "BellyPlate1", Vector3.new(1.7, 0.14, 0.2), Vector3.new(0, -0.05, -0.62), GOBLIN_DARK)
+			attach(body.upperTorso, "BellyPlate2", Vector3.new(1.5, 0.14, 0.2), Vector3.new(0, -0.42, -0.62), GOBLIN_DARK)
+			attach(body.upperArmL, "WrapL", Vector3.new(1.0, 0.22, 1.0), Vector3.new(0, 0.2, 0), Color3.fromRGB(92, 70, 50), Enum.Material.Fabric)
+			attach(body.upperArmR, "WrapR", Vector3.new(1.0, 0.22, 1.0), Vector3.new(0, 0.2, 0), Color3.fromRGB(92, 70, 50), Enum.Material.Fabric)
+			attach(body.upperLegL, "KneeSpikeL", Vector3.new(0.34, 0.34, 0.5), Vector3.new(0, 0.6, -0.5), BONE)
+			attach(body.upperLegR, "KneeSpikeR", Vector3.new(0.34, 0.34, 0.5), Vector3.new(0, 0.6, -0.5), BONE)
+			for i = 1, 3 do
+				attach(club, "Rope" .. i, Vector3.new(1.0, 0.16, 1.0), Vector3.new(0, -0.4 + i * 0.75, 0), Color3.fromRGB(120, 94, 62), Enum.Material.Fabric)
+			end
+			attach(club, "HeadSpike", Vector3.new(0.4, 0.9, 0.4), Vector3.new(0, 2.9, 0), BONE)
 		end,
 	},
 	Skeleton = {
@@ -270,6 +322,21 @@ local KINDS = {
 			attach(body.upperLegL, "MossLeg", Vector3.new(0.68, 0.07, 0.34), Vector3.new(0, 0.6, -0.42), MOSS, Enum.Material.Fabric)
 			local stem = attach(body.head, "MushroomStem", Vector3.new(0.13, 0.2, 0.13), Vector3.new(0.4, 0.9, 0.06), Color3.fromRGB(236, 228, 204), Enum.Material.SmoothPlastic)
 			attach(stem, "MushroomCap", Vector3.new(0.32, 0.15, 0.32), Vector3.new(0, 0.14, 0), Color3.fromRGB(178, 62, 66), Enum.Material.SmoothPlastic)
+
+			-- old bones: collarbones, spine, shoulder blades, cracked skull
+			attach(body.upperTorso, "CollarL", Vector3.new(0.9, 0.16, 0.18), Vector3.new(-0.45, 0.95, -0.5), BONE, nil, 0, 0, math.rad(10))
+			attach(body.upperTorso, "CollarR", Vector3.new(0.9, 0.16, 0.18), Vector3.new(0.45, 0.95, -0.5), BONE, nil, 0, 0, math.rad(-10))
+			for i = 1, 4 do
+				attach(body.upperTorso, "Spine" .. i, Vector3.new(0.26, 0.26, 0.24), Vector3.new(0, 0.75 - i * 0.42, 0.58), BONE_DARK)
+			end
+			attach(body.upperTorso, "BladeL", Vector3.new(0.5, 1.1, 0.14), Vector3.new(-0.6, 0.15, 0.62), BONE_DARK)
+			attach(body.upperTorso, "BladeR", Vector3.new(0.5, 1.1, 0.14), Vector3.new(0.6, 0.15, 0.62), BONE_DARK)
+			attach(body.lowerTorso, "HipBone", Vector3.new(1.7, 0.28, 0.3), Vector3.new(0, -0.32, -0.42), BONE_DARK)
+			attach(body.lowerTorso, "Skirt", Vector3.new(1.85, 0.9, 1.15), Vector3.new(0, -0.55, 0), Color3.fromRGB(44, 40, 50), Enum.Material.Fabric)
+			attach(body.head, "JawTeeth", Vector3.new(0.62, 0.12, 0.12), Vector3.new(0, -0.42, -0.72), BONE)
+			attach(body.head, "Crack", Vector3.new(0.08, 0.6, 0.1), Vector3.new(0.28, 0.52, -0.7), BONE_DARK, nil, 0, 0, math.rad(24))
+			attach(body.head, "Socket", Vector3.new(0.5, 0.16, 0.1), Vector3.new(-0.32, 0.42, -0.76), BONE_DARK)
+			attach(body.handL, "FingerBones", Vector3.new(0.5, 0.16, 0.18), Vector3.new(0, -0.3, -0.28), BONE_DARK)
 		end,
 	},
 	Knight = {
@@ -298,6 +365,26 @@ local KINDS = {
 			attach(body.handL, "ShieldBoss", Vector3.new(0.6, 0.6, 0.2), Vector3.new(0, -0.1, -0.62), STEEL, Enum.Material.Metal)
 			local sword = attach(body.handR, "Sword", Vector3.new(0.28, 3.0, 0.5), Vector3.new(0, -1.3, -0.1), STEEL, Enum.Material.Metal)
 			attach(sword, "Crossguard", Vector3.new(1.1, 0.18, 0.28), Vector3.new(0, -1.35, 0), Color3.fromRGB(206, 172, 84), Enum.Material.Metal)
+
+			-- knight: gorget, visor slits, house crest, cape, plate legs
+			attach(body.upperTorso, "Gorget", Vector3.new(1.6, 0.34, 1.15), Vector3.new(0, 1.0, 0), DARK_STEEL, Enum.Material.Metal)
+			attach(body.upperTorso, "Crest", Vector3.new(0.9, 1.0, 0.14), Vector3.new(0, 0.2, -0.6), Color3.fromRGB(224, 62, 62), Enum.Material.Fabric)
+			attach(body.upperTorso, "CrestMark", Vector3.new(0.26, 0.7, 0.1), Vector3.new(0, 0.2, -0.68), GOLD, Enum.Material.Metal)
+			attach(body.upperTorso, "Cape", Vector3.new(2.0, 2.4, 0.14), Vector3.new(0, -0.35, 0.62), Color3.fromRGB(96, 40, 48), Enum.Material.Fabric)
+			attach(body.head, "SlitL", Vector3.new(0.26, 0.1, 0.1), Vector3.new(-0.3, 0.1, -0.84), Color3.fromRGB(40, 30, 24), Enum.Material.Neon)
+			attach(body.head, "SlitR", Vector3.new(0.26, 0.1, 0.1), Vector3.new(0.3, 0.1, -0.84), Color3.fromRGB(40, 30, 24), Enum.Material.Neon)
+			attach(body.head, "HelmRim", Vector3.new(1.7, 0.14, 1.7), Vector3.new(0, -0.62, 0), DARK_STEEL, Enum.Material.Metal)
+			attach(body.upperArmL, "PauldronRimL", Vector3.new(1.1, 0.14, 1.15), Vector3.new(0, 0.95, 0), STEEL, Enum.Material.Metal)
+			attach(body.upperArmR, "PauldronRimR", Vector3.new(1.1, 0.14, 1.15), Vector3.new(0, 0.95, 0), STEEL, Enum.Material.Metal)
+			attach(body.lowerArmL, "CuffL", Vector3.new(0.9, 0.3, 0.9), Vector3.new(0, -0.5, 0), DARK_STEEL, Enum.Material.Metal)
+			attach(body.lowerArmR, "CuffR", Vector3.new(0.9, 0.3, 0.9), Vector3.new(0, -0.5, 0), DARK_STEEL, Enum.Material.Metal)
+			attach(body.upperLegL, "PlateL", Vector3.new(1.05, 0.7, 1.05), Vector3.new(0, 0.4, -0.02), DARK_STEEL, Enum.Material.Metal)
+			attach(body.upperLegR, "PlateR", Vector3.new(1.05, 0.7, 1.05), Vector3.new(0, 0.4, -0.02), DARK_STEEL, Enum.Material.Metal)
+			attach(body.lowerLegL, "KneeL", Vector3.new(1.0, 0.42, 0.6), Vector3.new(0, 0.6, -0.4), STEEL, Enum.Material.Metal)
+			attach(body.lowerLegR, "KneeR", Vector3.new(1.0, 0.42, 0.6), Vector3.new(0, 0.6, -0.4), STEEL, Enum.Material.Metal)
+			attach(body.footL, "SabatonL", Vector3.new(1.1, 0.6, 1.44), Vector3.new(0, 0.05, -0.02), STEEL, Enum.Material.Metal)
+			attach(body.footR, "SabatonR", Vector3.new(1.1, 0.6, 1.44), Vector3.new(0, 0.05, -0.02), STEEL, Enum.Material.Metal)
+			attach(sword, "Pommel", Vector3.new(0.46, 0.4, 0.46), Vector3.new(0, -1.56, 0), Color3.fromRGB(206, 172, 84), Enum.Material.Metal)
 		end,
 	},
 	Archer = {
@@ -327,6 +414,21 @@ local KINDS = {
 			end
 			attach(body.handL, "Bow", Vector3.new(0.16, 2.8, 0.16), Vector3.new(0, -0.35, -0.35), WOOD, Enum.Material.Wood)
 			attach(body.handL, "BowString", Vector3.new(0.05, 2.6, 0.05), Vector3.new(0, -0.35, -0.12), Color3.fromRGB(240, 238, 230))
+
+			-- archer: hood brim, mask, bracers, pouches, wrapped knees
+			attach(body.head, "Brim", Vector3.new(1.85, 0.16, 1.5), Vector3.new(0, 0.55, -0.25), Color3.fromRGB(38, 58, 42), Enum.Material.Fabric)
+			attach(body.head, "Mask", Vector3.new(1.5, 0.5, 0.2), Vector3.new(0, -0.3, -0.72), Color3.fromRGB(66, 50, 44), Enum.Material.Fabric)
+			attach(body.head, "MaskStitch", Vector3.new(0.3, 0.06, 0.08), Vector3.new(-0.35, -0.3, -0.82), Color3.fromRGB(220, 210, 190))
+			attach(body.lowerArmL, "BracerL", Vector3.new(0.95, 0.8, 0.95), Vector3.new(0, -0.2, 0), LEATHER, Enum.Material.Wood)
+			attach(body.lowerArmR, "BracerR", Vector3.new(0.95, 0.8, 0.95), Vector3.new(0, -0.2, 0), LEATHER, Enum.Material.Wood)
+			attach(body.upperTorso, "QuiverStrap", Vector3.new(0.28, 2.1, 1.1), Vector3.new(0, 0.1, 0), Color3.fromRGB(92, 68, 44), Enum.Material.Fabric, 0, 0, math.rad(34))
+			attach(body.upperTorso, "QuiverCap", Vector3.new(0.6, 0.14, 0.6), Vector3.new(0.45, 1.12, 0.72), Color3.fromRGB(78, 56, 38), Enum.Material.Wood)
+			attach(body.lowerTorso, "PouchL", Vector3.new(0.42, 0.5, 0.36), Vector3.new(-0.62, -0.25, -0.42), LEATHER, Enum.Material.Fabric)
+			attach(body.upperLegL, "KneeWrapL", Vector3.new(1.0, 0.32, 1.0), Vector3.new(0, 0.5, 0), Color3.fromRGB(108, 92, 66), Enum.Material.Fabric)
+			attach(body.upperLegR, "KneeWrapR", Vector3.new(1.0, 0.32, 1.0), Vector3.new(0, 0.5, 0), Color3.fromRGB(108, 92, 66), Enum.Material.Fabric)
+			attach(body.footL, "BootL", Vector3.new(1.0, 0.45, 1.4), Vector3.new(0, 0.02, -0.02), Color3.fromRGB(60, 46, 34), Enum.Material.Fabric)
+			attach(body.footR, "BootR", Vector3.new(1.0, 0.45, 1.4), Vector3.new(0, 0.02, -0.02), Color3.fromRGB(60, 46, 34), Enum.Material.Fabric)
+			attach(body.handL, "BowGrip", Vector3.new(0.28, 0.7, 0.28), Vector3.new(0, -0.35, -0.35), Color3.fromRGB(60, 44, 30), Enum.Material.Fabric)
 		end,
 	},
 	Boss = {
@@ -358,6 +460,29 @@ local KINDS = {
 			attach(body.head, "Teeth", Vector3.new(1.1, 0.18, 0.12), Vector3.new(0, -0.42, -0.78), Color3.fromRGB(250, 246, 230))
 			local club = attach(body.handR, "Club", Vector3.new(0.9, 3.6, 0.9), Vector3.new(0, -1.2, 0), WOOD, Enum.Material.Wood)
 			attach(club, "ClubHead", Vector3.new(2.0, 1.8, 2.0), Vector3.new(0, 2.1, 0), WOOD, Enum.Material.Wood)
+
+			-- ogre: skull pauldrons, back spines, bone-studded club
+			for _, side in ipairs({ -1, 1 }) do
+				local pad = attach(body.upperTorso, "BonePad", Vector3.new(1.3, 0.8, 1.3), Vector3.new(1.45 * side, 1.15, 0), BONE, nil, 0, 0, math.rad(-14 * side))
+				attach(pad, "PadHorn", Vector3.new(0.26, 0.8, 0.26), Vector3.new(0.35 * side, 0.55, 0), BONE, nil, 0, 0, math.rad(26 * side))
+			end
+			for i = 1, 3 do
+				attach(body.upperTorso, "Spine" .. i, Vector3.new(0.34, 0.9 - i * 0.1, 0.34), Vector3.new(0, 0.85 - i * 0.45, 0.66), BONE_DARK)
+			end
+			attach(body.upperArmL, "BandL", Vector3.new(1.2, 0.34, 1.2), Vector3.new(0, 0.5, 0), Color3.fromRGB(70, 52, 38), Enum.Material.Fabric)
+			attach(body.upperArmR, "BandR", Vector3.new(1.2, 0.34, 1.2), Vector3.new(0, 0.5, 0), Color3.fromRGB(70, 52, 38), Enum.Material.Fabric)
+			attach(body.lowerTorso, "BeltSkull", Vector3.new(0.6, 0.6, 0.4), Vector3.new(0, -0.1, -0.66), BONE)
+			attach(body.head, "Nostril", Vector3.new(0.6, 0.18, 0.16), Vector3.new(0, 0.02, -0.82), OGRE_DARK)
+			attach(body.head, "Chin", Vector3.new(0.9, 0.3, 0.4), Vector3.new(0, -0.62, -0.66), OGRE_DARK)
+			attach(body.head, "TuskL", Vector3.new(0.2, 0.5, 0.2), Vector3.new(-0.42, -0.62, -0.7), BONE, nil, 0, 0, math.rad(14))
+			attach(body.head, "TuskR", Vector3.new(0.2, 0.5, 0.2), Vector3.new(0.42, -0.62, -0.7), BONE, nil, 0, 0, math.rad(-14))
+			attach(body.footL, "ClawL", Vector3.new(0.26, 0.24, 0.5), Vector3.new(0, 0.02, -0.72), BONE)
+			attach(body.footR, "ClawR", Vector3.new(0.26, 0.24, 0.5), Vector3.new(0, 0.02, -0.72), BONE)
+			for i = 1, 4 do
+				local a = (i / 4) * math.pi * 2
+				attach(club, "ClubSpike" .. i, Vector3.new(0.34, 0.7, 0.34),
+					Vector3.new(math.cos(a) * 0.85, 1.75, math.sin(a) * 0.85), BONE, nil, math.rad(math.sin(a) * 22), 0, math.rad(-math.cos(a) * 22))
+			end
 		end,
 	},
 	BoneLord = {
@@ -393,6 +518,30 @@ local KINDS = {
 			attach(body.head, "Jaw", Vector3.new(0.9, 0.24, 0.55), Vector3.new(0, -0.52, -0.35), BONE_DARK)
 			local blade = attach(body.handR, "GreatBlade", Vector3.new(0.5, 5.2, 0.9), Vector3.new(0, -2.2, -0.2), Color3.fromRGB(225, 235, 245), Enum.Material.Metal)
 			attach(blade, "BladeGlow", Vector3.new(0.14, 5.0, 0.2), Vector3.new(0, 0, -0.48), Color3.fromRGB(120, 240, 255), Enum.Material.Neon)
+
+			-- the lord: tattered robe, crown gems, shoulder spikes, rune-etched blade
+			attach(body.lowerTorso, "Robe", Vector3.new(2.5, 3.2, 1.6), Vector3.new(0, -1.5, 0), Color3.fromRGB(46, 34, 64), Enum.Material.Fabric)
+			attach(body.lowerTorso, "RobeHem", Vector3.new(2.6, 0.2, 1.7), Vector3.new(0, -3.05, 0), Color3.fromRGB(88, 62, 120), Enum.Material.Fabric)
+			attach(body.upperTorso, "Collar", Vector3.new(2.2, 0.4, 1.3), Vector3.new(0, 0.95, 0), Color3.fromRGB(88, 62, 120), Enum.Material.Fabric)
+			attach(body.upperTorso, "CapeTrim", Vector3.new(2.0, 0.18, 0.14), Vector3.new(0, -0.95, 0.62), Color3.fromRGB(120, 90, 170), Enum.Material.Fabric)
+			for _, side in ipairs({ -1, 1 }) do
+				attach(body.upperTorso, "Spike", Vector3.new(0.3, 1.0, 0.3), Vector3.new(1.35 * side, 1.6, 0), BONE, nil, 0, 0, math.rad(-20 * side))
+			end
+			for i = 1, 3 do
+				local a = (i / 3) * math.pi * 2
+				attach(body.head, "Gem" .. i, Vector3.new(0.22, 0.22, 0.16),
+					Vector3.new(math.cos(a) * 0.62, 0.72, math.sin(a) * 0.62), Color3.fromRGB(120, 240, 255), Enum.Material.Neon)
+			end
+			attach(body.head, "JawFang", Vector3.new(0.16, 0.34, 0.16), Vector3.new(-0.3, -0.5, -0.62), BONE)
+			attach(body.head, "JawFangR", Vector3.new(0.16, 0.34, 0.16), Vector3.new(0.3, -0.5, -0.62), BONE)
+			attach(body.upperTorso, "ChainL", Vector3.new(0.18, 1.4, 0.18), Vector3.new(-0.55, 0.1, -0.5), Color3.fromRGB(120, 126, 140), Enum.Material.Metal, 0, 0, math.rad(18))
+			attach(body.upperTorso, "ChainR", Vector3.new(0.18, 1.4, 0.18), Vector3.new(0.55, 0.1, -0.5), Color3.fromRGB(120, 126, 140), Enum.Material.Metal, 0, 0, math.rad(-18))
+			for i = 1, 3 do
+				attach(body.handL, "Claw" .. i, Vector3.new(0.16, 0.5, 0.16), Vector3.new((i - 2) * 0.22, -0.4, -0.2), BONE, nil, math.rad(-16 + i * 8), 0, 0)
+			end
+			attach(blade, "Rune1", Vector3.new(0.16, 0.9, 0.1), Vector3.new(0, 1.5, -0.5), Color3.fromRGB(120, 240, 255), Enum.Material.Neon)
+			attach(blade, "Rune2", Vector3.new(0.16, 0.9, 0.1), Vector3.new(0, -0.6, -0.5), Color3.fromRGB(120, 240, 255), Enum.Material.Neon)
+			attach(blade, "Guard", Vector3.new(1.5, 0.28, 0.4), Vector3.new(0, -2.05, 0), Color3.fromRGB(120, 240, 255), Enum.Material.Neon)
 		end,
 	},
 }

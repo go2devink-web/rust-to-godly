@@ -29,12 +29,12 @@ That is the whole game. Nothing to install, no plugins, no assets to upload.
 | Sprint | `Shift` (burst of speed, 3s cooldown) |
 | Shift lock | on by default, toggle with `X` or the SET panel |
 | Dungeon list | `M` or the MAP button (top right) |
-
-Dungeons unlock in order: beating **The Keep** unlocks the **Frozen Crypt** (saved per player). Locked dungeons show LOCKED and the server rejects the request until you clear the one before it.
 | Sword Spin (damage everything around you) | `E` |
 | Ground Slam (leap and smash) | `Q` |
 | Rally (heal yourself) | `R` |
 | Pick a boon | Click a card, or press `1` `2` `3` |
+
+Dungeons unlock in order: beating **The Keep** unlocks the **Frozen Crypt** (saved per player). Locked dungeons show LOCKED and the server rejects the request until you clear the one before it.
 
 On phones/tablets: the on-screen **SLASH** button attacks, the four buttons on the right
 use your abilities, and tapping the world also swings.
@@ -48,6 +48,13 @@ use your abilities, and tapping the world also swings.
 - Enemies: Goblins (fast, weak), Goblin Warriors (shield + sword, 50 damage), Goblin
   Brutes (huge club, 100 damage), Skeletons (tougher), Archers (shoot arrows — close the
   distance), Knights (slow tanks), and the Ogre (charges, stomps shockwaves, summons guards).
+- Every enemy is a hand-built 15-part body with real joints, dressed for its type: goblins
+  get ragged sashes, belt pouches and pointed shoes; warriors get a plume, cheek guards and
+  steel-toed boots; brutes wear a fur mantle with bone spurs and a rope-wrapped club;
+  skeletons have a spine, collarbones and a cracked skull; knights get a gorget, house crest,
+  cape and full leg plate; archers have a hood brim, face mask and wrapped bow grip. The
+  Castle Ogre carries skull pauldrons, back spines and a bone-studded club; the Bone Lord has
+  a tattered robe, crown gems, shoulder spikes and a rune-etched greatblade.
 - Hits build a **combo** (shown above the hint bar; hide it from the **SET** button top-right - hiding does not remove the buff). At **20x** your damage becomes **1.5x**
   until you stop hitting things for 3 seconds.
 - **If you die, the current room restarts.** Enemies respawn, the boss resets, everyone is
