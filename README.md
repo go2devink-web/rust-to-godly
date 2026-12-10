@@ -114,6 +114,19 @@ The joke class: a modern operator in a medieval keep. Olive gear, rifle, grenade
 - **R - Airstrike** (40s): five bombs fall in a line ahead of you, 9-stud blast each, 3x damage.
 - Passive: fastest class (speed 22), weakest health (-100 HP), so 400 base before armor.
 
+## The Necromancer (scythe class)
+
+Grim reaper kit: hood, void face, cloak and a two-handed scythe. Legendary roll (14%).
+
+- **Passive - Raise:** every **5 kills** raises a servant that fights for you for 15 seconds.
+  Up to 3 servants at once; each new one renews the count.
+- **E - Scythe Dash** (9s): launches you forward, damaging every enemy you pass through for
+  30, with a brief moment of invulnerability.
+- **Q - Soul Harvest** (12s): drains everything within 13 studs for heavy damage and heals you
+  25 per enemy hit (up to 5 enemies).
+- **R - Army of the Dead** (35s): raises 3 servants at once for 12 seconds, no kill count needed.
+- Passive stats: +50 HP, speed 21, highest damage multiplier (1.45x).
+
 ## The Archer (bow class)
 
 Equip the Archer at the chest and your sword is replaced with a bow.

@@ -321,6 +321,9 @@ local COOLDOWN_KEY = {
 	grenade = "Grenade",
 	reinforce = "Reinforce",
 	airstrike = "Airstrike",
+	scythe = "Scythe",
+	harvest = "Harvest",
+	army = "Army",
 }
 
 local function isChargedClass(id)
@@ -610,6 +613,9 @@ StateRemote.OnClientEvent:Connect(function(state)
 	elseif currentClass == "Soldier" then
 		hint.Text = "Hold LMB to fire   -   SHIFT dash   -   E frag grenade   -   Q reinforcements   -   R airstrike   -   B gear shop"
 		swingButton.Text = "FIRE"
+	elseif currentClass == "Necromancer" then
+		hint.Text = "Scythe combo   -   SHIFT dash   -   E scythe dash   -   Q soul harvest   -   R army of the dead   -   B gear shop"
+		swingButton.Text = "SLASH"
 	else
 		hint.Text = "LMB swing (3-hit combo)   -   SHIFT dash   -   E spin   -   Q slam   -   R rally   -   B gear shop"
 		swingButton.Text = "SLASH"

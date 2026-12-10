@@ -236,6 +236,16 @@ function Servants.count()
 	return #list
 end
 
+function Servants.countFor(owner)
+	local n = 0
+	for _, servant in ipairs(list) do
+		if servant.owner == owner and servant.model and servant.model.Parent then
+			n = n + 1
+		end
+	end
+	return n
+end
+
 function Servants.update(dt)
 	local now = os.clock()
 

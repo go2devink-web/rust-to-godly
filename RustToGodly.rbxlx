@@ -633,7 +633,7 @@ Classes.list = {
 		name = "Necromancer",
 		rarity = "Legendary",
 		color = Color3.fromRGB(200, 120, 255),
-		desc = "Glass cannon. Highest damage in the keep.",
+		desc = "Grim reaper. Kills raise servants that fight for you.",
 		hpBonus = 50,
 		speed = 21,
 		damageMul = 1.45,
@@ -676,6 +676,9 @@ Classes.abilityInfo = {
 	drain = { label = "SOUL DRAIN", hotkey = "E", color = Color3.fromRGB(160, 255, 150) },
 	deathnova = { label = "DEATH NOVA", hotkey = "Q", color = Color3.fromRGB(200, 120, 255) },
 	raise = { label = "RAISE DEAD", hotkey = "R", color = Color3.fromRGB(150, 255, 140) },
+	scythe = { label = "SCYTHE DASH", hotkey = "E", color = Color3.fromRGB(170, 255, 190) },
+	harvest = { label = "SOUL HARVEST", hotkey = "Q", color = Color3.fromRGB(140, 255, 200) },
+	army = { label = "ARMY OF THE DEAD", hotkey = "R", color = Color3.fromRGB(180, 140, 255) },
 	grenade = { label = "FRAG GRENADE", hotkey = "E", color = Color3.fromRGB(255, 170, 90) },
 	reinforce = { label = "REINFORCEMENTS", hotkey = "Q", color = Color3.fromRGB(150, 200, 255) },
 	airstrike = { label = "AIRSTRIKE", hotkey = "R", color = Color3.fromRGB(255, 120, 80) },
@@ -685,7 +688,7 @@ Classes.list.Knight.abilities = { E = "spin", Q = "slam", R = "rally" }
 Classes.list.Archer.abilities = { E = "hunter", Q = "rain", R = "berserk" }
 Classes.list.Mage.abilities = { E = "nova", Q = "meteor", R = "chain" }
 Classes.list.Paladin.abilities = { E = "rush", Q = "consecrate", R = "aegis" }
-Classes.list.Necromancer.abilities = { E = "spin", Q = "slam", R = "rally" }
+Classes.list.Necromancer.abilities = { E = "scythe", Q = "harvest", R = "army" }
 Classes.list.Soldier.abilities = { E = "grenade", Q = "reinforce", R = "airstrike" }
 
 function Classes.get(id)
@@ -965,7 +968,7 @@ local function startRoom()
 	for _, player in ipairs(Players:GetPlayers()) do
 		local fighter = Fighters.get(player)
 		if fighter then
-			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0 }
+			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0 }
 			Fighters.revive(player)
 			teleportPlayer(player)
 		end
@@ -1041,6 +1044,23 @@ Enemies.onKill = function(enemy, killer)
 				Fighters.heal(killer, fighter.stats.lifesteal)
 			end
 			Fighters.addScrap(killer, enemy.reward or 0)
+
+			-- necromancer passive: every 5 kills raises a servant
+			if fighter.classId == "Necromancer" then
+				fighter.killCount = (fighter.killCount or 0) + 1
+				if fighter.killCount >= 5 then
+					fighter.killCount = 0
+					if Servants.countFor(killer) < 3 then
+						local character = killer.Character
+						local root = character and character:FindFirstChild("HumanoidRootPart")
+						if root then
+							local damage = Fighters.swordFor(killer).damage * 0.6
+							Servants.spawn(killer, root.Position + Vector3.new(2.5, 0, 2.5), damage, 15, "bone")
+							Toast:FireClient(killer, "A servant rises (kills renew it)")
+						end
+					end
+				end
+			end
 		end
 	end
 end
@@ -1174,6 +1194,12 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 			Fighters.reinforce(player)
 		elseif action == "airstrike" then
 			Fighters.airstrike(player, dir)
+		elseif action == "scythe" then
+			Fighters.scytheDash(player, dir)
+		elseif action == "harvest" then
+			Fighters.harvest(player)
+		elseif action == "army" then
+			Fighters.army(player)
 		end
 	end
 end)
@@ -2941,6 +2967,10 @@ function Swords.remove(character)
 	if oldStaff then
 		oldStaff:Destroy()
 	end
+	local oldRobes = character:FindFirstChild("NecroRobes")
+	if oldRobes then
+		oldRobes:Destroy()
+	end
 end
 
 local bows = {}
@@ -3114,6 +3144,128 @@ function Swords.equipGreatsword(character, tier)
 	motor.Part0 = mount
 	motor.Part1 = blade
 	motor.C0 = gripOffset
+	motor.C1 = CFrame.new()
+	motor.Parent = mount
+
+	return model
+end
+
+function Swords.equipNecroRobes(character)
+	local oldRobes = character:FindFirstChild("NecroRobes")
+	if oldRobes then
+		oldRobes:Destroy()
+	end
+
+	local head = character:FindFirstChild("Head")
+	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	local lower = character:FindFirstChild("LowerTorso") or torso
+	if not head or not torso then
+		return nil
+	end
+
+	local model = Instance.new("Model")
+	model.Name = "NecroRobes"
+	model.Parent = character
+
+	local robeColor = Color3.fromRGB(34, 28, 42)
+	local innerColor = Color3.fromRGB(8, 6, 10)
+
+	local function garment(name, size, parent, offset, color, material, transparency)
+		local piece = newSwordPart({
+			Name = name,
+			Size = size,
+			Color = color,
+			Material = material or Enum.Material.Fabric,
+			Transparency = transparency or 0,
+			CFrame = parent.CFrame * offset,
+		})
+		piece.Parent = model
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = parent
+		weld.Part1 = piece
+		weld.Parent = piece
+		return piece
+	end
+
+	local hood = garment("Hood", Vector3.new(2.05, 2.0, 2.1), head, CFrame.new(0, 0.1, 0.05), robeColor)
+	garment("HoodInner", Vector3.new(1.55, 1.35, 0.2), hood, CFrame.new(0, -0.05, -0.85), innerColor, Enum.Material.SmoothPlastic)
+	garment("HoodPoint", Vector3.new(0.7, 0.9, 0.7), hood, CFrame.new(0, 1.05, 0.15) * CFrame.Angles(math.rad(-18), 0, 0), robeColor)
+	garment("Cloak", Vector3.new(2.3, 2.8, 0.25), torso, CFrame.new(0, 0.35, 0.62), robeColor)
+	garment("ShoulderL", Vector3.new(0.7, 0.5, 1.1), torso, CFrame.new(-1.15, 1.0, 0), robeColor)
+	garment("ShoulderR", Vector3.new(0.7, 0.5, 1.1), torso, CFrame.new(1.15, 1.0, 0), robeColor)
+	garment("Skirt", Vector3.new(2.15, 2.0, 1.35), lower, CFrame.new(0, -1.0, 0), robeColor)
+
+	return model
+end
+
+function Swords.equipScythe(character)
+	Swords.remove(character)
+	local mount = findMount(character)
+	if not mount then
+		return nil
+	end
+
+	local base = swordBase(mount, 3.6)
+
+	local model = Instance.new("Model")
+	model.Name = "EquippedScythe"
+	model.Parent = character
+
+	local shaft = newSwordPart({
+		Name = "ScytheShaft",
+		Size = Vector3.new(0.3, 7.4, 0.3),
+		Color = Color3.fromRGB(48, 38, 34),
+		Material = Enum.Material.Wood,
+		CFrame = base,
+	})
+	shaft.Parent = model
+	model.PrimaryPart = shaft
+
+	local blade = newSwordPart({
+		Name = "ScytheBlade",
+		Size = Vector3.new(0.2, 0.5, 3.2),
+		Color = Color3.fromRGB(180, 255, 200),
+		Material = Enum.Material.Neon,
+		CFrame = base * CFrame.new(0, 3.4, -1.5) * CFrame.Angles(math.rad(-10), 0, 0),
+	})
+	blade.Parent = model
+
+	local tip = newSwordPart({
+		Name = "ScytheTip",
+		Size = Vector3.new(0.2, 0.42, 1.3),
+		Color = Color3.fromRGB(150, 240, 180),
+		Material = Enum.Material.Neon,
+		CFrame = base * CFrame.new(0, 2.9, -3.0) * CFrame.Angles(math.rad(-32), 0, 0),
+	})
+	tip.Parent = model
+
+	local band = newSwordPart({
+		Name = "ScytheBand",
+		Size = Vector3.new(0.44, 0.7, 0.44),
+		Color = Color3.fromRGB(40, 30, 46),
+		Material = Enum.Material.Fabric,
+		CFrame = base * CFrame.new(0, 1.2, 0),
+	})
+	band.Parent = model
+
+	for _, part in ipairs({ blade, tip, band }) do
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = shaft
+		weld.Part1 = part
+		weld.Parent = part
+	end
+
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(170, 255, 200)
+	light.Range = 16
+	light.Brightness = 1.3
+	light.Parent = blade
+
+	local motor = Instance.new("Motor6D")
+	motor.Name = "SwordMotor"
+	motor.Part0 = mount
+	motor.Part1 = shaft
+	motor.C0 = mount.CFrame:Inverse() * base
 	motor.C1 = CFrame.new()
 	motor.Parent = mount
 
@@ -3543,6 +3695,9 @@ local function refreshWeapon(player)
 		Swords.equipGreatsword(character, Fighters.tierFor(player))
 	elseif f.classId == "Soldier" then
 		Swords.equipRifle(character)
+	elseif f.classId == "Necromancer" then
+		Swords.equipNecroRobes(character)
+		Swords.equipScythe(character)
 	else
 		Swords.equip(character, Fighters.tierFor(player))
 	end
@@ -3646,12 +3801,13 @@ function Fighters.setup(player)
 		berserkUntil = 0,
 		scrap = 0,
 		noAttackUntil = 0,
+		killCount = 0,
 		invulnUntil = 0,
 		spinningUntil = 0,
 		nextSpinTick = 0,
 		down = false,
 		downUntil = 0,
-		cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0 },
+		cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0 },
 	}
 	fighters[player] = f
 
@@ -3665,7 +3821,7 @@ function Fighters.setup(player)
 		if fighter then
 			fighter.nextSwing = 0
 			fighter.spinningUntil = 0
-			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0 }
+			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0 }
 		end
 	end)
 
@@ -4625,6 +4781,155 @@ function Fighters.airstrike(player, dir)
 	end
 end
 
+-- ----------------------------- necromancer kit -----------------------------
+function Fighters.scytheDash(player, dir)
+	local f = fighters[player]
+	if not f or f.classId ~= "Necromancer" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Scythe or 0) > now then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	f.cooldowns.Scythe = now + 9
+
+	local aim = root.CFrame.LookVector
+	if dir and dir.Magnitude > 0.1 then
+		aim = dir.Unit
+	end
+	aim = Vector3.new(aim.X, 0, aim.Z)
+	if aim.Magnitude < 0.01 then
+		aim = Vector3.new(0, 0, 1)
+	end
+	aim = aim.Unit
+
+	root.CFrame = CFrame.lookAt(root.Position, root.Position + aim)
+	f.invulnUntil = now + 0.35
+
+	local hit = {}
+	task.spawn(function()
+		for step = 1, 7 do
+			local character = player.Character
+			local currentRoot = getRoot(player)
+			local currentHumanoid = getHumanoid(player)
+			if not character or not currentRoot or not currentHumanoid or currentHumanoid.Health <= 0 then
+				break
+			end
+
+			currentRoot.AssemblyLinearVelocity = aim * 72 + Vector3.new(0, 7, 0)
+			local position = currentRoot.Position
+
+			for _, enemy in ipairs(Enemies.list()) do
+				if enemy.alive and not hit[enemy] then
+					local offset = enemy.part.Position - position
+					local flat = Vector3.new(offset.X, 0, offset.Z)
+					if flat.Magnitude <= 5 + enemy.hitRadius then
+						hit[enemy] = true
+						Enemies.damage(enemy, 30, player)
+					end
+				end
+			end
+
+			if step % 2 == 0 then
+				spawnBurst(position, Color3.fromRGB(170, 255, 200), 4)
+			end
+			task.wait(0.05)
+		end
+	end)
+end
+
+function Fighters.harvest(player)
+	local f = fighters[player]
+	if not f or f.classId ~= "Necromancer" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Harvest or 0) > now then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	f.cooldowns.Harvest = now + 12
+
+	local radius = 13
+	local sword = Fighters.swordFor(player)
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * 1.6
+	local hits = 0
+
+	for _, enemy in ipairs(Enemies.list()) do
+		if enemy.alive then
+			local offset = enemy.part.Position - root.Position
+			local flat = Vector3.new(offset.X, 0, offset.Z)
+			if flat.Magnitude <= radius + enemy.hitRadius then
+				Enemies.damage(enemy, damage, player)
+				hits = hits + 1
+			end
+		end
+	end
+
+	if hits > 0 then
+		Fighters.heal(player, 25 * math.min(hits, 5))
+	end
+
+	local ring = Instance.new("Part")
+	ring.Shape = Enum.PartType.Ball
+	ring.Anchored = true
+	ring.CanCollide = false
+	ring.CanQuery = false
+	ring.CanTouch = false
+	ring.Material = Enum.Material.Neon
+	ring.Color = Color3.fromRGB(140, 255, 200)
+	ring.Transparency = 0.45
+	ring.Size = Vector3.new(4, 1.2, 4)
+	ring.Position = Vector3.new(root.Position.X, 2, root.Position.Z)
+	ring.Parent = workspace
+	TweenService:Create(ring, TweenInfo.new(0.35), {
+		Size = Vector3.new(radius * 2, 1.2, radius * 2),
+		Transparency = 1,
+	}):Play()
+	task.delay(0.4, function()
+		if ring.Parent then
+			ring:Destroy()
+		end
+	end)
+end
+
+function Fighters.army(player)
+	local f = fighters[player]
+	if not f or f.classId ~= "Necromancer" then
+		return
+	end
+	local now = os.clock()
+	if (f.cooldowns.Army or 0) > now then
+		return
+	end
+	local humanoid = getHumanoid(player)
+	local root = getRoot(player)
+	if not humanoid or humanoid.Health <= 0 or not root then
+		return
+	end
+	f.cooldowns.Army = now + 35
+
+	local sword = Fighters.swordFor(player)
+	local damage = sword.damage * f.stats.damageMul * f.classDamageMul * 0.8
+	for i = 1, 3 do
+		local angle = (i / 3) * math.pi * 2
+		Servants.spawn(player, root.Position + Vector3.new(math.cos(angle) * 6, 0, math.sin(angle) * 6), damage, 12, "bone")
+	end
+
+	if Fighters.toastRemote then
+		Fighters.toastRemote:FireClient(player, "ARMY OF THE DEAD")
+	end
+end
+
 function Fighters.dash(player, dir)
 	local f = fighters[player]
 	if not f then
@@ -4854,7 +5159,7 @@ end
 function Fighters.cooldowns(player)
 	local f = fighters[player]
 	local now = os.clock()
-	local out = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0 }
+	local out = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0 }
 	if not f then
 		return out
 	end
@@ -4887,6 +5192,7 @@ function Fighters.resetAll()
 		f.armorTier = 0
 		f.tier = 1
 		f.scrap = 0
+		f.killCount = 0
 		local classDef = Classes.get(f.classId or "Knight")
 		if classDef then
 			f.stats.maxHp = maxHpFor(f, classDef)
@@ -4900,7 +5206,7 @@ function Fighters.resetAll()
 		f.spinningUntil = 0
 		f.down = false
 		f.downUntil = 0
-		f.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0 }
+		f.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0 }
 
 		local humanoid, character = getHumanoid(player)
 		if humanoid and character then
@@ -5422,6 +5728,16 @@ function Servants.count()
 	return #list
 end
 
+function Servants.countFor(owner)
+	local n = 0
+	for _, servant in ipairs(list) do
+		if servant.owner == owner and servant.model and servant.model.Parent then
+			n = n + 1
+		end
+	end
+	return n
+end
+
 function Servants.update(dt)
 	local now = os.clock()
 
@@ -5932,6 +6248,9 @@ local COOLDOWN_KEY = {
 	grenade = "Grenade",
 	reinforce = "Reinforce",
 	airstrike = "Airstrike",
+	scythe = "Scythe",
+	harvest = "Harvest",
+	army = "Army",
 }
 
 local function isChargedClass(id)
@@ -6221,6 +6540,9 @@ StateRemote.OnClientEvent:Connect(function(state)
 	elseif currentClass == "Soldier" then
 		hint.Text = "Hold LMB to fire   -   SHIFT dash   -   E frag grenade   -   Q reinforcements   -   R airstrike   -   B gear shop"
 		swingButton.Text = "FIRE"
+	elseif currentClass == "Necromancer" then
+		hint.Text = "Scythe combo   -   SHIFT dash   -   E scythe dash   -   Q soul harvest   -   R army of the dead   -   B gear shop"
+		swingButton.Text = "SLASH"
 	else
 		hint.Text = "LMB swing (3-hit combo)   -   SHIFT dash   -   E spin   -   Q slam   -   R rally   -   B gear shop"
 		swingButton.Text = "SLASH"

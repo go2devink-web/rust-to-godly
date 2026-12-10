@@ -271,3 +271,16 @@ oAttackUntil.
   the chest UI so switching does not pop the big shop panel open.
 - State payload now carries owned (the unlocked class list) so the C panel can build itself
   without talking to the server first.
+
+## 2026-12-10 — Necromancer class
+
+- Reaper look: Swords.equipNecroRobes welds a hood with a void interior, a cloak, shoulder
+  cloth and a skirt to the head/torso, plus Swords.equipScythe (7.4-stud shaft, glowing
+  curved blade and tip, point light) on the same SwordMotor so swing animations still work.
+- Passive: every 5 kills raises a bone servant (15s lifetime, max 3 per player). Counter lives
+  on the fighter and resets each run.
+- E Scythe Dash: 7-step velocity dash with i-frames, 30 damage to every enemy crossed,
+  9s cooldown, burst trail.
+- Q Soul Harvest: 13-stud AoE for 1.6x damage, heals 25 per enemy hit (max 5), 12s.
+- R Army of the Dead: three servants at once for 12s, 35s cooldown.
+- Servants.countFor(owner) added so the passive respects a per-player cap.

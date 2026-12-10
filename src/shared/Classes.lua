@@ -57,7 +57,7 @@ Classes.list = {
 		name = "Necromancer",
 		rarity = "Legendary",
 		color = Color3.fromRGB(200, 120, 255),
-		desc = "Glass cannon. Highest damage in the keep.",
+		desc = "Grim reaper. Kills raise servants that fight for you.",
 		hpBonus = 50,
 		speed = 21,
 		damageMul = 1.45,
@@ -100,6 +100,9 @@ Classes.abilityInfo = {
 	drain = { label = "SOUL DRAIN", hotkey = "E", color = Color3.fromRGB(160, 255, 150) },
 	deathnova = { label = "DEATH NOVA", hotkey = "Q", color = Color3.fromRGB(200, 120, 255) },
 	raise = { label = "RAISE DEAD", hotkey = "R", color = Color3.fromRGB(150, 255, 140) },
+	scythe = { label = "SCYTHE DASH", hotkey = "E", color = Color3.fromRGB(170, 255, 190) },
+	harvest = { label = "SOUL HARVEST", hotkey = "Q", color = Color3.fromRGB(140, 255, 200) },
+	army = { label = "ARMY OF THE DEAD", hotkey = "R", color = Color3.fromRGB(180, 140, 255) },
 	grenade = { label = "FRAG GRENADE", hotkey = "E", color = Color3.fromRGB(255, 170, 90) },
 	reinforce = { label = "REINFORCEMENTS", hotkey = "Q", color = Color3.fromRGB(150, 200, 255) },
 	airstrike = { label = "AIRSTRIKE", hotkey = "R", color = Color3.fromRGB(255, 120, 80) },
@@ -109,7 +112,7 @@ Classes.list.Knight.abilities = { E = "spin", Q = "slam", R = "rally" }
 Classes.list.Archer.abilities = { E = "hunter", Q = "rain", R = "berserk" }
 Classes.list.Mage.abilities = { E = "nova", Q = "meteor", R = "chain" }
 Classes.list.Paladin.abilities = { E = "rush", Q = "consecrate", R = "aegis" }
-Classes.list.Necromancer.abilities = { E = "spin", Q = "slam", R = "rally" }
+Classes.list.Necromancer.abilities = { E = "scythe", Q = "harvest", R = "army" }
 Classes.list.Soldier.abilities = { E = "grenade", Q = "reinforce", R = "airstrike" }
 
 function Classes.get(id)

@@ -80,6 +80,10 @@ function Swords.remove(character)
 	if oldStaff then
 		oldStaff:Destroy()
 	end
+	local oldRobes = character:FindFirstChild("NecroRobes")
+	if oldRobes then
+		oldRobes:Destroy()
+	end
 end
 
 local bows = {}
@@ -253,6 +257,128 @@ function Swords.equipGreatsword(character, tier)
 	motor.Part0 = mount
 	motor.Part1 = blade
 	motor.C0 = gripOffset
+	motor.C1 = CFrame.new()
+	motor.Parent = mount
+
+	return model
+end
+
+function Swords.equipNecroRobes(character)
+	local oldRobes = character:FindFirstChild("NecroRobes")
+	if oldRobes then
+		oldRobes:Destroy()
+	end
+
+	local head = character:FindFirstChild("Head")
+	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	local lower = character:FindFirstChild("LowerTorso") or torso
+	if not head or not torso then
+		return nil
+	end
+
+	local model = Instance.new("Model")
+	model.Name = "NecroRobes"
+	model.Parent = character
+
+	local robeColor = Color3.fromRGB(34, 28, 42)
+	local innerColor = Color3.fromRGB(8, 6, 10)
+
+	local function garment(name, size, parent, offset, color, material, transparency)
+		local piece = newSwordPart({
+			Name = name,
+			Size = size,
+			Color = color,
+			Material = material or Enum.Material.Fabric,
+			Transparency = transparency or 0,
+			CFrame = parent.CFrame * offset,
+		})
+		piece.Parent = model
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = parent
+		weld.Part1 = piece
+		weld.Parent = piece
+		return piece
+	end
+
+	local hood = garment("Hood", Vector3.new(2.05, 2.0, 2.1), head, CFrame.new(0, 0.1, 0.05), robeColor)
+	garment("HoodInner", Vector3.new(1.55, 1.35, 0.2), hood, CFrame.new(0, -0.05, -0.85), innerColor, Enum.Material.SmoothPlastic)
+	garment("HoodPoint", Vector3.new(0.7, 0.9, 0.7), hood, CFrame.new(0, 1.05, 0.15) * CFrame.Angles(math.rad(-18), 0, 0), robeColor)
+	garment("Cloak", Vector3.new(2.3, 2.8, 0.25), torso, CFrame.new(0, 0.35, 0.62), robeColor)
+	garment("ShoulderL", Vector3.new(0.7, 0.5, 1.1), torso, CFrame.new(-1.15, 1.0, 0), robeColor)
+	garment("ShoulderR", Vector3.new(0.7, 0.5, 1.1), torso, CFrame.new(1.15, 1.0, 0), robeColor)
+	garment("Skirt", Vector3.new(2.15, 2.0, 1.35), lower, CFrame.new(0, -1.0, 0), robeColor)
+
+	return model
+end
+
+function Swords.equipScythe(character)
+	Swords.remove(character)
+	local mount = findMount(character)
+	if not mount then
+		return nil
+	end
+
+	local base = swordBase(mount, 3.6)
+
+	local model = Instance.new("Model")
+	model.Name = "EquippedScythe"
+	model.Parent = character
+
+	local shaft = newSwordPart({
+		Name = "ScytheShaft",
+		Size = Vector3.new(0.3, 7.4, 0.3),
+		Color = Color3.fromRGB(48, 38, 34),
+		Material = Enum.Material.Wood,
+		CFrame = base,
+	})
+	shaft.Parent = model
+	model.PrimaryPart = shaft
+
+	local blade = newSwordPart({
+		Name = "ScytheBlade",
+		Size = Vector3.new(0.2, 0.5, 3.2),
+		Color = Color3.fromRGB(180, 255, 200),
+		Material = Enum.Material.Neon,
+		CFrame = base * CFrame.new(0, 3.4, -1.5) * CFrame.Angles(math.rad(-10), 0, 0),
+	})
+	blade.Parent = model
+
+	local tip = newSwordPart({
+		Name = "ScytheTip",
+		Size = Vector3.new(0.2, 0.42, 1.3),
+		Color = Color3.fromRGB(150, 240, 180),
+		Material = Enum.Material.Neon,
+		CFrame = base * CFrame.new(0, 2.9, -3.0) * CFrame.Angles(math.rad(-32), 0, 0),
+	})
+	tip.Parent = model
+
+	local band = newSwordPart({
+		Name = "ScytheBand",
+		Size = Vector3.new(0.44, 0.7, 0.44),
+		Color = Color3.fromRGB(40, 30, 46),
+		Material = Enum.Material.Fabric,
+		CFrame = base * CFrame.new(0, 1.2, 0),
+	})
+	band.Parent = model
+
+	for _, part in ipairs({ blade, tip, band }) do
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = shaft
+		weld.Part1 = part
+		weld.Parent = part
+	end
+
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(170, 255, 200)
+	light.Range = 16
+	light.Brightness = 1.3
+	light.Parent = blade
+
+	local motor = Instance.new("Motor6D")
+	motor.Name = "SwordMotor"
+	motor.Part0 = mount
+	motor.Part1 = shaft
+	motor.C0 = mount.CFrame:Inverse() * base
 	motor.C1 = CFrame.new()
 	motor.Parent = mount
 

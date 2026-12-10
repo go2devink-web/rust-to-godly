@@ -227,7 +227,7 @@ local function startRoom()
 	for _, player in ipairs(Players:GetPlayers()) do
 		local fighter = Fighters.get(player)
 		if fighter then
-			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0 }
+			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0 }
 			Fighters.revive(player)
 			teleportPlayer(player)
 		end
@@ -303,6 +303,23 @@ Enemies.onKill = function(enemy, killer)
 				Fighters.heal(killer, fighter.stats.lifesteal)
 			end
 			Fighters.addScrap(killer, enemy.reward or 0)
+
+			-- necromancer passive: every 5 kills raises a servant
+			if fighter.classId == "Necromancer" then
+				fighter.killCount = (fighter.killCount or 0) + 1
+				if fighter.killCount >= 5 then
+					fighter.killCount = 0
+					if Servants.countFor(killer) < 3 then
+						local character = killer.Character
+						local root = character and character:FindFirstChild("HumanoidRootPart")
+						if root then
+							local damage = Fighters.swordFor(killer).damage * 0.6
+							Servants.spawn(killer, root.Position + Vector3.new(2.5, 0, 2.5), damage, 15, "bone")
+							Toast:FireClient(killer, "A servant rises (kills renew it)")
+						end
+					end
+				end
+			end
 		end
 	end
 end
@@ -436,6 +453,12 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 			Fighters.reinforce(player)
 		elseif action == "airstrike" then
 			Fighters.airstrike(player, dir)
+		elseif action == "scythe" then
+			Fighters.scytheDash(player, dir)
+		elseif action == "harvest" then
+			Fighters.harvest(player)
+		elseif action == "army" then
+			Fighters.army(player)
 		end
 	end
 end)
