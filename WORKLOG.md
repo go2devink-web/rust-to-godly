@@ -261,3 +261,13 @@ oAttackUntil.
 - R Airstrike: five delayed meteors in a line ahead, 9-stud blasts, 40s cooldown.
 - Servants.lua is now wired into the game (init, update, clear on room reset) and supports
   both bone servants (melee) and soldiers (ranged).
+
+## 2026-12-10 — Soldier odds + class switcher
+
+- Rollable weights rebalanced to sum to 100: Archer 35, Mage 30, Paladin 18, Necromancer 14,
+  Soldier 3. The Soldier is now exactly a 3% roll.
+- New C panel: lists every class you own, shows which one is equipped, and swaps on click.
+  It reuses the existing ShopEquip remote (server still validates ownership) and suppresses
+  the chest UI so switching does not pop the big shop panel open.
+- State payload now carries owned (the unlocked class list) so the C panel can build itself
+  without talking to the server first.

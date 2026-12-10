@@ -170,6 +170,7 @@ local function stateFor(player)
 		alive = Fighters.aliveCount(),
 		total = #Players:GetPlayers(),
 		coins = (PlayerData.get(player) and PlayerData.get(player).coins) or 0,
+		owned = (PlayerData.get(player) and PlayerData.get(player).owned) or {},
 	}
 end
 

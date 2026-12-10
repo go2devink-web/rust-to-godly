@@ -52,7 +52,7 @@ Beating the boss awards **120 coins**, saved to your account. There is a chest n
 pad - walk up to it and press **E** (or tap the prompt) to open the class reel.
 
 - A roll costs **75 coins** and spins a left-to-right reel that lands on a class.
-- Odds are shown in the panel: Archer 35%, Mage 26%, Paladin 17%, Soldier 13%, Necromancer 9%.
+- Odds are shown in the panel: Archer 35%, Mage 30%, Paladin 18%, Necromancer 14%, Soldier 3%.
 - A class you already own pays back **25 coins**, so repeats are not a total loss.
 
 | Class | Rarity | HP bonus (500 base) | Speed | Damage | Swing |
@@ -64,8 +64,8 @@ pad - walk up to it and press **E** (or tap the prompt) to open the class reel.
 | Necromancer | Legendary | +50 (550 HP) | 21 | 1.45x | 1.05x |
 | Soldier | Epic | -100 (400 HP) | 22 | 1.0x | 1.0x |
 
-- Any owned class can be equipped from the panel; your choice saves and applies to the
-  next run (health, walk speed, damage and swing speed).
+- Press **C** at any time to open the class switcher and swap between classes you own.
+  Your choice saves and applies immediately (health, walk speed, damage and weapon).
 - **Knight** is free and always owned.
 - A new player starts with 150 coins, enough for two rolls.
 

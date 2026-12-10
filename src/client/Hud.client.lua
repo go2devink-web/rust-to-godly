@@ -10,6 +10,7 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local Upgrades = require(ReplicatedStorage:WaitForChild("Upgrades"))
 local GameConfig = require(ReplicatedStorage:WaitForChild("Config"))
+local SharedClasses = require(ReplicatedStorage:WaitForChild("Classes"))
 
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Action = remotes:WaitForChild("Action")
@@ -19,6 +20,7 @@ local CardsRemote = remotes:WaitForChild("Cards")
 local ToastRemote = remotes:WaitForChild("Toast")
 local FlashRemote = remotes:WaitForChild("Flash")
 local BuySword = remotes:WaitForChild("BuySword")
+local ShopEquipRemote = remotes:WaitForChild("ShopEquip")
 
 local GOLD = Color3.fromRGB(232, 190, 96)
 local PARCHMENT = Color3.fromRGB(236, 224, 196)
@@ -174,7 +176,74 @@ stroke(scrapBadge, Color3.fromRGB(150, 240, 255), 1.2)
 local scrapLabel = makeLabel(scrapBadge, "MONSTER 0", UDim2.new(1, -16, 1, 0), UDim2.fromOffset(12, 0), 14, Color3.fromRGB(150, 240, 255), Enum.Font.GothamBold)
 scrapLabel.TextXAlignment = Enum.TextXAlignment.Left
 
--- gear shop (B): weapons on the left, armor on the right
+-- class switcher (C)
+local classPanel = makeFrame(gui, UDim2.fromOffset(360, 372), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
+classPanel.AnchorPoint = Vector2.new(0.5, 0.5)
+stroke(classPanel, GOLD, 1.5)
+classPanel.Visible = false
+makeLabel(classPanel, "CLASS   (C to close)", UDim2.new(1, -40, 0, 28), UDim2.fromOffset(20, 8), 20, GOLD, Enum.Font.Antique)
+makeLabel(classPanel, "Only classes you own can be equipped", UDim2.new(1, -40, 0, 16), UDim2.fromOffset(20, 36), 11, MUTED)
+
+local classListFrame = Instance.new("Frame")
+classListFrame.BackgroundTransparency = 1
+classListFrame.Size = UDim2.fromOffset(320, 300)
+classListFrame.Position = UDim2.fromOffset(20, 58)
+classListFrame.Parent = classPanel
+
+local classSignature = ""
+local suppressShopOpen = false
+
+local function rebuildClassList(state)
+	local owned = state.owned or {}
+	local set = { Knight = true }
+	for _, id in ipairs(owned) do
+		set[id] = true
+	end
+
+	local order = { "Knight", "Archer", "Mage", "Paladin", "Soldier", "Necromancer" }
+	local equipped = state.classId or "Knight"
+
+	for _, child in ipairs(classListFrame:GetChildren()) do
+		if child:IsA("TextButton") then
+			child:Destroy()
+		end
+	end
+
+	local row = 0
+	for _, id in ipairs(order) do
+		if set[id] then
+			local def = SharedClasses.get(id)
+			if def then
+				local button = Instance.new("TextButton")
+				button.Size = UDim2.fromOffset(320, 48)
+				button.Position = UDim2.fromOffset(0, row * 54)
+				button.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
+				button.BackgroundTransparency = (id == equipped) and 0.05 or 0.3
+				button.Text = ""
+				button.BorderSizePixel = 0
+				button.Parent = classListFrame
+				corner(button, 8)
+				stroke(button, def.color, (id == equipped) and 2.2 or 1)
+
+				local name = makeLabel(button, def.name, UDim2.new(1, -140, 0, 22), UDim2.fromOffset(12, 6), 16, def.color, Enum.Font.Antique)
+				name.TextXAlignment = Enum.TextXAlignment.Left
+				local sub = makeLabel(button, def.rarity, UDim2.new(1, -140, 0, 16), UDim2.fromOffset(12, 26), 10, MUTED)
+				sub.TextXAlignment = Enum.TextXAlignment.Left
+
+				local action = makeLabel(button, (id == equipped) and "EQUIPPED" or "EQUIP", UDim2.fromOffset(110, 20), UDim2.new(1, -122, 0.5, -10), 12, (id == equipped) and GREEN or GOLD, Enum.Font.GothamBold)
+
+				if id ~= equipped then
+					button.Activated:Connect(function()
+						suppressShopOpen = true
+						ShopEquipRemote:FireServer(id)
+					end)
+				end
+
+				row = row + 1
+			end
+		end
+	end
+end
 local BuyArmorRemote = remotes:WaitForChild("BuyArmor")
 
 local gearPanel = makeFrame(gui, UDim2.fromOffset(740, 430), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
@@ -522,6 +591,12 @@ StateRemote.OnClientEvent:Connect(function(state)
 	lastState = state
 	stateTime = os.clock()
 
+	local signature = (state.classId or "Knight") .. "|" .. table.concat(state.owned or {}, ",")
+	if signature ~= classSignature then
+		classSignature = signature
+		rebuildClassList(state)
+	end
+
 	applyClassUI(state.classId or "Knight")
 	if currentClass == "Archer" then
 		hint.Text = "Hold LMB to charge, release to shoot   -   SHIFT dash   -   E hunter's shot   -   Q arrow rain   -   R berserk   -   B weapon shop"
@@ -670,6 +745,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		pickIndex(3)
 	elseif input.KeyCode == Enum.KeyCode.B then
 		gearPanel.Visible = not gearPanel.Visible
+	elseif input.KeyCode == Enum.KeyCode.C then
+		classPanel.Visible = not classPanel.Visible
 	end
 end)
 
@@ -950,6 +1027,11 @@ rollButton.Activated:Connect(function()
 end)
 
 ShopState.OnClientEvent:Connect(function(payload)
+	if suppressShopOpen then
+		suppressShopOpen = false
+		updateShop(payload)
+		return
+	end
 	shopOpen = true
 	shopGui.Enabled = true
 	updateShop(payload)
