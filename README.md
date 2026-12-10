@@ -52,7 +52,7 @@ Beating the boss awards **120 coins**, saved to your account. There is a chest n
 pad - walk up to it and press **E** (or tap the prompt) to open the class reel.
 
 - A roll costs **75 coins** and spins a left-to-right reel that lands on a class.
-- Odds are shown in the panel: Archer 35%, Mage 30%, Paladin 18%, Necromancer 14%, Soldier 3%.
+- Odds are shown in the panel: Archer 42%, Mage 32%, Paladin 22%, Necromancer 1%, Soldier 3%.
 - A class you already own pays back **25 coins**, so repeats are not a total loss.
 
 | Class | Rarity | HP bonus (500 base) | Speed | Damage | Swing |
@@ -116,7 +116,7 @@ The joke class: a modern operator in a medieval keep. Olive gear, rifle, grenade
 
 ## The Necromancer (scythe class)
 
-Grim reaper kit: hood, void face, cloak and a two-handed scythe. Legendary roll (14%).
+Grim reaper kit: hood, void face, cloak and a two-handed scythe. Legendary roll (1% - the rarest thing in the chest).
 
 - **Passive - Raise:** every **5 kills** raises a servant that fights for you for 15 seconds.
   Up to 3 servants at once; each new one renews the count.

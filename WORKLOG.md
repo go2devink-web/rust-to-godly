@@ -284,3 +284,8 @@ oAttackUntil.
 - Q Soul Harvest: 13-stud AoE for 1.6x damage, heals 25 per enemy hit (max 5), 12s.
 - R Army of the Dead: three servants at once for 12s, 35s cooldown.
 - Servants.countFor(owner) added so the passive respects a per-player cap.
+
+## 2026-12-10 — Necromancer is a 1% roll
+
+- Class weights rebalanced to sum to 100 again: Archer 42, Mage 32, Paladin 22, Soldier 3,
+  Necromancer 1. The Necromancer is now the rarest result in the chest.

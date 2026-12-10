@@ -26,7 +26,7 @@ Classes.list = {
 		speed = 24,
 		damageMul = 0.9,
 		swingMul = 1.25,
-		weight = 35,
+		weight = 42,
 	},
 	Mage = {
 		id = "Mage",
@@ -38,7 +38,7 @@ Classes.list = {
 		speed = 16,
 		damageMul = 1.3,
 		swingMul = 0.85,
-		weight = 30,
+		weight = 32,
 	},
 	Paladin = {
 		id = "Paladin",
@@ -50,7 +50,7 @@ Classes.list = {
 		speed = 18,
 		damageMul = 1.05,
 		swingMul = 0.95,
-		weight = 18,
+		weight = 22,
 	},
 	Necromancer = {
 		id = "Necromancer",
@@ -62,7 +62,7 @@ Classes.list = {
 		speed = 21,
 		damageMul = 1.45,
 		swingMul = 1.05,
-		weight = 14,
+		weight = 1,
 	},
 	Soldier = {
 		id = "Soldier",
