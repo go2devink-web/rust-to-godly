@@ -168,6 +168,7 @@ local function stateFor(player)
 		scrap = fighter and (fighter.scrap or 0) or 0,
 		tier = Fighters.tierFor(player),
 		armorTier = fighter and (fighter.armorTier or 0) or 0,
+		combo = Fighters.combo(player),
 		alive = Fighters.aliveCount(),
 		total = #Players:GetPlayers(),
 		coins = (PlayerData.get(player) and PlayerData.get(player).coins) or 0,

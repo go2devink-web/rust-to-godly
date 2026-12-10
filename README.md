@@ -44,6 +44,8 @@ use your abilities, and tapping the world also swings.
 - Enemies: Goblins (fast, weak), Goblin Warriors (shield + sword, 50 damage), Goblin
   Brutes (huge club, 100 damage), Skeletons (tougher), Archers (shoot arrows — close the
   distance), Knights (slow tanks), and the Ogre (charges, stomps shockwaves, summons guards).
+- Hits build a **combo** (shown above the hint bar). At **20x** your damage becomes **1.5x**
+  until you stop hitting things for 3 seconds.
 - If you die you revive at the spawn point after 4 seconds. The run only ends in victory,
   so it is friendly to new players.
 

@@ -94,6 +94,39 @@ end
 function Fighters.init(remotes)
 	Fighters.flashRemote = remotes.Flash
 	Fighters.toastRemote = remotes.Toast
+
+	-- combo hooks: enemies ask us for the damage multiplier, then report the hit back
+	Enemies.applyCombo = function(killer, amount)
+		local f = fighters[killer]
+		if not f then
+			return amount
+		end
+		if (f.hitCombo or 0) >= 20 and os.clock() < (f.hitComboExpire or 0) then
+			return amount * 1.5
+		end
+		return amount
+	end
+
+	Enemies.registerCombo = function(killer)
+		local f = fighters[killer]
+		if not f then
+			return
+		end
+		local now = os.clock()
+		if now > (f.hitComboExpire or 0) then
+			f.hitCombo = 0
+		end
+		f.hitCombo = math.min((f.hitCombo or 0) + 1, 20)
+		f.hitComboExpire = now + 3
+	end
+end
+
+function Fighters.combo(player)
+	local f = fighters[player]
+	if not f or os.clock() > (f.hitComboExpire or 0) then
+		return 0
+	end
+	return f.hitCombo or 0
 end
 
 function Fighters.get(player)
@@ -148,6 +181,8 @@ function Fighters.onCharacter(player, character)
 	f.boostUntil = nil
 	f.comboStep = 0
 	f.comboExpire = 0
+	f.hitCombo = 0
+	f.hitComboExpire = 0
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		humanoid.MaxHealth = f.stats.maxHp
@@ -191,6 +226,8 @@ function Fighters.setup(player)
 		noAttackUntil = 0,
 		killCount = 0,
 		doubleJumpReady = true,
+		hitCombo = 0,
+		hitComboExpire = 0,
 		aggro = {},
 		invulnUntil = 0,
 		spinningUntil = 0,
@@ -1804,6 +1841,8 @@ function Fighters.resetAll()
 		f.scrap = 0
 		f.killCount = 0
 		f.aggro = {}
+		f.hitCombo = 0
+		f.hitComboExpire = 0
 		local classDef = Classes.get(f.classId or "Knight")
 		if classDef then
 			f.stats.maxHp = maxHpFor(f, classDef)

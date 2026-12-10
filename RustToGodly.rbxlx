@@ -934,6 +934,7 @@ local function stateFor(player)
 		scrap = fighter and (fighter.scrap or 0) or 0,
 		tier = Fighters.tierFor(player),
 		armorTier = fighter and (fighter.armorTier or 0) or 0,
+		combo = Fighters.combo(player),
 		alive = Fighters.aliveCount(),
 		total = #Players:GetPlayers(),
 		coins = (PlayerData.get(player) and PlayerData.get(player).coins) or 0,
@@ -2565,9 +2566,15 @@ function Enemies.damage(enemy, amount, killer)
 	if not enemy or not enemy.alive then
 		return
 	end
+	if killer and Enemies.applyCombo then
+		amount = Enemies.applyCombo(killer, amount)
+	end
 	enemy.hp = enemy.hp - amount
 	if enemy.fill then
 		enemy.fill.Size = UDim2.fromScale(math.clamp(enemy.hp / enemy.maxHp, 0, 1), 1)
+	end
+	if killer and Enemies.registerCombo then
+		Enemies.registerCombo(killer)
 	end
 	if enemy.hp <= 0 then
 		removeEnemy(enemy)
@@ -3863,6 +3870,39 @@ end
 function Fighters.init(remotes)
 	Fighters.flashRemote = remotes.Flash
 	Fighters.toastRemote = remotes.Toast
+
+	-- combo hooks: enemies ask us for the damage multiplier, then report the hit back
+	Enemies.applyCombo = function(killer, amount)
+		local f = fighters[killer]
+		if not f then
+			return amount
+		end
+		if (f.hitCombo or 0) >= 20 and os.clock() < (f.hitComboExpire or 0) then
+			return amount * 1.5
+		end
+		return amount
+	end
+
+	Enemies.registerCombo = function(killer)
+		local f = fighters[killer]
+		if not f then
+			return
+		end
+		local now = os.clock()
+		if now > (f.hitComboExpire or 0) then
+			f.hitCombo = 0
+		end
+		f.hitCombo = math.min((f.hitCombo or 0) + 1, 20)
+		f.hitComboExpire = now + 3
+	end
+end
+
+function Fighters.combo(player)
+	local f = fighters[player]
+	if not f or os.clock() > (f.hitComboExpire or 0) then
+		return 0
+	end
+	return f.hitCombo or 0
 end
 
 function Fighters.get(player)
@@ -3917,6 +3957,8 @@ function Fighters.onCharacter(player, character)
 	f.boostUntil = nil
 	f.comboStep = 0
 	f.comboExpire = 0
+	f.hitCombo = 0
+	f.hitComboExpire = 0
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		humanoid.MaxHealth = f.stats.maxHp
@@ -3960,6 +4002,8 @@ function Fighters.setup(player)
 		noAttackUntil = 0,
 		killCount = 0,
 		doubleJumpReady = true,
+		hitCombo = 0,
+		hitComboExpire = 0,
 		aggro = {},
 		invulnUntil = 0,
 		spinningUntil = 0,
@@ -5573,6 +5617,8 @@ function Fighters.resetAll()
 		f.scrap = 0
 		f.killCount = 0
 		f.aggro = {}
+		f.hitCombo = 0
+		f.hitComboExpire = 0
 		local classDef = Classes.get(f.classId or "Knight")
 		if classDef then
 			f.stats.maxHp = maxHpFor(f, classDef)
@@ -6748,6 +6794,11 @@ local hint = makeLabel(gui, "LMB swing (3-hit combo)   -   SHIFT sprint   -   E 
 hint.AnchorPoint = Vector2.new(0.5, 1)
 hint.TextTransparency = 0.25
 
+-- hit combo counter
+local comboLabel = makeLabel(gui, "", UDim2.fromOffset(640, 44), UDim2.new(0.5, 0, 1, -84), 30, GOLD, Enum.Font.Antique)
+comboLabel.AnchorPoint = Vector2.new(0.5, 1)
+comboLabel.TextTransparency = 1
+
 -- crosshair
 local crosshair = Instance.new("Frame")
 crosshair.Size = UDim2.fromOffset(6, 6)
@@ -6972,6 +7023,20 @@ StateRemote.OnClientEvent:Connect(function(state)
 	scrapLabel.Text = "MONSTER " .. tostring(state.scrap or 0)
 
 	gearCoins.Text = "MONSTER " .. tostring(state.scrap or 0)
+
+	local combo = state.combo or 0
+	if combo >= 2 then
+		if combo >= 20 then
+			comboLabel.Text = "COMBO 20x   -   1.5x DAMAGE"
+			comboLabel.TextColor3 = Color3.fromRGB(255, 215, 90)
+		else
+			comboLabel.Text = "COMBO " .. combo .. "x"
+			comboLabel.TextColor3 = Color3.fromRGB(255, 190, 120)
+		end
+		comboLabel.TextTransparency = 0.08
+	else
+		comboLabel.TextTransparency = 1
+	end
 
 	for tier, entry in pairs(weaponRows) do
 		local price = GameConfig.SwordPrices[tier] or 0

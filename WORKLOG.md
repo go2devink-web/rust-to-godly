@@ -336,3 +336,15 @@ oAttackUntil.
 - The Shift ability now reads **SPRINT** everywhere: ability button, every class hint line, and
   the README controls table. Internal action id stays dash, so nothing about the behaviour
   changed - it is still the 3s burst with i-frames and speed streaks.
+
+## 2026-12-10 — hit combo counter
+
+- Every point of damage dealt to an enemy builds a combo, whatever the source: sword, spells,
+  arrows, rifle, grenades, summons. Counting happens inside Enemies.damage so nothing can be
+  forgotten by a new ability.
+- The combo caps at 20 and expires 3 seconds after the last hit.
+- At 20x every hit deals **1.5x damage** (applied through the Enemies.applyCombo hook so the
+  multiplier lands before damage is subtracted).
+- HUD shows "COMBO 12x" bottom-centre, turning into "COMBO 20x - 1.5x DAMAGE" in gold at the
+  cap; hidden below 2x.
+- Named hitCombo internally because comboExpire was already taken by the 3-hit sword combo.

@@ -435,6 +435,11 @@ local hint = makeLabel(gui, "LMB swing (3-hit combo)   -   SHIFT sprint   -   E 
 hint.AnchorPoint = Vector2.new(0.5, 1)
 hint.TextTransparency = 0.25
 
+-- hit combo counter
+local comboLabel = makeLabel(gui, "", UDim2.fromOffset(640, 44), UDim2.new(0.5, 0, 1, -84), 30, GOLD, Enum.Font.Antique)
+comboLabel.AnchorPoint = Vector2.new(0.5, 1)
+comboLabel.TextTransparency = 1
+
 -- crosshair
 local crosshair = Instance.new("Frame")
 crosshair.Size = UDim2.fromOffset(6, 6)
@@ -659,6 +664,20 @@ StateRemote.OnClientEvent:Connect(function(state)
 	scrapLabel.Text = "MONSTER " .. tostring(state.scrap or 0)
 
 	gearCoins.Text = "MONSTER " .. tostring(state.scrap or 0)
+
+	local combo = state.combo or 0
+	if combo >= 2 then
+		if combo >= 20 then
+			comboLabel.Text = "COMBO 20x   -   1.5x DAMAGE"
+			comboLabel.TextColor3 = Color3.fromRGB(255, 215, 90)
+		else
+			comboLabel.Text = "COMBO " .. combo .. "x"
+			comboLabel.TextColor3 = Color3.fromRGB(255, 190, 120)
+		end
+		comboLabel.TextTransparency = 0.08
+	else
+		comboLabel.TextTransparency = 1
+	end
 
 	for tier, entry in pairs(weaponRows) do
 		local price = GameConfig.SwordPrices[tier] or 0

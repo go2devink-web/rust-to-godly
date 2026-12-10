@@ -618,9 +618,15 @@ function Enemies.damage(enemy, amount, killer)
 	if not enemy or not enemy.alive then
 		return
 	end
+	if killer and Enemies.applyCombo then
+		amount = Enemies.applyCombo(killer, amount)
+	end
 	enemy.hp = enemy.hp - amount
 	if enemy.fill then
 		enemy.fill.Size = UDim2.fromScale(math.clamp(enemy.hp / enemy.maxHp, 0, 1), 1)
+	end
+	if killer and Enemies.registerCombo then
+		Enemies.registerCombo(killer)
 	end
 	if enemy.hp <= 0 then
 		removeEnemy(enemy)
