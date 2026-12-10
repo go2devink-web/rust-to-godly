@@ -132,7 +132,9 @@ Studio plugin using `default.project.json`.
 
 - No sound effects yet (sword swings, hits, boss roars). Add `Sound` objects with your own
   free audio IDs in `Swords.lua` / `Enemies.lua`.
-- Enemy and sword models are built from parts, not meshes. Mesh models would look fancier.
+- Enemy and sword models are built from parts, not meshes. Enemies are full R15-style
+  humanoid rigs (torso, arms, legs, hands, feet, Motor6D joints), so mesh swaps or
+  Roblox animations can be layered on later.
 - No leaderboard or saved progress between sessions yet — every run starts fresh.
 - The Godly Sword is per-server unlock via game pass ownership, checked when a player joins.
 

@@ -67,3 +67,28 @@ The place file had no saved geometry, so Studio's edit view was empty until Play
 - Ability column position on high-DPI screens still needs checking; a temporary
   `RUSTTOGODLY_DEBUG` print reports GUI size in the Output window.
 - The torso-mounted sword and the new rings have not been play-tested in Studio yet.
+
+## 2026-12-10 — humanoid enemy rigs
+
+Replaced the box enemies with proper humanoid bodies.
+- Every enemy is now an R15-style rig: `HumanoidRootPart`, `LowerTorso`, `UpperTorso`,
+  `Head`, `Left/RightUpperArm`, `Left/RightLowerArm`, `Left/RightHand`,
+  `Left/RightUpperLeg`, `Left/RightLowerLeg`, `Left/RightFoot`.
+- Limbs are joined with Motor6D joints using the standard R15 names (`RootJoint`, `Waist`,
+  `Neck`, `LeftShoulder`, `RightElbow`, `LeftHip`, `RightKnee`, `LeftAnkle`, ...), so
+  normal Roblox animations can drive these models.
+- Proportions are humanoid, not sticks: 2x2 torso, 1.4-long arms with 1.2 forearms and
+  0.6 hands, 1.5 thighs, 1.4 shins and proper feet. One scale factor per enemy type.
+- Procedural animation: legs and arms swing while walking, small idle sway when standing,
+  and a wind-up swing whenever an enemy attacks (`animateRig`).
+- Each type looks different: goblin (green skin, ragged tunic, ears, fangs, club),
+  skeleton (exposed ribs, pelvis, jaw, tattered cape, rusty blade), knight (breastplate,
+  pauldrons, skirt, helmet with visor and red crest, shield, sword), archer (cloth tunic,
+  hood, scarf, quiver with arrows, bow and string), ogre boss (belly, fur, horns, red
+  eyes, big club).
+- Combat is unchanged: same AI, HP, damage, ranged arrows, boss charge/slam/summon. All
+  melee and AoE range checks now use flat (ground) distance so the taller rigs still hit.
+- Boss colour telegraphs now tint the whole body instead of one part.
+
+**Not verified**: the new rigs have not been seen in Play mode. The Studio window kept
+being covered by the browser during checks, so only successful place loading is confirmed.

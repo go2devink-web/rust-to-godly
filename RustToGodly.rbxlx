@@ -1295,8 +1295,12 @@ return World
 <Item class="ModuleScript" referent="RBX5">
 <Properties>
 <string name="Name">Enemies</string>
-<ProtectedString name="Source"><![CDATA[-- Medieval enemies built from little part models: goblins, skeletons, knights,
--- archers and the castle ogre boss. Each one has a body, head, eyes and a weapon.
+<ProtectedString name="Source"><![CDATA[-- Medieval enemies built as proper R15-style humanoid rigs: LowerTorso, UpperTorso,
+-- Head, arms with hands, legs with feet, all joined with Motor6D joints (standard
+-- R15 joint names) so the models can drive normal Roblox animations.
+--
+-- The AI still moves the anchored HumanoidRootPart with CFrame, so combat behaviour
+-- is unchanged. Limbs are animated procedurally (walk swing, idle sway, attack swing).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -1318,13 +1322,17 @@ Enemies.onBossSummon = nil
 local GOBLIN = Color3.fromRGB(112, 190, 108)
 local GOBLIN_DARK = Color3.fromRGB(84, 150, 82)
 local BONE = Color3.fromRGB(234, 230, 210)
+local BONE_DARK = Color3.fromRGB(190, 186, 166)
 local STEEL = Color3.fromRGB(178, 186, 200)
 local DARK_STEEL = Color3.fromRGB(92, 98, 114)
 local WOOD = Color3.fromRGB(96, 66, 42)
 local OGRE = Color3.fromRGB(158, 118, 78)
+local OGRE_DARK = Color3.fromRGB(120, 88, 58)
 local SHADOW = Color3.fromRGB(26, 22, 24)
+local LEATHER = Color3.fromRGB(110, 82, 54)
+local CLOTH = Color3.fromRGB(58, 84, 62)
 
-local function newPiece(root, name, size, offset, color, material, transparency)
+local function newRigPart(name, size, color, material, transparency)
 	local piece = Instance.new("Part")
 	piece.Name = name
 	piece.Size = size
@@ -1335,18 +1343,115 @@ local function newPiece(root, name, size, offset, color, material, transparency)
 	piece.Massless = true
 	piece.TopSurface = Enum.SurfaceType.Smooth
 	piece.BottomSurface = Enum.SurfaceType.Smooth
-	piece.Color = color
 	piece.Material = material or Enum.Material.Slate
+	piece.Color = color
 	piece.Transparency = transparency or 0
-	piece.CFrame = root.CFrame * offset
-	piece.Parent = root.Parent
-
-	local weld = Instance.new("WeldConstraint")
-	weld.Part0 = root
-	weld.Part1 = piece
-	weld.Parent = piece
-
 	return piece
+end
+
+-- Builds the standard humanoid body. All sizes and offsets are in "unscaled" studs
+-- and multiplied by spec.scale, so the same rig serves a goblin and an ogre.
+local function buildBody(model, root, spec)
+	local S = spec.scale
+	local skin = spec.skin
+	local material = spec.material or Enum.Material.Slate
+	local body = { scale = S, root = root }
+
+	local function weld(parent, child)
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = parent
+		w.Part1 = child
+		w.Parent = child
+		return w
+	end
+
+	local function at(name, size, x, y, z, color, mat, transparency)
+		local piece = newRigPart(name, size * S, color, mat or material, transparency)
+		piece.CFrame = root.CFrame * CFrame.new(x * S, y * S, z * S)
+		piece.Parent = model
+		return piece
+	end
+
+	local function attach(parent, name, size, offset, color, mat, rx, ry, rz)
+		local piece = newRigPart(name, size * S, color, mat or material)
+		piece.CFrame = parent.CFrame
+			* CFrame.new(offset.X * S, offset.Y * S, offset.Z * S)
+			* CFrame.Angles(rx or 0, ry or 0, rz or 0)
+		piece.Parent = model
+		weld(parent, piece)
+		return piece
+	end
+
+	local lowerTorso = at("LowerTorso", Vector3.new(1.9, 0.7, 1.05), 0, 0.05, 0, spec.legColor or skin)
+	local upperTorso = at("UpperTorso", Vector3.new(2.1, 2, 1.05), 0, 1.3, 0, spec.torsoColor or skin)
+	local head = at("Head", Vector3.new(1.5, 1.5, 1.5), 0, 2.85, 0, spec.headColor or skin)
+
+	local upperArmL = at("LeftUpperArm", Vector3.new(0.85, 1.4, 0.85), -1.5, 1.5, 0, spec.armColor or skin)
+	local lowerArmL = at("LeftLowerArm", Vector3.new(0.75, 1.2, 0.75), -1.5, 0.2, 0, spec.armColor or skin)
+	local handL = at("LeftHand", Vector3.new(0.65, 0.6, 0.65), -1.5, -0.55, 0, spec.handColor or spec.armColor or skin)
+
+	local upperArmR = at("RightUpperArm", Vector3.new(0.85, 1.4, 0.85), 1.5, 1.5, 0, spec.armColor or skin)
+	local lowerArmR = at("RightLowerArm", Vector3.new(0.75, 1.2, 0.75), 1.5, 0.2, 0, spec.armColor or skin)
+	local handR = at("RightHand", Vector3.new(0.65, 0.6, 0.65), 1.5, -0.55, 0, spec.handColor or spec.armColor or skin)
+
+	local upperLegL = at("LeftUpperLeg", Vector3.new(0.95, 1.5, 0.95), -0.55, -1.2, 0, spec.legColor or skin)
+	local lowerLegL = at("LeftLowerLeg", Vector3.new(0.85, 1.4, 0.85), -0.55, -2.65, 0, spec.legColor or skin)
+	local footL = at("LeftFoot", Vector3.new(0.9, 0.5, 1.3), -0.55, -3.45, -0.2, spec.bootColor or spec.legColor or skin)
+
+	local upperLegR = at("RightUpperLeg", Vector3.new(0.95, 1.5, 0.95), 0.55, -1.2, 0, spec.legColor or skin)
+	local lowerLegR = at("RightLowerLeg", Vector3.new(0.85, 1.4, 0.85), 0.55, -2.65, 0, spec.legColor or skin)
+	local footR = at("RightFoot", Vector3.new(0.9, 0.5, 1.3), 0.55, -3.45, -0.2, spec.bootColor or spec.legColor or skin)
+
+	local function joint(name, parent, child, px, py, pz)
+		local pivot = root.CFrame * CFrame.new(px * S, py * S, pz * S)
+		local motor = Instance.new("Motor6D")
+		motor.Name = name
+		motor.Part0 = parent
+		motor.Part1 = child
+		motor.C0 = parent.CFrame:Inverse() * pivot
+		motor.C1 = child.CFrame:Inverse() * pivot
+		motor.Parent = parent
+		return motor
+	end
+
+	joint("RootJoint", root, lowerTorso, 0, 0.4, 0)
+	joint("Waist", lowerTorso, upperTorso, 0, 0.4, 0)
+	joint("Neck", upperTorso, head, 0, 2.1, 0)
+
+	local shoulderL = joint("LeftShoulder", upperTorso, upperArmL, -1.5, 2.2, 0)
+	local shoulderR = joint("RightShoulder", upperTorso, upperArmR, 1.5, 2.2, 0)
+	joint("LeftElbow", upperArmL, lowerArmL, -1.5, 0.9, 0)
+	joint("RightElbow", upperArmR, lowerArmR, 1.5, 0.9, 0)
+	joint("LeftWrist", lowerArmL, handL, -1.5, -0.25, 0)
+	joint("RightWrist", lowerArmR, handR, 1.5, -0.25, 0)
+
+	local hipL = joint("LeftHip", lowerTorso, upperLegL, -0.55, -0.45, 0)
+	local hipR = joint("RightHip", lowerTorso, upperLegR, 0.55, -0.45, 0)
+	joint("LeftKnee", upperLegL, lowerLegL, -0.55, -1.95, 0)
+	joint("RightKnee", upperLegR, lowerLegR, 0.55, -1.95, 0)
+	joint("LeftAnkle", lowerLegL, footL, -0.55, -3.2, 0)
+	joint("RightAnkle", lowerLegR, footR, 0.55, -3.2, 0)
+
+	body.rig = {
+		shoulderL = { motor = shoulderL, rest = shoulderL.C0 },
+		shoulderR = { motor = shoulderR, rest = shoulderR.C0 },
+		hipL = { motor = hipL, rest = hipL.C0 },
+		hipR = { motor = hipR, rest = hipR.C0 },
+	}
+
+	body.lowerTorso = lowerTorso
+	body.upperTorso = upperTorso
+	body.head = head
+	body.upperArmL = upperArmL
+	body.upperArmR = upperArmR
+	body.handL = handL
+	body.handR = handR
+	body.upperLegL = upperLegL
+	body.upperLegR = upperLegR
+	body.attach = attach
+	body.weld = weld
+
+	return body
 end
 
 local KINDS = {
@@ -1356,17 +1461,23 @@ local KINDS = {
 		damage = 8,
 		reward = 4,
 		reach = 5.2,
-		body = Vector3.new(3.2, 3, 2.6),
-		color = GOBLIN,
-		barHeight = 7,
-		build = function(root)
-			newPiece(root, "Head", Vector3.new(2.4, 2.2, 2.4), CFrame.new(0, 2.3, -0.1), GOBLIN_DARK)
-			newPiece(root, "EarL", Vector3.new(0.4, 1.3, 0.7), CFrame.new(-1.3, 2.5, 0) * CFrame.Angles(0, 0, math.rad(20)), GOBLIN_DARK)
-			newPiece(root, "EarR", Vector3.new(0.4, 1.3, 0.7), CFrame.new(1.3, 2.5, 0) * CFrame.Angles(0, 0, math.rad(-20)), GOBLIN_DARK)
-			newPiece(root, "EyeL", Vector3.new(0.4, 0.4, 0.2), CFrame.new(-0.55, 2.45, -1.25), Color3.fromRGB(255, 240, 140), Enum.Material.Neon)
-			newPiece(root, "EyeR", Vector3.new(0.4, 0.4, 0.2), CFrame.new(0.55, 2.45, -1.25), Color3.fromRGB(255, 240, 140), Enum.Material.Neon)
-			newPiece(root, "Club", Vector3.new(0.55, 2.9, 0.55), CFrame.new(1.85, 0.3, -0.5) * CFrame.Angles(0, 0, math.rad(22)), WOOD, Enum.Material.Wood)
-			newPiece(root, "ClubHead", Vector3.new(0.95, 0.9, 0.95), CFrame.new(2.35, 1.55, -0.5) * CFrame.Angles(0, 0, math.rad(22)), WOOD, Enum.Material.Wood)
+		scale = 0.8,
+		skin = GOBLIN,
+		torsoColor = GOBLIN,
+		legColor = GOBLIN_DARK,
+		barHeight = 4.3,		dress = function(body)
+			local attach = body.attach
+			attach(body.upperTorso, "Tunic", Vector3.new(2.2, 1.5, 1.15), Vector3.new(0, -0.1, 0), LEATHER, Enum.Material.Fabric)
+			attach(body.upperTorso, "Belt", Vector3.new(2.25, 0.22, 1.2), Vector3.new(0, -0.8, 0), Color3.fromRGB(48, 36, 26), Enum.Material.Fabric)
+			attach(body.head, "EarL", Vector3.new(0.3, 0.9, 0.5), Vector3.new(-0.85, 0.1, 0.05), GOBLIN_DARK, nil, 0, 0, math.rad(22))
+			attach(body.head, "EarR", Vector3.new(0.3, 0.9, 0.5), Vector3.new(0.85, 0.1, 0.05), GOBLIN_DARK, nil, 0, 0, math.rad(-22))
+			attach(body.head, "EyeL", Vector3.new(0.3, 0.3, 0.12), Vector3.new(-0.32, 0.15, -0.78), Color3.fromRGB(255, 240, 140), Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.3, 0.3, 0.12), Vector3.new(0.32, 0.15, -0.78), Color3.fromRGB(255, 240, 140), Enum.Material.Neon)
+			attach(body.head, "Brow", Vector3.new(1.05, 0.14, 0.12), Vector3.new(0, 0.42, -0.78), GOBLIN_DARK)
+			attach(body.head, "Mouth", Vector3.new(0.6, 0.2, 0.1), Vector3.new(0, -0.4, -0.78), SHADOW)
+			attach(body.head, "Teeth", Vector3.new(0.42, 0.1, 0.08), Vector3.new(0, -0.32, -0.8), Color3.fromRGB(250, 246, 230))
+			local club = attach(body.handR, "Club", Vector3.new(0.4, 2.2, 0.4), Vector3.new(0, -0.9, 0), WOOD, Enum.Material.Wood)
+			attach(club, "ClubHead", Vector3.new(0.85, 0.8, 0.85), Vector3.new(0, 1.15, 0), WOOD, Enum.Material.Wood)
 		end,
 	},
 	Skeleton = {
@@ -1375,17 +1486,26 @@ local KINDS = {
 		damage = 12,
 		reward = 7,
 		reach = 5.6,
-		body = Vector3.new(2.8, 3.2, 2),
-		color = BONE,
-		barHeight = 7.5,
-		build = function(root)
-			newPiece(root, "Head", Vector3.new(2.2, 2, 2.2), CFrame.new(0, 2.5, 0), BONE)
-			newPiece(root, "Jaw", Vector3.new(1.7, 0.5, 1.5), CFrame.new(0, 1.3, -0.1), BONE)
-			newPiece(root, "Rib1", Vector3.new(2.95, 0.3, 0.3), CFrame.new(0, 0.8, -1.02), DARK_STEEL)
-			newPiece(root, "Rib2", Vector3.new(2.6, 0.3, 0.3), CFrame.new(0, 0.1, -1.02), DARK_STEEL)
-			newPiece(root, "EyeL", Vector3.new(0.42, 0.42, 0.2), CFrame.new(-0.5, 2.6, -1.05), SHADOW)
-			newPiece(root, "EyeR", Vector3.new(0.42, 0.42, 0.2), CFrame.new(0.5, 2.6, -1.05), SHADOW)
-			newPiece(root, "RustyBlade", Vector3.new(0.26, 3.2, 0.5), CFrame.new(1.75, 0.7, -0.6) * CFrame.Angles(0, 0, math.rad(-18)), Color3.fromRGB(150, 132, 106), Enum.Material.Metal)
+		scale = 0.98,
+		skin = BONE,
+		torsoColor = BONE,
+		legColor = BONE_DARK,
+		material = Enum.Material.Slate,
+		barHeight = 4.6,
+		dress = function(body)
+			local attach = body.attach
+			for i = 1, 3 do
+				attach(body.upperTorso, "Rib" .. i, Vector3.new(2.0, 0.16, 0.16), Vector3.new(0, 0.55 - (i - 1) * 0.42, -0.55), BONE_DARK)
+			end
+			attach(body.lowerTorso, "Pelvis", Vector3.new(1.5, 0.5, 0.9), Vector3.new(0, 0.05, 0), BONE_DARK)
+			attach(body.head, "EyeL", Vector3.new(0.34, 0.34, 0.14), Vector3.new(-0.32, 0.18, -0.76), SHADOW)
+			attach(body.head, "EyeR", Vector3.new(0.34, 0.34, 0.14), Vector3.new(0.32, 0.18, -0.76), SHADOW)
+			attach(body.head, "Nose", Vector3.new(0.16, 0.2, 0.12), Vector3.new(0, -0.05, -0.78), SHADOW)
+			attach(body.head, "Jaw", Vector3.new(0.9, 0.24, 0.55), Vector3.new(0, -0.52, -0.35), BONE_DARK)
+			attach(body.head, "Teeth", Vector3.new(0.7, 0.1, 0.1), Vector3.new(0, -0.4, -0.76), Color3.fromRGB(250, 246, 230))
+			attach(body.upperTorso, "Cape", Vector3.new(1.7, 1.9, 0.1), Vector3.new(0, 0.1, 0.6), Color3.fromRGB(52, 44, 60), Enum.Material.Fabric)
+			local sword = attach(body.handR, "RustyBlade", Vector3.new(0.24, 2.9, 0.5), Vector3.new(0, -1.2, -0.1), Color3.fromRGB(150, 132, 106), Enum.Material.Metal)
+			attach(sword, "Hilt", Vector3.new(0.7, 0.2, 0.9), Vector3.new(0, -1.35, 0), Color3.fromRGB(96, 78, 58), Enum.Material.Metal)
 		end,
 	},
 	Knight = {
@@ -1394,15 +1514,26 @@ local KINDS = {
 		damage = 18,
 		reward = 14,
 		reach = 6.6,
-		body = Vector3.new(4.4, 5, 3.2),
-		color = Color3.fromRGB(132, 62, 72),
-		barHeight = 9.5,
-		build = function(root)
-			newPiece(root, "Helmet", Vector3.new(3.2, 2.4, 3.1), CFrame.new(0, 3.5, 0), STEEL, Enum.Material.Metal)
-			newPiece(root, "Crest", Vector3.new(0.4, 1.8, 2.8), CFrame.new(0, 4.8, 0), Color3.fromRGB(224, 62, 62), Enum.Material.Neon)
-			newPiece(root, "Visor", Vector3.new(2.3, 0.3, 0.25), CFrame.new(0, 3.55, -1.55), SHADOW)
-			newPiece(root, "Shield", Vector3.new(2.9, 3.4, 0.45), CFrame.new(-2.7, 0.8, -0.6), DARK_STEEL, Enum.Material.Metal)
-			newPiece(root, "Sword", Vector3.new(0.32, 3.9, 0.6), CFrame.new(2.75, 1, -0.7), STEEL, Enum.Material.Metal)
+		scale = 1.1,
+		skin = Color3.fromRGB(132, 62, 72),
+		torsoColor = Color3.fromRGB(132, 62, 72),
+		legColor = Color3.fromRGB(78, 80, 92),
+		bootColor = DARK_STEEL,
+		material = Enum.Material.Metal,
+		barHeight = 5.1,
+		dress = function(body)
+			local attach = body.attach
+			attach(body.upperTorso, "Breastplate", Vector3.new(2.2, 1.5, 1.15), Vector3.new(0, 0.15, 0), STEEL, Enum.Material.Metal)
+			attach(body.upperTorso, "PauldronL", Vector3.new(0.95, 0.5, 1.05), Vector3.new(-1.3, 1.05, 0), DARK_STEEL, Enum.Material.Metal)
+			attach(body.upperTorso, "PauldronR", Vector3.new(0.95, 0.5, 1.05), Vector3.new(1.3, 1.05, 0), DARK_STEEL, Enum.Material.Metal)
+			attach(body.lowerTorso, "Skirt", Vector3.new(2.0, 0.7, 1.1), Vector3.new(0, -0.2, 0), Color3.fromRGB(96, 40, 48), Enum.Material.Fabric)
+			attach(body.head, "Helmet", Vector3.new(1.62, 1.42, 1.62), Vector3.new(0, 0.08, 0), STEEL, Enum.Material.Metal)
+			attach(body.head, "Visor", Vector3.new(1.12, 0.16, 0.14), Vector3.new(0, 0.1, -0.82), SHADOW)
+			attach(body.head, "Crest", Vector3.new(0.16, 0.72, 1.5), Vector3.new(0, 0.86, 0), Color3.fromRGB(224, 62, 62), Enum.Material.Neon)
+			attach(body.handL, "Shield", Vector3.new(2.0, 2.4, 0.28), Vector3.new(0, -0.2, -0.45), DARK_STEEL, Enum.Material.Metal)
+			attach(body.handL, "ShieldBoss", Vector3.new(0.6, 0.6, 0.2), Vector3.new(0, -0.1, -0.62), STEEL, Enum.Material.Metal)
+			local sword = attach(body.handR, "Sword", Vector3.new(0.28, 3.0, 0.5), Vector3.new(0, -1.3, -0.1), STEEL, Enum.Material.Metal)
+			attach(sword, "Crossguard", Vector3.new(1.1, 0.18, 0.28), Vector3.new(0, -1.35, 0), Color3.fromRGB(206, 172, 84), Enum.Material.Metal)
 		end,
 	},
 	Archer = {
@@ -1410,18 +1541,28 @@ local KINDS = {
 		speed = 6.8,
 		damage = 12,
 		reward = 9,
-		body = Vector3.new(3.2, 3.8, 2.2),
-		color = Color3.fromRGB(214, 178, 132),
-		barHeight = 8,
+		scale = 0.98,
+		skin = Color3.fromRGB(214, 178, 132),
+		torsoColor = CLOTH,
+		legColor = Color3.fromRGB(78, 70, 56),
+		bootColor = Color3.fromRGB(60, 46, 34),
+		material = Enum.Material.Fabric,
+		barHeight = 4.7,
 		ranged = true,
-		build = function(root)
-			newPiece(root, "Cloak", Vector3.new(3.6, 2.2, 2.6), CFrame.new(0, 1.3, 0.3), Color3.fromRGB(60, 92, 66), Enum.Material.Fabric)
-			newPiece(root, "Head", Vector3.new(2.2, 1.9, 2.2), CFrame.new(0, 3.2, 0), Color3.fromRGB(214, 178, 132))
-			newPiece(root, "Hood", Vector3.new(2.8, 1.2, 2.6), CFrame.new(0, 4, 0.1), Color3.fromRGB(52, 80, 58), Enum.Material.Fabric)
-			newPiece(root, "EyeL", Vector3.new(0.38, 0.38, 0.2), CFrame.new(-0.5, 3.25, -1.05), Color3.fromRGB(255, 236, 150), Enum.Material.Neon)
-			newPiece(root, "EyeR", Vector3.new(0.38, 0.38, 0.2), CFrame.new(0.5, 3.25, -1.05), Color3.fromRGB(255, 236, 150), Enum.Material.Neon)
-			newPiece(root, "Bow", Vector3.new(0.22, 3.7, 0.22), CFrame.new(1.7, 2, -0.7), WOOD, Enum.Material.Wood)
-			newPiece(root, "String", Vector3.new(0.06, 3.5, 0.06), CFrame.new(1.55, 2, -1), Color3.fromRGB(240, 238, 230))
+		dress = function(body)
+			local attach = body.attach
+			attach(body.upperTorso, "Tunic", Vector3.new(2.2, 1.9, 1.15), Vector3.new(0, -0.05, 0), CLOTH, Enum.Material.Fabric)
+			attach(body.upperTorso, "Strap", Vector3.new(0.25, 2.0, 1.2), Vector3.new(0.2, 0.1, 0), LEATHER, Enum.Material.Fabric)
+			attach(body.head, "Hood", Vector3.new(1.62, 0.9, 1.62), Vector3.new(0, 0.4, 0.05), Color3.fromRGB(44, 66, 48), Enum.Material.Fabric)
+			attach(body.head, "EyeL", Vector3.new(0.28, 0.28, 0.12), Vector3.new(-0.32, 0.1, -0.78), Color3.fromRGB(255, 236, 150), Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.28, 0.28, 0.12), Vector3.new(0.32, 0.1, -0.78), Color3.fromRGB(255, 236, 150), Enum.Material.Neon)
+			attach(body.head, "Scarf", Vector3.new(1.5, 0.35, 1.5), Vector3.new(0, -0.6, 0), Color3.fromRGB(120, 60, 50), Enum.Material.Fabric)
+			attach(body.upperTorso, "Quiver", Vector3.new(0.55, 1.6, 0.55), Vector3.new(0.45, 0.35, 0.72), LEATHER, Enum.Material.Wood, math.rad(12))
+			for i = 1, 3 do
+				attach(body.upperTorso, "Arrow" .. i, Vector3.new(0.08, 0.7, 0.08), Vector3.new(0.45 + (i - 2) * 0.16, 1.15, 0.72), Color3.fromRGB(220, 200, 150))
+			end
+			attach(body.handL, "Bow", Vector3.new(0.16, 2.8, 0.16), Vector3.new(0, -0.35, -0.35), WOOD, Enum.Material.Wood)
+			attach(body.handL, "BowString", Vector3.new(0.05, 2.6, 0.05), Vector3.new(0, -0.35, -0.12), Color3.fromRGB(240, 238, 230))
 		end,
 	},
 	Boss = {
@@ -1430,18 +1571,27 @@ local KINDS = {
 		damage = 26,
 		reward = 200,
 		reach = 6,
-		body = Vector3.new(13, 14, 10),
-		color = OGRE,
-		barHeight = 20,
+		scale = 2.3,
+		skin = OGRE,
+		torsoColor = OGRE,
+		legColor = OGRE_DARK,
+		material = Enum.Material.Slate,
+		barHeight = 4.8,
 		boss = true,
-		build = function(root)
-			newPiece(root, "Head", Vector3.new(8, 6, 7.5), CFrame.new(0, 9.5, -1), OGRE)
-			newPiece(root, "HornL", Vector3.new(1.3, 3.4, 1.3), CFrame.new(-3.4, 12.6, -0.5) * CFrame.Angles(0, 0, math.rad(28)), BONE)
-			newPiece(root, "HornR", Vector3.new(1.3, 3.4, 1.3), CFrame.new(3.4, 12.6, -0.5) * CFrame.Angles(0, 0, math.rad(-28)), BONE)
-			newPiece(root, "EyeL", Vector3.new(1, 1, 0.4), CFrame.new(-2.1, 9.6, -4.4), Color3.fromRGB(255, 60, 50), Enum.Material.Neon)
-			newPiece(root, "EyeR", Vector3.new(1, 1, 0.4), CFrame.new(2.1, 9.6, -4.4), Color3.fromRGB(255, 60, 50), Enum.Material.Neon)
-			newPiece(root, "Belt", Vector3.new(13.3, 1.2, 10.3), CFrame.new(0, -3.5, 0), Color3.fromRGB(62, 46, 36), Enum.Material.Fabric)
-			newPiece(root, "Club", Vector3.new(2.8, 11, 2.8), CFrame.new(7.6, 0.5, -1) * CFrame.Angles(0, 0, math.rad(18)), WOOD, Enum.Material.Wood)
+		dress = function(body)
+			local attach = body.attach
+			attach(body.upperTorso, "Belly", Vector3.new(2.3, 1.3, 1.2), Vector3.new(0, -0.35, -0.05), OGRE)
+			attach(body.upperTorso, "FurL", Vector3.new(1.1, 0.7, 1.2), Vector3.new(-1.3, 1.1, 0), Color3.fromRGB(70, 52, 38), Enum.Material.Fabric)
+			attach(body.upperTorso, "FurR", Vector3.new(1.1, 0.7, 1.2), Vector3.new(1.3, 1.1, 0), Color3.fromRGB(70, 52, 38), Enum.Material.Fabric)
+			attach(body.lowerTorso, "Loincloth", Vector3.new(2.15, 0.9, 1.2), Vector3.new(0, -0.15, 0), Color3.fromRGB(70, 52, 38), Enum.Material.Fabric)
+			attach(body.head, "HornL", Vector3.new(0.35, 1.2, 0.35), Vector3.new(-0.55, 0.95, 0), BONE, nil, 0, 0, math.rad(22))
+			attach(body.head, "HornR", Vector3.new(0.35, 1.2, 0.35), Vector3.new(0.55, 0.95, 0), BONE, nil, 0, 0, math.rad(-22))
+			attach(body.head, "EyeL", Vector3.new(0.34, 0.3, 0.14), Vector3.new(-0.36, 0.2, -0.78), Color3.fromRGB(255, 60, 50), Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.34, 0.3, 0.14), Vector3.new(0.36, 0.2, -0.78), Color3.fromRGB(255, 60, 50), Enum.Material.Neon)
+			attach(body.head, "Brow", Vector3.new(1.3, 0.16, 0.14), Vector3.new(0, 0.5, -0.78), OGRE_DARK)
+			attach(body.head, "Teeth", Vector3.new(1.1, 0.18, 0.12), Vector3.new(0, -0.42, -0.78), Color3.fromRGB(250, 246, 230))
+			local club = attach(body.handR, "Club", Vector3.new(0.9, 3.6, 0.9), Vector3.new(0, -1.2, 0), WOOD, Enum.Material.Wood)
+			attach(club, "ClubHead", Vector3.new(2.0, 1.8, 2.0), Vector3.new(0, 2.1, 0), WOOD, Enum.Material.Wood)
 		end,
 	},
 }
@@ -1476,12 +1626,18 @@ local function makeHealthBar(part, height, boss)
 	return fill
 end
 
+local function flatDistance(a, b)
+	local dx = a.X - b.X
+	local dz = a.Z - b.Z
+	return math.sqrt(dx * dx + dz * dz)
+end
+
 local function nearestTarget(position)
 	local best = nil
 	local bestDist = math.huge
 	for _, target in ipairs(Enemies.targets) do
 		if target.hrp and target.hrp.Parent then
-			local dist = (target.hrp.Position - position).Magnitude
+			local dist = flatDistance(target.hrp.Position, position)
 			if dist < bestDist then
 				bestDist = dist
 				best = target
@@ -1559,40 +1715,49 @@ function Enemies.spawn(kind, position, room)
 	local def = KINDS[kind] or KINDS.Goblin
 	local growth = Config.enemyHPGrowth(room or 1)
 	local hp = def.hp * (def.boss and 1 or growth)
-	local size = def.body
-	local groundY = 0.8
-	local center = Vector3.new(position.X, groundY + size.Y / 2, position.Z)
+	local scale = def.scale
+	local groundY = 0.9
+	local center = Vector3.new(position.X, groundY + 3.7 * scale, position.Z)
 
 	local model = Instance.new("Model")
 	model.Name = kind
 
 	local root = Instance.new("Part")
-	root.Name = "Body"
-	root.Size = size
+	root.Name = "HumanoidRootPart"
+	root.Size = Vector3.new(2, 2, 1) * scale
 	root.Anchored = true
 	root.CanCollide = false
 	root.CanQuery = false
 	root.CanTouch = false
-	root.Color = def.color
-	root.Material = Enum.Material.Slate
+	root.Transparency = 1
 	root.CFrame = CFrame.lookAt(center, center + Vector3.new(0, 0, 1))
 	root.Parent = model
 	model.PrimaryPart = root
 	model.Parent = folder
 
-	def.build(root)
+	local body = buildBody(model, root, def)
+	def.dress(body)
+
+	local tintParts = {}
+	for _, piece in ipairs(model:GetChildren()) do
+		if piece:IsA("BasePart") and piece ~= root then
+			tintParts[#tintParts + 1] = { part = piece, color = piece.Color }
+		end
+	end
 
 	local light = Instance.new("PointLight")
-	light.Color = def.boss and Color3.fromRGB(255, 90, 60) or def.color
-	light.Range = def.boss and 55 or 14
-	light.Brightness = def.boss and 2.2 or 0.5
-	light.Parent = root
+	light.Color = def.boss and Color3.fromRGB(255, 90, 60) or (def.headColor or def.skin)
+	light.Range = def.boss and 55 or 12
+	light.Brightness = def.boss and 2.2 or 0.35
+	light.Parent = body.upperTorso
 
 	local enemy = {
 		kind = kind,
 		model = model,
 		part = root,
-		fill = makeHealthBar(root, def.barHeight, def.boss),
+		body = body,
+		rig = body.rig,
+		fill = makeHealthBar(root, def.barHeight * scale, def.boss),
 		hp = hp,
 		maxHp = hp,
 		speed = def.speed,
@@ -1601,8 +1766,11 @@ function Enemies.spawn(kind, position, room)
 		reach = def.reach or 5.5,
 		ranged = def.ranged or false,
 		isBoss = def.boss or false,
-		hitRadius = math.max(size.X, size.Z) * 0.5 + 1,
+		hitRadius = 2.0 * scale,
 		alive = true,
+		isMoving = false,
+		animPhase = rng:NextNumber(0, 6),
+		attackAnim = 0,
 		nextMelee = 0,
 		nextShot = os.clock() + 1.5,
 		state = "chase",
@@ -1610,8 +1778,18 @@ function Enemies.spawn(kind, position, room)
 		chargeDir = Vector3.new(0, 0, 1),
 		slamTimer = def.boss and 7 or 0,
 		summoned = {},
-		baseColor = def.color,
+		baseColor = def.skin,
 		baseY = center.Y,
+		setTint = function(color)
+			for _, entry in ipairs(tintParts) do
+				entry.part.Color = color
+			end
+		end,
+		restoreTint = function()
+			for _, entry in ipairs(tintParts) do
+				entry.part.Color = entry.color
+			end
+		end,
 	}
 
 	list[#list + 1] = enemy
@@ -1623,7 +1801,7 @@ local function removeEnemy(enemy)
 	local root = enemy.part
 	local model = enemy.model
 	if root then
-		deathBurst(root.Position, enemy.baseColor, math.max(root.Size.X, root.Size.Y) * 0.7)
+		deathBurst(root.Position, enemy.baseColor, math.max(root.Size.X, root.Size.Y) * 1.4)
 	end
 	if model and model.Parent then
 		model:Destroy()
@@ -1651,8 +1829,7 @@ end
 function Enemies.damageInRadius(origin, radius, amount, killer)
 	for _, enemy in ipairs(list) do
 		if enemy.alive then
-			local offset = enemy.part.Position - origin
-			if offset.Magnitude <= radius + enemy.hitRadius then
+			if flatDistance(enemy.part.Position, origin) <= radius + enemy.hitRadius then
 				Enemies.damage(enemy, amount, killer)
 			end
 		end
@@ -1714,6 +1891,28 @@ local function spawnShockwave(enemy)
 	}
 end
 
+local function animateRig(enemy, dt)
+	local rig = enemy.rig
+	if not rig then
+		return
+	end
+	local rate = enemy.isMoving and 7 or 1.8
+	enemy.animPhase = enemy.animPhase + dt * rate
+	local baseSwing = enemy.isMoving and math.sin(enemy.animPhase) * 0.62 or math.sin(enemy.animPhase) * 0.06
+	local armSwing = baseSwing
+
+	if enemy.attackAnim > 0 then
+		enemy.attackAnim = enemy.attackAnim - dt
+		local t = 1 - math.max(enemy.attackAnim, 0) / 0.35
+		armSwing = armSwing + math.sin(t * math.pi) * 1.5
+	end
+
+	rig.shoulderL.motor.C0 = rig.shoulderL.rest * CFrame.Angles(armSwing, 0, 0)
+	rig.shoulderR.motor.C0 = rig.shoulderR.rest * CFrame.Angles(-armSwing, 0, 0)
+	rig.hipL.motor.C0 = rig.hipL.rest * CFrame.Angles(-baseSwing * 0.85, 0, 0)
+	rig.hipR.motor.C0 = rig.hipR.rest * CFrame.Angles(baseSwing * 0.85, 0, 0)
+end
+
 local function updateBoss(enemy, dt, target)
 	local now = os.clock()
 	local hpFrac = enemy.hp / enemy.maxHp
@@ -1735,7 +1934,7 @@ local function updateBoss(enemy, dt, target)
 	enemy.slamTimer = enemy.slamTimer - dt
 
 	if enemy.state == "chase" or enemy.state == "charge" then
-		enemy.part.Color = enemy.baseColor
+		enemy.restoreTint()
 	end
 
 	if enemy.state == "chase" then
@@ -1745,6 +1944,7 @@ local function updateBoss(enemy, dt, target)
 			local flat = Vector3.new(goal.X - enemy.part.Position.X, 0, goal.Z - enemy.part.Position.Z)
 			if flat.Magnitude > 5 then
 				local dir = flat.Unit
+				enemy.isMoving = true
 				enemy.part.CFrame = CFrame.lookAt(
 					enemy.part.Position + dir * enemy.speed * dt,
 					enemy.part.Position + dir * enemy.speed * dt + dir
@@ -1752,6 +1952,7 @@ local function updateBoss(enemy, dt, target)
 			end
 			if flat.Magnitude < enemy.reach + 8 and now > enemy.nextMelee then
 				enemy.nextMelee = now + 1.1
+				enemy.attackAnim = 0.35
 				if Enemies.onHitPlayer then
 					Enemies.onHitPlayer(target.player, enemy.damage)
 				end
@@ -1772,10 +1973,14 @@ local function updateBoss(enemy, dt, target)
 	elseif enemy.state == "slamTele" then
 		enemy.stateTimer = enemy.stateTimer - dt
 		local blink = (math.floor(now * 10) % 2 == 0)
-		enemy.part.Color = blink and Color3.fromRGB(255, 90, 50) or enemy.baseColor
+		if blink then
+			enemy.setTint(Color3.fromRGB(255, 90, 50))
+		else
+			enemy.restoreTint()
+		end
 		enemy.part.CFrame = CFrame.new(enemy.part.Position) * CFrame.Angles(0, now * 2, 0)
 		if enemy.stateTimer <= 0 then
-			enemy.part.Color = enemy.baseColor
+			enemy.restoreTint()
 			spawnShockwave(enemy)
 			enemy.state = "chase"
 			enemy.stateTimer = 4
@@ -1783,13 +1988,17 @@ local function updateBoss(enemy, dt, target)
 	elseif enemy.state == "chargeTele" then
 		enemy.stateTimer = enemy.stateTimer - dt
 		local blink = (math.floor(now * 12) % 2 == 0)
-		enemy.part.Color = blink and Color3.fromRGB(255, 240, 200) or enemy.baseColor
+		if blink then
+			enemy.setTint(Color3.fromRGB(255, 240, 200))
+		else
+			enemy.restoreTint()
+		end
 		if target then
 			local flat = target.hrp.Position - enemy.part.Position
 			enemy.chargeDir = Vector3.new(flat.X, 0, flat.Z).Unit
 		end
 		if enemy.stateTimer <= 0 then
-			enemy.part.Color = enemy.baseColor
+			enemy.restoreTint()
 			enemy.state = "charge"
 			enemy.stateTimer = 1.2
 			enemy.nextMelee = now + 0.4
@@ -1798,13 +2007,15 @@ local function updateBoss(enemy, dt, target)
 		enemy.stateTimer = enemy.stateTimer - dt
 		local step = enemy.chargeDir * 46 * dt
 		local newPos = enemy.part.Position + step
+		enemy.isMoving = true
 		enemy.part.CFrame = CFrame.lookAt(newPos, newPos + enemy.chargeDir)
 		if now > enemy.nextMelee then
 			enemy.nextMelee = now + 0.45
+			enemy.attackAnim = 0.35
 			if Enemies.onHitPlayer then
 				for _, other in ipairs(Enemies.targets) do
 					if other.hrp and other.hrp.Parent then
-						if (other.hrp.Position - newPos).Magnitude < 9 then
+						if flatDistance(other.hrp.Position, newPos) < 9 then
 							Enemies.onHitPlayer(other.player, enemy.damage * 0.8)
 						end
 					end
@@ -1859,8 +2070,7 @@ function Enemies.update(dt)
 			wave.part.Size = Vector3.new(size, 2.2, size)
 			for _, target in ipairs(Enemies.targets) do
 				if target.hrp and target.hrp.Parent and not wave.hit[target.player] then
-					local flat = target.hrp.Position - wave.origin
-					local dist = Vector3.new(flat.X, 0, flat.Z).Magnitude
+					local dist = flatDistance(target.hrp.Position, wave.origin)
 					if math.abs(dist - wave.radius) < 5 then
 						wave.hit[target.player] = true
 						if Enemies.onHitPlayer then
@@ -1883,6 +2093,7 @@ function Enemies.update(dt)
 		if not enemy.alive then
 			table.remove(list, index)
 		elseif enemy.part and enemy.part.Parent then
+			enemy.isMoving = false
 			local target, dist = nearestTarget(enemy.part.Position)
 			if enemy.isBoss then
 				updateBoss(enemy, dt, target)
@@ -1894,9 +2105,11 @@ function Enemies.update(dt)
 
 				if enemy.ranged then
 					if dist < 22 then
+						enemy.isMoving = true
 						local back = pos - dir * enemy.speed * dt
 						enemy.part.CFrame = CFrame.lookAt(back, back + dir)
 					elseif dist > 36 then
+						enemy.isMoving = true
 						local ahead = pos + dir * enemy.speed * dt
 						enemy.part.CFrame = CFrame.lookAt(ahead, ahead + dir)
 					else
@@ -1904,16 +2117,19 @@ function Enemies.update(dt)
 					end
 					if now > enemy.nextShot then
 						enemy.nextShot = now + 2.6
+						enemy.attackAnim = 0.35
 						spawnArrow(enemy, target)
 					end
 				else
 					if dist > enemy.reach then
+						enemy.isMoving = true
 						local ahead = pos + dir * enemy.speed * dt
 						enemy.part.CFrame = CFrame.lookAt(ahead, ahead + dir)
 					else
 						enemy.part.CFrame = CFrame.lookAt(pos, pos + dir)
 						if now > enemy.nextMelee then
 							enemy.nextMelee = now + 0.95
+							enemy.attackAnim = 0.35
 							if Enemies.onHitPlayer then
 								Enemies.onHitPlayer(target.player, enemy.damage)
 							end
@@ -1921,6 +2137,7 @@ function Enemies.update(dt)
 					end
 				end
 			end
+			animateRig(enemy, dt)
 		end
 	end
 end
