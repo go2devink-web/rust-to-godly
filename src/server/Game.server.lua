@@ -10,6 +10,7 @@ local Enemies = require(script.Parent.Enemies)
 local Swords = require(script.Parent.Swords)
 local Fighters = require(script.Parent.Fighters)
 local PlayerData = require(script.Parent.PlayerData)
+local Classes = require(ReplicatedStorage:WaitForChild("Classes"))
 
 Players.CharacterAutoLoads = false
 
@@ -33,6 +34,10 @@ local State = makeRemote("State")
 local Toast = makeRemote("Toast")
 local Flash = makeRemote("Flash")
 local Cards = makeRemote("Cards")
+local ShopState = makeRemote("ShopState")
+local ShopRoll = makeRemote("ShopRoll")
+local ShopResult = makeRemote("ShopResult")
+local ShopEquip = makeRemote("ShopEquip")
 
 Fighters.init({ Flash = Flash, Toast = Toast })
 
@@ -305,6 +310,13 @@ local function joinPlayer(player)
 	if fighter and room > 0 and not fighter.godly then
 		fighter.tier = Config.RoomSwordTier[room] or 1
 	end
+	local data = PlayerData.get(player)
+	if data and data.class then
+		local def = Classes.get(data.class)
+		if def then
+			Fighters.setClass(player, def)
+		end
+	end
 	State:FireClient(player, stateFor(player))
 end
 
@@ -382,8 +394,82 @@ Pick.OnServerEvent:Connect(function(player, id)
 	end
 end)
 
-local stateClock = 0
+-- ---------------------------- class chest ----------------------------
+local function shopPayload(player)
+	local data = PlayerData.get(player) or { coins = 0, owned = {}, class = "Knight" }
+	return {
+		coins = data.coins or 0,
+		owned = data.owned or {},
+		equipped = data.class or "Knight",
+		cost = Classes.rollCost,
+		refund = Classes.duplicateRefund,
+	}
+end
 
+if arena.chestPrompt then
+	arena.chestPrompt.Triggered:Connect(function(player)
+		ShopState:FireClient(player, shopPayload(player))
+	end)
+end
+
+ShopRoll.OnServerEvent:Connect(function(player)
+	local data = PlayerData.get(player)
+	if not data then
+		return
+	end
+	if phase == "Fight" then
+		Toast:FireClient(player, "The chest is sealed during a fight")
+		return
+	end
+	if (data.coins or 0) < Classes.rollCost then
+		ShopResult:FireClient(player, { ok = false, reason = "Not enough coins" })
+		return
+	end
+
+	data.coins = data.coins - Classes.rollCost
+	local picked = Classes.roll(rng)
+	local isNew = not PlayerData.owns(player, picked.id)
+	local refund = 0
+	if isNew then
+		PlayerData.grant(player, picked.id)
+	else
+		refund = Classes.duplicateRefund
+		data.coins = data.coins + refund
+	end
+	PlayerData.save(player)
+
+	ShopResult:FireClient(player, {
+		ok = true,
+		classId = picked.id,
+		isNew = isNew,
+		refund = refund,
+		payload = shopPayload(player),
+	})
+end)
+
+ShopEquip.OnServerEvent:Connect(function(player, classId)
+	if typeof(classId) ~= "string" then
+		return
+	end
+	local data = PlayerData.get(player)
+	if not data then
+		return
+	end
+	if classId ~= "Knight" and not PlayerData.owns(player, classId) then
+		return
+	end
+	local def = Classes.get(classId)
+	if not def then
+		return
+	end
+	data.class = classId
+	PlayerData.save(player)
+	Fighters.setClass(player, def)
+	ShopState:FireClient(player, shopPayload(player))
+	Toast:FireClient(player, "Class equipped: " .. def.name)
+end)
+
+local stateClock = 0
 RunService.Heartbeat:Connect(function(dt)
 	dt = math.min(dt, 0.2)
 

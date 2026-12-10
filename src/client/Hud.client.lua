@@ -447,11 +447,12 @@ StateRemote.OnClientEvent:Connect(function(state)
 	end
 end)
 
+local shopOpen = false
 local holdFire = false
 local lastFire = 0
 
 UserInputService.InputBegan:Connect(function(input, processed)
-	if processed then
+	if processed or shopOpen then
 		return
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -480,7 +481,7 @@ UserInputService.InputEnded:Connect(function(input)
 end)
 
 UserInputService.TouchTapInWorld:Connect(function(position, processed)
-	if processed or cardsVisible then
+	if processed or cardsVisible or shopOpen then
 		return
 	end
 	Action:FireServer("swing", nil)
@@ -505,7 +506,7 @@ RunService.RenderStepped:Connect(function(dt)
 	crosshair.Position = UDim2.fromOffset(location.X, location.Y)
 
 	local now = os.clock()
-	if holdFire and not cardsVisible and now - lastFire > 0.07 then
+	if holdFire and not cardsVisible and not shopOpen and now - lastFire > 0.07 then
 		lastFire = now
 		Action:FireServer("swing", aimDir())
 	end
@@ -523,5 +524,259 @@ RunService.RenderStepped:Connect(function(dt)
 				entry.button.BackgroundTransparency = 0.15
 			end
 		end
+	end
+end)
+
+-- ================================ CLASS CHEST ================================
+local ShopClasses = require(ReplicatedStorage:WaitForChild("Classes"))
+local ShopState = remotes:WaitForChild("ShopState")
+local ShopRoll = remotes:WaitForChild("ShopRoll")
+local ShopResult = remotes:WaitForChild("ShopResult")
+local ShopEquip = remotes:WaitForChild("ShopEquip")
+
+local shopGui = Instance.new("ScreenGui")
+shopGui.Name = "RustToGodlyShop"
+shopGui.ResetOnSpawn = false
+shopGui.IgnoreGuiInset = true
+shopGui.DisplayOrder = 45
+shopGui.Enabled = false
+shopGui.Parent = playerGui
+
+local shopBackdrop = makeFrame(shopGui, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), Color3.fromRGB(8, 6, 5), 0.3)
+shopBackdrop.Active = true
+
+local shopWindow = makeFrame(shopBackdrop, UDim2.fromOffset(760, 540), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
+shopWindow.AnchorPoint = Vector2.new(0.5, 0.5)
+stroke(shopWindow, GOLD, 1.6)
+
+makeLabel(shopWindow, "CLASS CHEST", UDim2.new(1, -60, 0, 34), UDim2.fromOffset(20, 12), 28, GOLD, Enum.Font.Antique)
+
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.fromOffset(34, 34)
+closeButton.Position = UDim2.new(1, -46, 0, 12)
+closeButton.BackgroundColor3 = Color3.fromRGB(48, 34, 30)
+closeButton.Text = "X"
+closeButton.TextColor3 = PARCHMENT
+closeButton.Font = Enum.Font.GothamBold
+closeButton.TextSize = 16
+closeButton.BorderSizePixel = 0
+closeButton.Parent = shopWindow
+corner(closeButton, 8)
+
+local reelWindow = makeFrame(shopWindow, UDim2.fromOffset(700, 150), UDim2.new(0.5, 0, 0, 62), Color3.fromRGB(14, 12, 10), 0.05, 10)
+reelWindow.AnchorPoint = Vector2.new(0.5, 0)
+reelWindow.ClipsDescendants = true
+
+local reelRow = Instance.new("Frame")
+reelRow.Name = "ReelRow"
+reelRow.BackgroundTransparency = 1
+reelRow.Size = UDim2.fromOffset(7600, 150)
+reelRow.Position = UDim2.fromOffset(0, 0)
+reelRow.Parent = reelWindow
+
+local highlight = makeFrame(reelWindow, UDim2.fromOffset(154, 150), UDim2.fromOffset(273, 0), GOLD, 1, 8)
+stroke(highlight, GOLD, 2)
+
+local resultLabel = makeLabel(shopWindow, "Pull the lever for a class", UDim2.new(1, -40, 0, 28), UDim2.new(0, 20, 0, 220), 18, PARCHMENT, Enum.Font.Antique)
+local oddsLabel = makeLabel(shopWindow, ShopClasses.oddsText(), UDim2.new(1, -40, 0, 16), UDim2.new(0, 20, 0, 250), 11, MUTED)
+
+local rollButton = Instance.new("TextButton")
+rollButton.Size = UDim2.fromOffset(250, 52)
+rollButton.Position = UDim2.new(0.5, -125, 0, 276)
+rollButton.BackgroundColor3 = Color3.fromRGB(58, 44, 28)
+rollButton.BackgroundTransparency = 0.1
+rollButton.Text = "ROLL"
+rollButton.TextColor3 = GOLD
+rollButton.Font = Enum.Font.Antique
+rollButton.TextSize = 22
+rollButton.BorderSizePixel = 0
+rollButton.Parent = shopWindow
+corner(rollButton, 10)
+stroke(rollButton, GOLD, 1.6)
+
+local coinText = makeLabel(shopWindow, "COINS 0", UDim2.fromOffset(160, 24), UDim2.new(0.5, 140, 0, 290), 14, GOLD, Enum.Font.GothamBold)
+coinText.TextXAlignment = Enum.TextXAlignment.Left
+
+local chipsFrame = Instance.new("Frame")
+chipsFrame.BackgroundTransparency = 1
+chipsFrame.Size = UDim2.fromOffset(698, 120)
+chipsFrame.Position = UDim2.new(0.5, -349, 0, 344)
+chipsFrame.Parent = shopWindow
+
+local CHIP_ORDER = { "Knight", "Archer", "Mage", "Paladin", "Necromancer" }
+local REEL_STEP = 160
+local REEL_TILE = 150
+local REEL_WINDOW = 700
+local WIN_INDEX = 33
+local TILE_COUNT = 44
+
+local spinning = false
+local lastPayload = nil
+
+local function ownedBy(payload, id)
+	if id == "Knight" then
+		return true
+	end
+	for _, ownedId in ipairs(payload.owned or {}) do
+		if ownedId == id then
+			return true
+		end
+	end
+	return false
+end
+
+local function buildChips(payload)
+	for _, child in ipairs(chipsFrame:GetChildren()) do
+		if child:IsA("TextButton") then
+			child:Destroy()
+		end
+	end
+
+	for index, id in ipairs(CHIP_ORDER) do
+		local def = ShopClasses.get(id)
+		local owned = ownedBy(payload, id)
+		local equipped = (payload.equipped or "Knight") == id
+
+		local chip = Instance.new("TextButton")
+		chip.Size = UDim2.fromOffset(130, 112)
+		chip.Position = UDim2.fromOffset((index - 1) * 142, 0)
+		chip.BackgroundColor3 = Color3.fromRGB(30, 25, 21)
+		chip.BackgroundTransparency = owned and 0.05 or 0.45
+		chip.Text = ""
+		chip.BorderSizePixel = 0
+		chip.Parent = chipsFrame
+		corner(chip, 10)
+		stroke(chip, def.color, equipped and 2.4 or 1)
+
+		local name = makeLabel(chip, def.name, UDim2.new(1, -12, 0, 24), UDim2.fromOffset(6, 8), 16, owned and def.color or MUTED, Enum.Font.Antique)
+		local rarity = makeLabel(chip, def.rarity, UDim2.new(1, -12, 0, 16), UDim2.fromOffset(6, 34), 10, MUTED)
+		local desc = makeLabel(chip, def.desc, UDim2.new(1, -16, 0, 46), UDim2.fromOffset(8, 52), 10, PARCHMENT)
+		desc.TextWrapped = true
+		desc.TextYAlignment = Enum.TextYAlignment.Top
+
+		local status = "LOCKED"
+		if equipped then
+			status = "EQUIPPED"
+		elseif owned then
+			status = "TAP TO EQUIP"
+		end
+		local statusLabel = makeLabel(chip, status, UDim2.new(1, -12, 0, 14), UDim2.new(0, 6, 1, -20), 10, equipped and GREEN or MUTED)
+
+		chip.Activated:Connect(function()
+			if owned and not equipped then
+				ShopEquip:FireServer(id)
+			end
+		end)
+	end
+end
+
+local function updateShop(payload)
+	lastPayload = payload
+	coinText.Text = "COINS " .. tostring(payload.coins or 0)
+	rollButton.Text = spinning and "SPINNING..." or ("ROLL  -  " .. tostring(payload.cost) .. " coins")
+	rollButton.BackgroundTransparency = ((payload.coins or 0) >= (payload.cost or 0)) and 0.1 or 0.5
+	buildChips(payload)
+end
+
+local function reelXFor(index)
+	return REEL_WINDOW / 2 - ((index - 1) * REEL_STEP + REEL_TILE / 2)
+end
+
+local function buildReel(winnerId)
+	for _, child in ipairs(reelRow:GetChildren()) do
+		if child:IsA("TextButton") then
+			child:Destroy()
+		end
+	end
+
+	local pattern = {}
+	for i = 1, TILE_COUNT do
+		pattern[i] = ShopClasses.rollable[((i - 1) % #ShopClasses.rollable) + 1]
+	end
+	pattern[WIN_INDEX] = winnerId
+
+	for i = 1, TILE_COUNT do
+		local def = ShopClasses.get(pattern[i])
+		if def then
+			local tile = Instance.new("TextButton")
+			tile.Size = UDim2.fromOffset(REEL_TILE, REEL_TILE)
+			tile.Position = UDim2.fromOffset((i - 1) * REEL_STEP, 0)
+			tile.BackgroundColor3 = Color3.fromRGB(26, 22, 19)
+			tile.BackgroundTransparency = 0.05
+			tile.Text = ""
+			tile.BorderSizePixel = 0
+			tile.Parent = reelRow
+			corner(tile, 10)
+			stroke(tile, def.color, 1.4)
+			makeLabel(tile, def.name, UDim2.new(1, -12, 0, 60), UDim2.fromOffset(6, 44), 16, def.color, Enum.Font.Antique)
+			makeLabel(tile, def.rarity, UDim2.new(1, -12, 0, 16), UDim2.new(0, 6, 1, -26), 10, MUTED)
+		end
+	end
+end
+
+local function spinTo(winnerId, onDone)
+	buildReel(winnerId)
+	local endX = reelXFor(WIN_INDEX)
+	local startX = endX - REEL_STEP * 12
+	reelRow.Position = UDim2.fromOffset(startX, 0)
+	spinning = true
+
+	local tween = TweenService:Create(reelRow, TweenInfo.new(2.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+		Position = UDim2.fromOffset(endX, 0),
+	})
+	tween.Completed:Connect(function()
+		spinning = false
+		if onDone then
+			onDone()
+		end
+	end)
+	tween:Play()
+end
+
+closeButton.Activated:Connect(function()
+	shopGui.Enabled = false
+	shopOpen = false
+end)
+
+rollButton.Activated:Connect(function()
+	if spinning then
+		return
+	end
+	ShopRoll:FireServer()
+end)
+
+ShopState.OnClientEvent:Connect(function(payload)
+	shopOpen = true
+	shopGui.Enabled = true
+	updateShop(payload)
+end)
+
+ShopResult.OnClientEvent:Connect(function(result)
+	if not result.ok then
+		resultLabel.Text = result.reason or "Not enough coins"
+		resultLabel.TextColor3 = RED
+		return
+	end
+
+	resultLabel.Text = "SPINNING..."
+	resultLabel.TextColor3 = PARCHMENT
+
+	spinTo(result.classId, function()
+		local def = ShopClasses.get(result.classId)
+		if result.isNew then
+			resultLabel.Text = "NEW CLASS: " .. string.upper(def.name)
+			resultLabel.TextColor3 = def.color
+		else
+			resultLabel.Text = string.upper(def.name) .. " (owned)  +" .. tostring(result.refund) .. " coins back"
+			resultLabel.TextColor3 = MUTED
+		end
+		updateShop(result.payload)
+	end)
+end)
+
+UserInputService.InputBegan:Connect(function(input)
+	if shopOpen and input.KeyCode == Enum.KeyCode.Escape then
+		shopGui.Enabled = false
+		shopOpen = false
 	end
 end)

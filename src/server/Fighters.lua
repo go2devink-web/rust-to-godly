@@ -5,6 +5,7 @@ local MarketplaceService = game:GetService("MarketplaceService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Upgrades = require(ReplicatedStorage:WaitForChild("Upgrades"))
+local Classes = require(ReplicatedStorage:WaitForChild("Classes"))
 local Swords = require(script.Parent.Swords)
 local Enemies = require(script.Parent.Enemies)
 
@@ -153,6 +154,9 @@ function Fighters.setup(player)
 		stats = newStats(),
 		tier = 1,
 		godly = false,
+		classId = "Knight",
+		classDamageMul = 1,
+		classCooldownMul = 1,
 		upgradeIds = {},
 		nextSwing = 0,
 		invulnUntil = 0,
@@ -212,8 +216,26 @@ function Fighters.remove(player)
 	fighters[player] = nil
 end
 
-function Fighters.setTier(player, tier)
+function Fighters.setClass(player, classDef)
 	local f = fighters[player]
+	if not f or not classDef then
+		return
+	end
+	f.classId = classDef.id
+	f.classDamageMul = classDef.damageMul or 1
+	f.classCooldownMul = 1 / (classDef.swingMul or 1)
+	f.stats.maxHp = classDef.hp or Config.PlayerMaxHP
+	f.stats.walkSpeed = classDef.speed or Config.PlayerWalkSpeed
+
+	local humanoid = getHumanoid(player)
+	if humanoid then
+		humanoid.MaxHealth = f.stats.maxHp
+		humanoid.Health = math.min(humanoid.Health, humanoid.MaxHealth)
+		humanoid.WalkSpeed = f.stats.walkSpeed
+	end
+end
+
+function Fighters.setTier(player, tier)	local f = fighters[player]
 	if not f then
 		return
 	end
@@ -376,7 +398,7 @@ function Fighters.swing(player, dir)
 	end
 
 	local sword = Fighters.swordFor(player)
-	f.nextSwing = now + sword.cooldown * f.stats.cooldownMul
+	f.nextSwing = now + sword.cooldown * f.stats.cooldownMul * (f.classCooldownMul or 1)
 
 	-- three-hit combo: left slash, right slash, overhead chop
 	if now > (f.comboExpire or 0) then
@@ -437,7 +459,7 @@ function Fighters.swing(player, dir)
 				local dist = flat.Magnitude
 				if dist <= range + enemy.hitRadius then
 					if dist < 0.5 or flat.Unit:Dot(flatRootLook) >= cosLimit then
-						local amount = sword.damage * f.stats.damageMul * damageMul
+						local amount = sword.damage * f.stats.damageMul * (f.classDamageMul or 1) * damageMul
 						if enemy.hp / enemy.maxHp <= 0.3 then
 							amount = amount * (1 + f.stats.executeBonus)
 						end
@@ -708,6 +730,13 @@ end
 function Fighters.resetAll()
 	for player, f in pairs(fighters) do
 		f.stats = newStats()
+		local classDef = f.classId and Classes.get(f.classId)
+		if classDef then
+			f.stats.maxHp = classDef.hp
+			f.stats.walkSpeed = classDef.speed
+			f.classDamageMul = classDef.damageMul
+			f.classCooldownMul = 1 / classDef.swingMul
+		end
 		f.upgradeIds = {}
 		f.tier = 1
 		f.nextSwing = 0

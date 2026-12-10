@@ -10,6 +10,7 @@ const nextRef = () => "RBX" + String(refCounter++);
 const FILES = {
   config: "src/shared/Config.lua",
   upgrades: "src/shared/Upgrades.lua",
+  classes: "src/shared/Classes.lua",
   world: "src/server/World.lua",
   enemies: "src/server/Enemies.lua",
   swords: "src/server/Swords.lua",
@@ -54,6 +55,7 @@ function serviceItem(className, name, children) {
 const replicatedStorage = serviceItem("ReplicatedStorage", "ReplicatedStorage", [
   scriptItem("ModuleScript", "Config", FILES.config),
   scriptItem("ModuleScript", "Upgrades", FILES.upgrades),
+  scriptItem("ModuleScript", "Classes", FILES.classes),
 ]);
 
 const serverScriptService = serviceItem("ServerScriptService", "ServerScriptService", [

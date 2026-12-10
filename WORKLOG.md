@@ -141,3 +141,17 @@ being covered by the browser during checks, so only successful place loading is 
   new total.
 - HUD shows the saved balance under the HP panel.
 - Next: lobby shop panel + the left-to-right spinning gacha reel, then real classes.
+
+## 2026-12-10 — class chest with a spinning reel
+
+- Physical chest near the spawn pad with a ProximityPrompt ("Open / Class Chest").
+- Classes.lua (shared): Knight (free starter), Archer (uncommon, 40%), Mage (rare, 30%),
+  Paladin (epic, 20%), Necromancer (legendary, 10%). Each sets HP, walk speed, damage and
+  swing-speed multipliers.
+- Chest UI: Blox-Fruits style horizontal reel of class cards. The server picks the class
+  first, then the client animates the strip (Quint ease out, 2.4s) so it lands on the
+  winning card. Duplicates refund 25 coins. Odds are printed in the panel.
+- Equip any owned class from the panel; the choice saves and is applied every run through
+  Fighters.setClass.
+- New players start with 150 coins (two rolls).
+- Coins save to a DataStore, with a session-only fallback when API services are off.

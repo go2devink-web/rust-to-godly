@@ -45,8 +45,24 @@ use your abilities, and tapping the world also swings.
 - If you die you revive at the spawn point after 4 seconds. The run only ends in victory,
   so it is friendly to new players.
 
-## The Godly Sword (300 Robux)
+## The Class Chest (coins)
 
+Beating the boss awards **120 coins**, saved to your account. There is a chest near the spawn
+pad - walk up to it and press **E** (or tap the prompt) to open the class reel.
+
+- A roll costs **75 coins** and spins a left-to-right reel that lands on a class.
+- Odds are shown in the panel: Archer 40%, Mage 30%, Paladin 20%, Necromancer 10%.
+- A class you already own pays back **25 coins**, so repeats are not a total loss.
+- Any owned class can be equipped from the panel; your choice saves and applies to the
+  next run (health, walk speed, damage and swing speed).
+- **Knight** is free and always owned.
+- A new player starts with 150 coins, enough for two rolls.
+
+Coins persist through a DataStore. In Studio that needs
+**Game Settings -> Security -> Enable Studio Access to API Services**; without it the
+wallet still works but forgets between sessions.
+
+## The Godly Sword (300 Robux)
 The Godly Sword is a Roblox **game pass**. Roblox does not let a place file create a game
 pass by itself, so there are two one-time steps:
 

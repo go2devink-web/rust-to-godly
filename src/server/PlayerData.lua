@@ -14,7 +14,7 @@ local cache = {}
 
 local function blank()
 	return {
-		coins = 0,
+		coins = 150, -- welcome purse, enough for two rolls
 		owned = {},
 		class = "Knight",
 	}

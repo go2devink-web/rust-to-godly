@@ -1,13 +1,13 @@
 <roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
-<Item class="Workspace" referent="RBX34">
+<Item class="Workspace" referent="RBX35">
 <Properties>
 <string name="Name">Workspace</string>
 </Properties>
-<Item class="Folder" referent="RBX32">
+<Item class="Folder" referent="RBX33">
 <Properties>
 <string name="Name">ArenaPreview</string>
 </Properties>
-<Item class="Part" referent="RBX13">
+<Item class="Part" referent="RBX14">
 <Properties>
 <string name="Name">Courtyard</string>
 <bool name="Anchored">true</bool>
@@ -16,7 +16,7 @@
 <Color3uint8 name="Color3uint8">5396572</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX14">
+<Item class="Part" referent="RBX15">
 <Properties>
 <string name="Name">Wall</string>
 <bool name="Anchored">true</bool>
@@ -25,7 +25,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX15">
+<Item class="Part" referent="RBX16">
 <Properties>
 <string name="Name">Wall</string>
 <bool name="Anchored">true</bool>
@@ -34,7 +34,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX16">
+<Item class="Part" referent="RBX17">
 <Properties>
 <string name="Name">Wall</string>
 <bool name="Anchored">true</bool>
@@ -43,7 +43,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX17">
+<Item class="Part" referent="RBX18">
 <Properties>
 <string name="Name">Wall</string>
 <bool name="Anchored">true</bool>
@@ -52,7 +52,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX18">
+<Item class="Part" referent="RBX19">
 <Properties>
 <string name="Name">Tower</string>
 <bool name="Anchored">true</bool>
@@ -61,7 +61,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX19">
+<Item class="Part" referent="RBX20">
 <Properties>
 <string name="Name">Tower</string>
 <bool name="Anchored">true</bool>
@@ -70,7 +70,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX20">
+<Item class="Part" referent="RBX21">
 <Properties>
 <string name="Name">Tower</string>
 <bool name="Anchored">true</bool>
@@ -79,7 +79,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX21">
+<Item class="Part" referent="RBX22">
 <Properties>
 <string name="Name">Tower</string>
 <bool name="Anchored">true</bool>
@@ -88,7 +88,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX22">
+<Item class="Part" referent="RBX23">
 <Properties>
 <string name="Name">Gate</string>
 <bool name="Anchored">true</bool>
@@ -98,7 +98,7 @@
 <float name="Transparency">0.15</float>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX23">
+<Item class="Part" referent="RBX24">
 <Properties>
 <string name="Name">Gate</string>
 <bool name="Anchored">true</bool>
@@ -108,7 +108,7 @@
 <float name="Transparency">0.15</float>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX24">
+<Item class="Part" referent="RBX25">
 <Properties>
 <string name="Name">Gate</string>
 <bool name="Anchored">true</bool>
@@ -118,7 +118,7 @@
 <float name="Transparency">0.15</float>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX25">
+<Item class="Part" referent="RBX26">
 <Properties>
 <string name="Name">Gate</string>
 <bool name="Anchored">true</bool>
@@ -128,7 +128,7 @@
 <float name="Transparency">0.15</float>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX26">
+<Item class="Part" referent="RBX27">
 <Properties>
 <string name="Name">Pillar</string>
 <bool name="Anchored">true</bool>
@@ -137,7 +137,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX27">
+<Item class="Part" referent="RBX28">
 <Properties>
 <string name="Name">Pillar</string>
 <bool name="Anchored">true</bool>
@@ -146,7 +146,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX28">
+<Item class="Part" referent="RBX29">
 <Properties>
 <string name="Name">Pillar</string>
 <bool name="Anchored">true</bool>
@@ -155,7 +155,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX29">
+<Item class="Part" referent="RBX30">
 <Properties>
 <string name="Name">Pillar</string>
 <bool name="Anchored">true</bool>
@@ -164,7 +164,7 @@
 <Color3uint8 name="Color3uint8">6318188</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX30">
+<Item class="Part" referent="RBX31">
 <Properties>
 <string name="Name">Brazier</string>
 <bool name="Anchored">true</bool>
@@ -173,7 +173,7 @@
 <Color3uint8 name="Color3uint8">2106408</Color3uint8>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX31">
+<Item class="Part" referent="RBX32">
 <Properties>
 <string name="Name">SpawnPad</string>
 <bool name="Anchored">true</bool>
@@ -183,7 +183,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Camera" referent="RBX33">
+<Item class="Camera" referent="RBX34">
 <Properties>
 <string name="Name">Camera</string>
 <float name="FieldOfView">68</float>
@@ -191,13 +191,13 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Lighting" referent="RBX35">
+<Item class="Lighting" referent="RBX36">
 <Properties>
 <string name="Name">Lighting</string>
 </Properties>
 
 </Item>
-<Item class="ReplicatedStorage" referent="RBX2">
+<Item class="ReplicatedStorage" referent="RBX3">
 <Properties>
 <string name="Name">ReplicatedStorage</string>
 </Properties>
@@ -474,12 +474,121 @@ return Upgrades
 ]]></ProtectedString>
 </Properties>
 </Item>
+<Item class="ModuleScript" referent="RBX2">
+<Properties>
+<string name="Name">Classes</string>
+<ProtectedString name="Source"><![CDATA[-- Class definitions shared by server (stats, rolls) and client (the chest UI).
+local Classes = {}
+
+Classes.rollCost = 75
+Classes.duplicateRefund = 25
+
+Classes.list = {
+	Knight = {
+		id = "Knight",
+		name = "Knight",
+		rarity = "Starter",
+		color = Color3.fromRGB(214, 202, 176),
+		desc = "Balanced sword fighter. Always owned.",
+		hp = 1000,
+		speed = 20,
+		damageMul = 1,
+		swingMul = 1,
+	},
+	Archer = {
+		id = "Archer",
+		name = "Archer",
+		rarity = "Uncommon",
+		color = Color3.fromRGB(120, 220, 140),
+		desc = "Light and quick. Faster swings, less health.",
+		hp = 850,
+		speed = 24,
+		damageMul = 0.9,
+		swingMul = 1.25,
+		weight = 40,
+	},
+	Mage = {
+		id = "Mage",
+		name = "Mage",
+		rarity = "Rare",
+		color = Color3.fromRGB(140, 170, 255),
+		desc = "Heavy hits, slow hands. Extra health.",
+		hp = 1250,
+		speed = 17,
+		damageMul = 1.3,
+		swingMul = 0.85,
+		weight = 30,
+	},
+	Paladin = {
+		id = "Paladin",
+		name = "Paladin",
+		rarity = "Epic",
+		color = Color3.fromRGB(255, 215, 120),
+		desc = "Armoured and steady. The biggest health pool.",
+		hp = 1400,
+		speed = 18,
+		damageMul = 1.05,
+		swingMul = 0.95,
+		weight = 20,
+	},
+	Necromancer = {
+		id = "Necromancer",
+		name = "Necromancer",
+		rarity = "Legendary",
+		color = Color3.fromRGB(200, 120, 255),
+		desc = "Glass cannon. Highest damage in the keep.",
+		hp = 1050,
+		speed = 21,
+		damageMul = 1.45,
+		swingMul = 1.05,
+		weight = 10,
+	},
+}
+
+-- Everything the chest can roll (Knight is the free starter).
+Classes.rollable = { "Archer", "Mage", "Paladin", "Necromancer" }
+
+function Classes.get(id)
+	return Classes.list[id]
+end
+
+function Classes.roll(rng)
+	local total = 0
+	for _, id in ipairs(Classes.rollable) do
+		total = total + Classes.list[id].weight
+	end
+
+	local pick = rng:NextNumber() * total
+	local running = 0
+	for _, id in ipairs(Classes.rollable) do
+		running = running + Classes.list[id].weight
+		if pick <= running then
+			return Classes.list[id]
+		end
+	end
+
+	return Classes.list[Classes.rollable[#Classes.rollable]]
+end
+
+function Classes.oddsText()
+	local parts = {}
+	for _, id in ipairs(Classes.rollable) do
+		local def = Classes.list[id]
+		parts[#parts + 1] = def.name .. " " .. def.weight .. "%"
+	end
+	return table.concat(parts, "   -   ")
+end
+
+return Classes
+]]></ProtectedString>
+</Properties>
 </Item>
-<Item class="ServerScriptService" referent="RBX9">
+</Item>
+<Item class="ServerScriptService" referent="RBX10">
 <Properties>
 <string name="Name">ServerScriptService</string>
 </Properties>
-<Item class="Script" referent="RBX3">
+<Item class="Script" referent="RBX4">
 <Properties>
 <string name="Name">Game</string>
 <ProtectedString name="Source"><![CDATA[-- RUST TO GODLY - run flow: lobby, 5 rooms, upgrades, boss, victory, repeat.
@@ -494,6 +603,7 @@ local Enemies = require(script.Parent.Enemies)
 local Swords = require(script.Parent.Swords)
 local Fighters = require(script.Parent.Fighters)
 local PlayerData = require(script.Parent.PlayerData)
+local Classes = require(ReplicatedStorage:WaitForChild("Classes"))
 
 Players.CharacterAutoLoads = false
 
@@ -517,6 +627,10 @@ local State = makeRemote("State")
 local Toast = makeRemote("Toast")
 local Flash = makeRemote("Flash")
 local Cards = makeRemote("Cards")
+local ShopState = makeRemote("ShopState")
+local ShopRoll = makeRemote("ShopRoll")
+local ShopResult = makeRemote("ShopResult")
+local ShopEquip = makeRemote("ShopEquip")
 
 Fighters.init({ Flash = Flash, Toast = Toast })
 
@@ -789,6 +903,13 @@ local function joinPlayer(player)
 	if fighter and room > 0 and not fighter.godly then
 		fighter.tier = Config.RoomSwordTier[room] or 1
 	end
+	local data = PlayerData.get(player)
+	if data and data.class then
+		local def = Classes.get(data.class)
+		if def then
+			Fighters.setClass(player, def)
+		end
+	end
 	State:FireClient(player, stateFor(player))
 end
 
@@ -866,8 +987,82 @@ Pick.OnServerEvent:Connect(function(player, id)
 	end
 end)
 
-local stateClock = 0
+-- ---------------------------- class chest ----------------------------
+local function shopPayload(player)
+	local data = PlayerData.get(player) or { coins = 0, owned = {}, class = "Knight" }
+	return {
+		coins = data.coins or 0,
+		owned = data.owned or {},
+		equipped = data.class or "Knight",
+		cost = Classes.rollCost,
+		refund = Classes.duplicateRefund,
+	}
+end
 
+if arena.chestPrompt then
+	arena.chestPrompt.Triggered:Connect(function(player)
+		ShopState:FireClient(player, shopPayload(player))
+	end)
+end
+
+ShopRoll.OnServerEvent:Connect(function(player)
+	local data = PlayerData.get(player)
+	if not data then
+		return
+	end
+	if phase == "Fight" then
+		Toast:FireClient(player, "The chest is sealed during a fight")
+		return
+	end
+	if (data.coins or 0) < Classes.rollCost then
+		ShopResult:FireClient(player, { ok = false, reason = "Not enough coins" })
+		return
+	end
+
+	data.coins = data.coins - Classes.rollCost
+	local picked = Classes.roll(rng)
+	local isNew = not PlayerData.owns(player, picked.id)
+	local refund = 0
+	if isNew then
+		PlayerData.grant(player, picked.id)
+	else
+		refund = Classes.duplicateRefund
+		data.coins = data.coins + refund
+	end
+	PlayerData.save(player)
+
+	ShopResult:FireClient(player, {
+		ok = true,
+		classId = picked.id,
+		isNew = isNew,
+		refund = refund,
+		payload = shopPayload(player),
+	})
+end)
+
+ShopEquip.OnServerEvent:Connect(function(player, classId)
+	if typeof(classId) ~= "string" then
+		return
+	end
+	local data = PlayerData.get(player)
+	if not data then
+		return
+	end
+	if classId ~= "Knight" and not PlayerData.owns(player, classId) then
+		return
+	end
+	local def = Classes.get(classId)
+	if not def then
+		return
+	end
+	data.class = classId
+	PlayerData.save(player)
+	Fighters.setClass(player, def)
+	ShopState:FireClient(player, shopPayload(player))
+	Toast:FireClient(player, "Class equipped: " .. def.name)
+end)
+
+local stateClock = 0
 RunService.Heartbeat:Connect(function(dt)
 	dt = math.min(dt, 0.2)
 
@@ -931,7 +1126,7 @@ startLobby()
 ]]></ProtectedString>
 </Properties>
 </Item>
-<Item class="ModuleScript" referent="RBX4">
+<Item class="ModuleScript" referent="RBX5">
 <Properties>
 <string name="Name">World</string>
 <ProtectedString name="Source"><![CDATA[-- Builds the medieval keep courtyard: stone floor, walls, corner towers,
@@ -1261,6 +1456,63 @@ local function buildSpawnPad(folder)
 	spawn.Parent = folder
 end
 
+local function buildChest(folder)
+	local base = newPart({
+		Name = "ChestBase",
+		Size = Vector3.new(4, 2.2, 3),
+		Position = Vector3.new(18, 1.5, 66),
+		Color = Color3.fromRGB(92, 64, 42),
+		Material = Enum.Material.Wood,
+	})
+	base.Parent = folder
+
+	local lid = newPart({
+		Name = "ChestLid",
+		Size = Vector3.new(4.2, 0.9, 3.2),
+		Position = Vector3.new(18, 3.05, 66),
+		Color = Color3.fromRGB(104, 72, 46),
+		Material = Enum.Material.Wood,
+	})
+	lid.Parent = folder
+
+	for _, offset in ipairs({ -0.9, 0.9 }) do
+		local band = newPart({
+			Name = "ChestBand",
+			Size = Vector3.new(0.25, 2.3, 3.15),
+			Position = Vector3.new(18 + offset, 1.65, 66),
+			Color = Color3.fromRGB(232, 190, 96),
+			Material = Enum.Material.Metal,
+		})
+		band.Parent = folder
+	end
+
+	local lock = newPart({
+		Name = "ChestLock",
+		Size = Vector3.new(0.9, 0.9, 0.3),
+		Position = Vector3.new(18, 2.3, 64.45),
+		Color = Color3.fromRGB(255, 215, 120),
+		Material = Enum.Material.Neon,
+		Transparency = 0.15,
+	})
+	lock.Parent = folder
+
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(255, 215, 120)
+	light.Range = 26
+	light.Brightness = 1.8
+	light.Parent = lock
+
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Open"
+	prompt.ObjectText = "Class Chest"
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 9
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = base
+
+	return prompt
+end
+
 function World.build()
 	local preview = workspace:FindFirstChild("ArenaPreview")
 	if preview then
@@ -1284,9 +1536,11 @@ function World.build()
 	buildTorches(arena)
 	buildDais(arena)
 	buildSpawnPad(arena)
+	local chestPrompt = buildChest(arena)
 
 	return {
 		folder = arena,
+		chestPrompt = chestPrompt,
 		spawnCFrame = CFrame.new(Config.PlayerSpawn),
 	}
 end
@@ -1336,7 +1590,7 @@ return World
 ]]></ProtectedString>
 </Properties>
 </Item>
-<Item class="ModuleScript" referent="RBX5">
+<Item class="ModuleScript" referent="RBX6">
 <Properties>
 <string name="Name">Enemies</string>
 <ProtectedString name="Source"><![CDATA[-- Medieval enemies built as proper R15-style humanoid rigs: LowerTorso, UpperTorso,
@@ -2312,7 +2566,7 @@ return Enemies
 ]]></ProtectedString>
 </Properties>
 </Item>
-<Item class="ModuleScript" referent="RBX6">
+<Item class="ModuleScript" referent="RBX7">
 <Properties>
 <string name="Name">Swords</string>
 <ProtectedString name="Source"><![CDATA[-- Builds the sword the player carries (blade, guard, grip, pommel, glow) and swings it.
@@ -2571,7 +2825,7 @@ return Swords
 ]]></ProtectedString>
 </Properties>
 </Item>
-<Item class="ModuleScript" referent="RBX7">
+<Item class="ModuleScript" referent="RBX8">
 <Properties>
 <string name="Name">Fighters</string>
 <ProtectedString name="Source"><![CDATA[-- One "fighter" per player: stats, sword, swing, dash, spin, slam, rally.
@@ -2581,6 +2835,7 @@ local MarketplaceService = game:GetService("MarketplaceService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Upgrades = require(ReplicatedStorage:WaitForChild("Upgrades"))
+local Classes = require(ReplicatedStorage:WaitForChild("Classes"))
 local Swords = require(script.Parent.Swords)
 local Enemies = require(script.Parent.Enemies)
 
@@ -2729,6 +2984,9 @@ function Fighters.setup(player)
 		stats = newStats(),
 		tier = 1,
 		godly = false,
+		classId = "Knight",
+		classDamageMul = 1,
+		classCooldownMul = 1,
 		upgradeIds = {},
 		nextSwing = 0,
 		invulnUntil = 0,
@@ -2788,8 +3046,26 @@ function Fighters.remove(player)
 	fighters[player] = nil
 end
 
-function Fighters.setTier(player, tier)
+function Fighters.setClass(player, classDef)
 	local f = fighters[player]
+	if not f or not classDef then
+		return
+	end
+	f.classId = classDef.id
+	f.classDamageMul = classDef.damageMul or 1
+	f.classCooldownMul = 1 / (classDef.swingMul or 1)
+	f.stats.maxHp = classDef.hp or Config.PlayerMaxHP
+	f.stats.walkSpeed = classDef.speed or Config.PlayerWalkSpeed
+
+	local humanoid = getHumanoid(player)
+	if humanoid then
+		humanoid.MaxHealth = f.stats.maxHp
+		humanoid.Health = math.min(humanoid.Health, humanoid.MaxHealth)
+		humanoid.WalkSpeed = f.stats.walkSpeed
+	end
+end
+
+function Fighters.setTier(player, tier)	local f = fighters[player]
 	if not f then
 		return
 	end
@@ -2952,7 +3228,7 @@ function Fighters.swing(player, dir)
 	end
 
 	local sword = Fighters.swordFor(player)
-	f.nextSwing = now + sword.cooldown * f.stats.cooldownMul
+	f.nextSwing = now + sword.cooldown * f.stats.cooldownMul * (f.classCooldownMul or 1)
 
 	-- three-hit combo: left slash, right slash, overhead chop
 	if now > (f.comboExpire or 0) then
@@ -3013,7 +3289,7 @@ function Fighters.swing(player, dir)
 				local dist = flat.Magnitude
 				if dist <= range + enemy.hitRadius then
 					if dist < 0.5 or flat.Unit:Dot(flatRootLook) >= cosLimit then
-						local amount = sword.damage * f.stats.damageMul * damageMul
+						local amount = sword.damage * f.stats.damageMul * (f.classDamageMul or 1) * damageMul
 						if enemy.hp / enemy.maxHp <= 0.3 then
 							amount = amount * (1 + f.stats.executeBonus)
 						end
@@ -3284,6 +3560,13 @@ end
 function Fighters.resetAll()
 	for player, f in pairs(fighters) do
 		f.stats = newStats()
+		local classDef = f.classId and Classes.get(f.classId)
+		if classDef then
+			f.stats.maxHp = classDef.hp
+			f.stats.walkSpeed = classDef.speed
+			f.classDamageMul = classDef.damageMul
+			f.classCooldownMul = 1 / classDef.swingMul
+		end
 		f.upgradeIds = {}
 		f.tier = 1
 		f.nextSwing = 0
@@ -3356,7 +3639,7 @@ return Fighters
 ]]></ProtectedString>
 </Properties>
 </Item>
-<Item class="ModuleScript" referent="RBX8">
+<Item class="ModuleScript" referent="RBX9">
 <Properties>
 <string name="Name">PlayerData</string>
 <ProtectedString name="Source"><![CDATA[-- Per-player saved data: coins, unlocked items, chosen class.
@@ -3375,7 +3658,7 @@ local cache = {}
 
 local function blank()
 	return {
-		coins = 0,
+		coins = 150, -- welcome purse, enough for two rolls
 		owned = {},
 		class = "Knight",
 	}
@@ -3470,15 +3753,15 @@ return PlayerData
 </Properties>
 </Item>
 </Item>
-<Item class="StarterPlayer" referent="RBX12">
+<Item class="StarterPlayer" referent="RBX13">
 <Properties>
 <string name="Name">StarterPlayer</string>
 </Properties>
-<Item class="StarterPlayerScripts" referent="RBX11">
+<Item class="StarterPlayerScripts" referent="RBX12">
 <Properties>
 <string name="Name">StarterPlayerScripts</string>
 </Properties>
-<Item class="LocalScript" referent="RBX10">
+<Item class="LocalScript" referent="RBX11">
 <Properties>
 <string name="Name">Hud</string>
 <ProtectedString name="Source"><![CDATA[-- RUST TO GODLY - HUD, crosshair, ability buttons, upgrade cards, input.
@@ -3930,11 +4213,12 @@ StateRemote.OnClientEvent:Connect(function(state)
 	end
 end)
 
+local shopOpen = false
 local holdFire = false
 local lastFire = 0
 
 UserInputService.InputBegan:Connect(function(input, processed)
-	if processed then
+	if processed or shopOpen then
 		return
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -3963,7 +4247,7 @@ UserInputService.InputEnded:Connect(function(input)
 end)
 
 UserInputService.TouchTapInWorld:Connect(function(position, processed)
-	if processed or cardsVisible then
+	if processed or cardsVisible or shopOpen then
 		return
 	end
 	Action:FireServer("swing", nil)
@@ -3988,7 +4272,7 @@ RunService.RenderStepped:Connect(function(dt)
 	crosshair.Position = UDim2.fromOffset(location.X, location.Y)
 
 	local now = os.clock()
-	if holdFire and not cardsVisible and now - lastFire > 0.07 then
+	if holdFire and not cardsVisible and not shopOpen and now - lastFire > 0.07 then
 		lastFire = now
 		Action:FireServer("swing", aimDir())
 	end
@@ -4006,6 +4290,260 @@ RunService.RenderStepped:Connect(function(dt)
 				entry.button.BackgroundTransparency = 0.15
 			end
 		end
+	end
+end)
+
+-- ================================ CLASS CHEST ================================
+local ShopClasses = require(ReplicatedStorage:WaitForChild("Classes"))
+local ShopState = remotes:WaitForChild("ShopState")
+local ShopRoll = remotes:WaitForChild("ShopRoll")
+local ShopResult = remotes:WaitForChild("ShopResult")
+local ShopEquip = remotes:WaitForChild("ShopEquip")
+
+local shopGui = Instance.new("ScreenGui")
+shopGui.Name = "RustToGodlyShop"
+shopGui.ResetOnSpawn = false
+shopGui.IgnoreGuiInset = true
+shopGui.DisplayOrder = 45
+shopGui.Enabled = false
+shopGui.Parent = playerGui
+
+local shopBackdrop = makeFrame(shopGui, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), Color3.fromRGB(8, 6, 5), 0.3)
+shopBackdrop.Active = true
+
+local shopWindow = makeFrame(shopBackdrop, UDim2.fromOffset(760, 540), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
+shopWindow.AnchorPoint = Vector2.new(0.5, 0.5)
+stroke(shopWindow, GOLD, 1.6)
+
+makeLabel(shopWindow, "CLASS CHEST", UDim2.new(1, -60, 0, 34), UDim2.fromOffset(20, 12), 28, GOLD, Enum.Font.Antique)
+
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.fromOffset(34, 34)
+closeButton.Position = UDim2.new(1, -46, 0, 12)
+closeButton.BackgroundColor3 = Color3.fromRGB(48, 34, 30)
+closeButton.Text = "X"
+closeButton.TextColor3 = PARCHMENT
+closeButton.Font = Enum.Font.GothamBold
+closeButton.TextSize = 16
+closeButton.BorderSizePixel = 0
+closeButton.Parent = shopWindow
+corner(closeButton, 8)
+
+local reelWindow = makeFrame(shopWindow, UDim2.fromOffset(700, 150), UDim2.new(0.5, 0, 0, 62), Color3.fromRGB(14, 12, 10), 0.05, 10)
+reelWindow.AnchorPoint = Vector2.new(0.5, 0)
+reelWindow.ClipsDescendants = true
+
+local reelRow = Instance.new("Frame")
+reelRow.Name = "ReelRow"
+reelRow.BackgroundTransparency = 1
+reelRow.Size = UDim2.fromOffset(7600, 150)
+reelRow.Position = UDim2.fromOffset(0, 0)
+reelRow.Parent = reelWindow
+
+local highlight = makeFrame(reelWindow, UDim2.fromOffset(154, 150), UDim2.fromOffset(273, 0), GOLD, 1, 8)
+stroke(highlight, GOLD, 2)
+
+local resultLabel = makeLabel(shopWindow, "Pull the lever for a class", UDim2.new(1, -40, 0, 28), UDim2.new(0, 20, 0, 220), 18, PARCHMENT, Enum.Font.Antique)
+local oddsLabel = makeLabel(shopWindow, ShopClasses.oddsText(), UDim2.new(1, -40, 0, 16), UDim2.new(0, 20, 0, 250), 11, MUTED)
+
+local rollButton = Instance.new("TextButton")
+rollButton.Size = UDim2.fromOffset(250, 52)
+rollButton.Position = UDim2.new(0.5, -125, 0, 276)
+rollButton.BackgroundColor3 = Color3.fromRGB(58, 44, 28)
+rollButton.BackgroundTransparency = 0.1
+rollButton.Text = "ROLL"
+rollButton.TextColor3 = GOLD
+rollButton.Font = Enum.Font.Antique
+rollButton.TextSize = 22
+rollButton.BorderSizePixel = 0
+rollButton.Parent = shopWindow
+corner(rollButton, 10)
+stroke(rollButton, GOLD, 1.6)
+
+local coinText = makeLabel(shopWindow, "COINS 0", UDim2.fromOffset(160, 24), UDim2.new(0.5, 140, 0, 290), 14, GOLD, Enum.Font.GothamBold)
+coinText.TextXAlignment = Enum.TextXAlignment.Left
+
+local chipsFrame = Instance.new("Frame")
+chipsFrame.BackgroundTransparency = 1
+chipsFrame.Size = UDim2.fromOffset(698, 120)
+chipsFrame.Position = UDim2.new(0.5, -349, 0, 344)
+chipsFrame.Parent = shopWindow
+
+local CHIP_ORDER = { "Knight", "Archer", "Mage", "Paladin", "Necromancer" }
+local REEL_STEP = 160
+local REEL_TILE = 150
+local REEL_WINDOW = 700
+local WIN_INDEX = 33
+local TILE_COUNT = 44
+
+local spinning = false
+local lastPayload = nil
+
+local function ownedBy(payload, id)
+	if id == "Knight" then
+		return true
+	end
+	for _, ownedId in ipairs(payload.owned or {}) do
+		if ownedId == id then
+			return true
+		end
+	end
+	return false
+end
+
+local function buildChips(payload)
+	for _, child in ipairs(chipsFrame:GetChildren()) do
+		if child:IsA("TextButton") then
+			child:Destroy()
+		end
+	end
+
+	for index, id in ipairs(CHIP_ORDER) do
+		local def = ShopClasses.get(id)
+		local owned = ownedBy(payload, id)
+		local equipped = (payload.equipped or "Knight") == id
+
+		local chip = Instance.new("TextButton")
+		chip.Size = UDim2.fromOffset(130, 112)
+		chip.Position = UDim2.fromOffset((index - 1) * 142, 0)
+		chip.BackgroundColor3 = Color3.fromRGB(30, 25, 21)
+		chip.BackgroundTransparency = owned and 0.05 or 0.45
+		chip.Text = ""
+		chip.BorderSizePixel = 0
+		chip.Parent = chipsFrame
+		corner(chip, 10)
+		stroke(chip, def.color, equipped and 2.4 or 1)
+
+		local name = makeLabel(chip, def.name, UDim2.new(1, -12, 0, 24), UDim2.fromOffset(6, 8), 16, owned and def.color or MUTED, Enum.Font.Antique)
+		local rarity = makeLabel(chip, def.rarity, UDim2.new(1, -12, 0, 16), UDim2.fromOffset(6, 34), 10, MUTED)
+		local desc = makeLabel(chip, def.desc, UDim2.new(1, -16, 0, 46), UDim2.fromOffset(8, 52), 10, PARCHMENT)
+		desc.TextWrapped = true
+		desc.TextYAlignment = Enum.TextYAlignment.Top
+
+		local status = "LOCKED"
+		if equipped then
+			status = "EQUIPPED"
+		elseif owned then
+			status = "TAP TO EQUIP"
+		end
+		local statusLabel = makeLabel(chip, status, UDim2.new(1, -12, 0, 14), UDim2.new(0, 6, 1, -20), 10, equipped and GREEN or MUTED)
+
+		chip.Activated:Connect(function()
+			if owned and not equipped then
+				ShopEquip:FireServer(id)
+			end
+		end)
+	end
+end
+
+local function updateShop(payload)
+	lastPayload = payload
+	coinText.Text = "COINS " .. tostring(payload.coins or 0)
+	rollButton.Text = spinning and "SPINNING..." or ("ROLL  -  " .. tostring(payload.cost) .. " coins")
+	rollButton.BackgroundTransparency = ((payload.coins or 0) >= (payload.cost or 0)) and 0.1 or 0.5
+	buildChips(payload)
+end
+
+local function reelXFor(index)
+	return REEL_WINDOW / 2 - ((index - 1) * REEL_STEP + REEL_TILE / 2)
+end
+
+local function buildReel(winnerId)
+	for _, child in ipairs(reelRow:GetChildren()) do
+		if child:IsA("TextButton") then
+			child:Destroy()
+		end
+	end
+
+	local pattern = {}
+	for i = 1, TILE_COUNT do
+		pattern[i] = ShopClasses.rollable[((i - 1) % #ShopClasses.rollable) + 1]
+	end
+	pattern[WIN_INDEX] = winnerId
+
+	for i = 1, TILE_COUNT do
+		local def = ShopClasses.get(pattern[i])
+		if def then
+			local tile = Instance.new("TextButton")
+			tile.Size = UDim2.fromOffset(REEL_TILE, REEL_TILE)
+			tile.Position = UDim2.fromOffset((i - 1) * REEL_STEP, 0)
+			tile.BackgroundColor3 = Color3.fromRGB(26, 22, 19)
+			tile.BackgroundTransparency = 0.05
+			tile.Text = ""
+			tile.BorderSizePixel = 0
+			tile.Parent = reelRow
+			corner(tile, 10)
+			stroke(tile, def.color, 1.4)
+			makeLabel(tile, def.name, UDim2.new(1, -12, 0, 60), UDim2.fromOffset(6, 44), 16, def.color, Enum.Font.Antique)
+			makeLabel(tile, def.rarity, UDim2.new(1, -12, 0, 16), UDim2.new(0, 6, 1, -26), 10, MUTED)
+		end
+	end
+end
+
+local function spinTo(winnerId, onDone)
+	buildReel(winnerId)
+	local endX = reelXFor(WIN_INDEX)
+	local startX = endX - REEL_STEP * 12
+	reelRow.Position = UDim2.fromOffset(startX, 0)
+	spinning = true
+
+	local tween = TweenService:Create(reelRow, TweenInfo.new(2.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+		Position = UDim2.fromOffset(endX, 0),
+	})
+	tween.Completed:Connect(function()
+		spinning = false
+		if onDone then
+			onDone()
+		end
+	end)
+	tween:Play()
+end
+
+closeButton.Activated:Connect(function()
+	shopGui.Enabled = false
+	shopOpen = false
+end)
+
+rollButton.Activated:Connect(function()
+	if spinning then
+		return
+	end
+	ShopRoll:FireServer()
+end)
+
+ShopState.OnClientEvent:Connect(function(payload)
+	shopOpen = true
+	shopGui.Enabled = true
+	updateShop(payload)
+end)
+
+ShopResult.OnClientEvent:Connect(function(result)
+	if not result.ok then
+		resultLabel.Text = result.reason or "Not enough coins"
+		resultLabel.TextColor3 = RED
+		return
+	end
+
+	resultLabel.Text = "SPINNING..."
+	resultLabel.TextColor3 = PARCHMENT
+
+	spinTo(result.classId, function()
+		local def = ShopClasses.get(result.classId)
+		if result.isNew then
+			resultLabel.Text = "NEW CLASS: " .. string.upper(def.name)
+			resultLabel.TextColor3 = def.color
+		else
+			resultLabel.Text = string.upper(def.name) .. " (owned)  +" .. tostring(result.refund) .. " coins back"
+			resultLabel.TextColor3 = MUTED
+		end
+		updateShop(result.payload)
+	end)
+end)
+
+UserInputService.InputBegan:Connect(function(input)
+	if shopOpen and input.KeyCode == Enum.KeyCode.Escape then
+		shopGui.Enabled = false
+		shopOpen = false
 	end
 end)
 ]]></ProtectedString>
