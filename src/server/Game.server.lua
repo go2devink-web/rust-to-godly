@@ -46,6 +46,7 @@ local ShopEquip = makeRemote("ShopEquip")
 local BuySword = makeRemote("BuySword")
 local BuyArmor = makeRemote("BuyArmor")
 local SelectDungeon = makeRemote("SelectDungeon")
+local BuyPass = makeRemote("BuyPass")
 
 Fighters.init({ Flash = Flash, Toast = Toast })
 
@@ -171,6 +172,7 @@ local function stateFor(player)
 		tier = Fighters.tierFor(player),
 		armorTier = fighter and (fighter.armorTier or 0) or 0,
 		combo = Fighters.combo(player),
+		godly = fighter and fighter.godly or false,
 		dungeon = currentDungeon,
 		cleared = (PlayerData.get(player) and PlayerData.get(player).cleared) or {},
 		alive = Fighters.aliveCount(),
@@ -680,6 +682,57 @@ BuySword.OnServerEvent:Connect(function(player, tier)
 	Toast:FireClient(player, Config.swordForTier(tier).name .. " bought!")
 end)
 
+-- ---------------------------------------------------------------- game pass
+-- The Godly Bundle is one pass that hands over the Godly Sword and max armor.
+-- Until Config.GodlyGamePassID is a real pass id it explains itself instead of failing.
+local function grantGodly(player)
+	if Fighters.grantGodly(player) then
+		Toast:FireClient(player, "GODLY BUNDLE UNLOCKED - sword and armor at max")
+		broadcast()
+	else
+		Toast:FireClient(player, "You already own the Godly Bundle")
+	end
+end
+
+local function requestGodlyPass(player)
+	local id = Config.GodlyGamePassID or 0
+	if id <= 0 then
+		Toast:FireClient(player, "The Godly Bundle is not on sale yet (pass id not set)")
+		return
+	end
+
+	local ok, owns = pcall(function()
+		return MarketplaceService:UserOwnsGamePassAsync(player.UserId, id)
+	end)
+	if ok and owns then
+		grantGodly(player)
+		return
+	end
+
+	if not MarketplaceService.PromptGamePassPurchase then
+		Toast:FireClient(player, "Robux purchases are closed right now")
+		return
+	end
+	local prompted = pcall(function()
+		MarketplaceService:PromptGamePassPurchase(player, id)
+	end)
+	if not prompted then
+		Toast:FireClient(player, "Could not open the Robux shop - try again")
+	end
+end
+
+BuyPass.OnServerEvent:Connect(function(player)
+	requestGodlyPass(player)
+end)
+
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
+	if not purchased or passId ~= (Config.GodlyGamePassID or 0) then
+		return
+	end
+	grantGodly(player)
+	PlayerData.save(player)
+end)
+
 BuyArmor.OnServerEvent:Connect(function(player, tier)
 	if typeof(tier) ~= "number" then
 		return
@@ -692,7 +745,12 @@ BuyArmor.OnServerEvent:Connect(function(player, tier)
 		return
 	end
 	if def.robux then
-		Toast:FireClient(player, "Godly Armor comes with the Godly game pass")
+		-- Godly Armor is part of the Godly Bundle pass, so the row opens the Robux shop
+		if fighter.godly then
+			Toast:FireClient(player, "Godly Armor is already included in your Godly Bundle")
+		else
+			requestGodlyPass(player)
+		end
 		return
 	end
 	if (fighter.armorTier or 0) >= tier then

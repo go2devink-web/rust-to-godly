@@ -22,6 +22,7 @@ local FlashRemote = remotes:WaitForChild("Flash")
 local BuySword = remotes:WaitForChild("BuySword")
 local ShopEquipRemote = remotes:WaitForChild("ShopEquip")
 local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
+local BuyPassRemote = remotes:WaitForChild("BuyPass")
 
 local GOLD = Color3.fromRGB(232, 190, 96)
 local PARCHMENT = Color3.fromRGB(236, 224, 196)
@@ -540,8 +541,27 @@ dungeonButton.Parent = gui
 corner(dungeonButton, 10)
 stroke(dungeonButton, GOLD, 1.3)
 
--- dungeon selector (M): a small birds-eye castle, arrows move along the dungeon chain
--- left = easier, right = harder. Order comes from Config.Dungeons.
+-- game pass button: shows the price, turns into OWNED once granted
+local passButton = Instance.new("TextButton")
+passButton.Size = UDim2.fromOffset(64, 46)
+passButton.AnchorPoint = Vector2.new(1, 0)
+passButton.Position = UDim2.new(1, -128, 0, 16)
+passButton.BackgroundColor3 = STONE
+passButton.BackgroundTransparency = 0.15
+passButton.Text = tostring(GameConfig.GodlyPassPrice or 300) .. " R$"
+passButton.TextColor3 = GOLD
+passButton.Font = Enum.Font.GothamBold
+passButton.TextSize = 12
+passButton.BorderSizePixel = 0
+passButton.Parent = gui
+corner(passButton, 10)
+stroke(passButton, GOLD, 1.3)
+
+passButton.Activated:Connect(function()
+	BuyPassRemote:FireServer()
+end)
+
+-- dungeon selector (M): a small birds-eye castle, arrows move along the dungeon chain-- left = easier, right = harder. Order comes from Config.Dungeons.
 local DUNGEON_ICONS = {
 	keep = {
 		ground = Color3.fromRGB(56, 50, 42),
@@ -1013,6 +1033,14 @@ StateRemote.OnClientEvent:Connect(function(state)
 	coinLabel.Text = "COINS " .. tostring(state.coins or 0)
 	scrapLabel.Text = "MONSTER " .. tostring(state.scrap or 0)
 
+	if state.godly then
+		passButton.Text = "OWNED"
+		passButton.TextColor3 = GREEN
+	else
+		passButton.Text = tostring(GameConfig.GodlyPassPrice or 300) .. " R$"
+		passButton.TextColor3 = GOLD
+	end
+
 	gearCoins.Text = "MONSTER " .. tostring(state.scrap or 0)
 
 	lastState = state
@@ -1065,7 +1093,7 @@ StateRemote.OnClientEvent:Connect(function(state)
 				entry.row.BackgroundTransparency = 0.45
 				entry.border.Color = GREEN
 			elseif armorDef.robux then
-				entry.sub.Text = "+" .. armorDef.hp .. " max HP   -   GODLY GAME PASS"
+				entry.sub.Text = "+" .. armorDef.hp .. " max HP   -   " .. tostring(GameConfig.GodlyPassPrice or 300) .. " R$ PASS (top right)"
 				entry.row.BackgroundTransparency = 0.55
 				entry.border.Color = MUTED
 			else

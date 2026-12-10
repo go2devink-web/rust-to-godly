@@ -499,3 +499,22 @@ oAttackUntil.
   (preview/map-icons.png). It caught the first version drawing towers as ellipses, because
   percentage sizes on a wide box are not square - they are fixed pixel sizes now.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt from clean source.
+
+## 2026-12-10 - the Godly pass is now a real, buyable pass
+
+- The pass existed in the config but had no way to be bought: `Config.GodlyGamePassID` was 0 and
+  nothing ever called `PromptGamePassPurchase`. It is now wired end to end.
+- **One pass, two rewards:** the Godly Bundle hands over the Godly Sword and Godly Armor
+  (+600 max HP). That was already how owning it behaved; it just could not be purchased.
+- New `BuyPass` remote + a gold price button in the top right of the HUD. It shows the price
+  while unowned and "OWNED" in green after, driven by a new `godly` field in the state payload.
+- `requestGodlyPass` on the server: refuses politely while the id is 0, otherwise checks
+  ownership first (so re-clicking never opens a pointless window), then opens Roblox's purchase
+  prompt. `PromptGamePassPurchaseFinished` grants immediately - no rejoin needed.
+- The Godly Armor row in the gear shop now opens the same purchase window instead of a dead-end
+  toast, and says so: "+600 max HP - 300 R$ PASS (top right)".
+- `Fighters.grantGodly` refreshes the held sword right away, so the blade changes mid-run.
+- Fixed while in there: `if not MarketplaceService:PromptGamePassPurchase then` is a method call
+  with no arguments in Lua and does not parse. Caught by check-lua.
+- Still true: only a human with the Roblox account can create the pass itself and paste the id.
+  README steps updated (create pass, paste id, then it just works).

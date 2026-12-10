@@ -2,7 +2,7 @@
 
 A medieval boss-rush dungeon for Roblox. You start with a **Rusty Sword**, fight through
 ten rooms of goblins, skeletons, knights and archers, and your blade upgrades every
-room: **Rusty → Silver → Diamond → Radioactive → Godly**. After each room you pick one of
+room: **Rusty â†’ Silver â†’ Diamond â†’ Radioactive â†’ Godly**. After each room you pick one of
 three upgrade cards (called "boons"). Room 10 is the boss fight - the Castle Ogre, or the Bone Lord if he is finished.
 
 Made to be played solo or with friends in the same server (co-op: enemies chase whoever
@@ -14,7 +14,7 @@ is closest, everyone gets their own boons).
 
 1. Install **Roblox Studio** (free) from https://create.roblox.com
 2. Download `RustToGodly.rbxlx` from this repo.
-3. Open Roblox Studio → **File → Open from File** → pick `RustToGodly.rbxlx`.
+3. Open Roblox Studio â†’ **File â†’ Open from File** â†’ pick `RustToGodly.rbxlx`.
 4. Press the big **Play** button. The arena builds itself, the HUD appears, and the
    first room starts after a short countdown.
 
@@ -43,12 +43,12 @@ use your abilities, and tapping the world also swings.
 
 ## How a run works
 
-- **Lobby** (9s) → **Room 1** → boons → **Room 2** → … → **Room 10: boss** → Victory.
+- **Lobby** (9s) â†’ **Room 1** â†’ boons â†’ **Room 2** â†’ â€¦ â†’ **Room 10: boss** â†’ Victory.
 - Every enemy you kill drops **monster coins** (goblin 4, skeleton 7, archer 9, knight 14,
   goblin warrior 16, goblin brute 30, boss 200). Press **B** to open the weapon shop and buy
   the next sword: **Silver 30, Diamond 100, Radioactive 200**. Monster coins reset each run.
 - Enemies: Goblins (fast, weak), Goblin Warriors (shield + sword, 50 damage), Goblin
-  Brutes (huge club, 100 damage), Skeletons (tougher), Archers (shoot arrows — close the
+  Brutes (huge club, 100 damage), Skeletons (tougher), Archers (shoot arrows â€” close the
   distance), Knights (slow tanks), and the Ogre (charges, stomps shockwaves, summons guards).
 - Every enemy is a hand-built 15-part body with real joints, dressed for its type: goblins
   get ragged sashes, belt pouches and pointed shoes; warriors get a plume, cheek guards and
@@ -191,36 +191,42 @@ Equip the Mage and your sword becomes a glowing staff.
 - **Shift - Sprint** still works.
 - Trade-off: the slowest class (speed 16). Everything hits hard, but getting cornered hurts.
 
-## The Godly Sword (300 Robux)
+## The Godly Bundle (300 Robux)
 The Godly Sword is a Roblox **game pass**. Roblox does not let a place file create a game
 pass by itself, so there are two one-time steps:
 
 ### 1. Create the pass
 
-1. Go to https://create.roblox.com → your experience (create it first, see below) →
-   **Monetization → Passes → Create a Pass**.
-2. Name it `Godly Sword`, price it **300 Robux**, description
-   "Start every run with the Godly Sword."
+1. Go to https://create.roblox.com â†’ your experience (create it first, see below) â†’
+   **Monetization â†’ Passes â†’ Create a Pass**.
+2. Name it `Godly Bundle`, price it **300 Robux**, description
+   "Godly Sword and max armor, every run."
 3. Save it, then copy the **Pass ID** (a number in the pass's URL).
 
 ### 2. Paste the ID
 
-Open `src/shared/Config.lua` (or, inside Studio, `ReplicatedStorage → Config`) and set:
+Open `src/shared/Config.lua` (or, inside Studio, `ReplicatedStorage â†’ Config`) and set:
 
 ```lua
 Config.GodlyGamePassID = 123456789   -- your pass id
 ```
 
-Players who own the pass now start every run with the Godly Sword (70 damage, fastest
-swing, longest reach). Everyone else still climbs the normal sword ladder.
+One pass grants two things: the **Godly Sword** (70 damage, fastest swing, longest reach) and
+**Godly Armor** (+600 max HP), on every run. Everyone else climbs the normal sword and armor
+ladders instead.
+
+In game it is one gold button in the top right showing the price. Clicking it opens Roblox's
+own purchase window; buying is applied immediately, no rejoin. The Godly Armor row in the gear
+shop opens the same window. Until the pass id is set, the button answers
+"The Godly Bundle is not on sale yet" instead of failing silently.
 
 **Want to try the Godly Sword before you have a pass?** Set
-`Config.GodlyFreeForTesting = true` — every player gets it. Set it back to `false` before
+`Config.GodlyFreeForTesting = true` â€” every player gets it. Set it back to `false` before
 you publish for real.
 
 ## Publishing the game to Roblox
 
-1. In Studio: **File → Publish to Roblox**. Give it a name and create the experience.
+1. In Studio: **File â†’ Publish to Roblox**. Give it a name and create the experience.
 2. Roblox will hand you a place file URL; that is your live game.
 3. Create the game pass (above) and paste the ID into `Config`.
 4. Publish again so the live game has the pass ID.
@@ -234,7 +240,7 @@ and the technology flag lives on the Lighting service in the place file.
 
 ## Tuning (all in one file)
 
-Everything worth changing lives in `src/shared/Config.lua` (or `ReplicatedStorage → Config`):
+Everything worth changing lives in `src/shared/Config.lua` (or `ReplicatedStorage â†’ Config`):
 
 | Setting | What it does |
 |---------|--------------|
@@ -246,7 +252,7 @@ Everything worth changing lives in `src/shared/Config.lua` (or `ReplicatedStorag
 | `roomEnemyCount(room)` | How many enemies spawn per room |
 | `enemyHPGrowth(room)` | How much enemy HP grows per room |
 
-Boons (upgrade cards) are in `src/shared/Upgrades.lua` — each card is a name, a
+Boons (upgrade cards) are in `src/shared/Upgrades.lua` â€” each card is a name, a
 description and one line that changes a stat. Add your own by copying a card.
 
 ## Repo layout
@@ -299,7 +305,7 @@ Studio plugin using `default.project.json`.
 - Enemy and sword models are built from parts, not meshes. Enemies are full R15-style
   humanoid rigs (torso, arms, legs, hands, feet, Motor6D joints), so mesh swaps or
   Roblox animations can be layered on later.
-- No leaderboard or saved progress between sessions yet — every run starts fresh.
+- No leaderboard or saved progress between sessions yet â€” every run starts fresh.
 - The Godly Sword is per-server unlock via game pass ownership, checked when a player joins.
 
 ## License

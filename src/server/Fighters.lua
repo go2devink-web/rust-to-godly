@@ -289,6 +289,19 @@ function Fighters.remove(player)
 	fighters[player] = nil
 end
 
+-- Called when the Godly game pass is owned (on join, or straight after a purchase).
+function Fighters.grantGodly(player)
+	local f = fighters[player]
+	if not f or f.godly then
+		return false
+	end
+	f.godly = true
+	if player.Character then
+		refreshWeapon(player)
+	end
+	return true
+end
+
 local function armorTierFor(f)
 	if f.godly then
 		return #Config.Armor
