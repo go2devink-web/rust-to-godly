@@ -139,8 +139,8 @@ Heaven-forged knight: gold halo, glowing white wings, radiant greatsword.
 - **R - Divine Realm** (50s): the arena turns angelic for **12 seconds** - white marble pillars
   with gold caps appear, and **every enemy freezes in place** and cannot move. The trade-off
   is that **your damage drops to 25%** for those 12 seconds.
-- Unlocked by game pass: Config.GamePassClassID. While the id is 0 and the testing flag is
-  on, every player has it.
+- Sold as a **500 Robux** game pass: set `Config.GamePassClassID` after creating it.
+  While the id is 0 and `GamePassClassFreeForTesting` is true, every player has it.
 
 ## The Archer (bow class)
 

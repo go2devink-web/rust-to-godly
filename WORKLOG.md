@@ -317,3 +317,8 @@ oAttackUntil.
 - Game-pass unlock: Config.GamePassClassID with GamePassClassFreeForTesting = true while
   the pass does not exist yet; granted into PlayerData.owned on join and equippable from the
   C switcher.
+
+## 2026-12-10 — Angelic pass price
+
+- Angelic class is priced at **500 Robux**. Recorded as Config.GamePassClassPrice for
+  reference; the real price is set when the pass is created on create.roblox.com.
