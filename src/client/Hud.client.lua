@@ -558,26 +558,26 @@ for index, dungeon in ipairs(GameConfig.Dungeons) do
 	row.Size = UDim2.fromOffset(276, 58)
 	row.Position = UDim2.fromOffset(12, 34 + (index - 1) * 64)
 	row.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
-	row.BackgroundTransparency = dungeon.unlocked and 0.1 or 0.45
+	row.BackgroundTransparency = 0.1
 	row.Text = ""
 	row.BorderSizePixel = 0
 	row.Parent = dungeonPanel
 	corner(row, 8)
-	local border = stroke(row, dungeon.unlocked and GOLD or MUTED, 1.3)
+	local border = stroke(row, GOLD, 1.3)
 
-	local name = makeLabel(row, dungeon.name, UDim2.new(1, -90, 0, 22), UDim2.fromOffset(10, 6), 15, dungeon.unlocked and GOLD or MUTED, Enum.Font.Antique)
+	local name = makeLabel(row, dungeon.name, UDim2.new(1, -90, 0, 22), UDim2.fromOffset(10, 6), 15, GOLD, Enum.Font.Antique)
 	name.TextXAlignment = Enum.TextXAlignment.Left
 
 	local desc = makeLabel(row, dungeon.desc, UDim2.new(1, -90, 0, 18), UDim2.fromOffset(10, 30), 10, MUTED)
 	desc.TextXAlignment = Enum.TextXAlignment.Left
 
-	local badge = makeLabel(row, dungeon.unlocked and "OPEN" or "LOCKED", UDim2.fromOffset(70, 18), UDim2.new(1, -80, 0.5, -9), 10, dungeon.unlocked and GOLD or MUTED, Enum.Font.GothamBold)
+	local badge = makeLabel(row, "", UDim2.fromOffset(70, 18), UDim2.new(1, -80, 0.5, -9), 10, GOLD, Enum.Font.GothamBold)
 
 	row.Activated:Connect(function()
 		SelectDungeonRemote:FireServer(dungeon.id)
 	end)
 
-	dungeonRows[dungeon.id] = { row = row, border = border, badge = badge, unlocked = dungeon.unlocked }
+	dungeonRows[dungeon.id] = { row = row, border = border, badge = badge, requires = dungeon.requires }
 end
 
 dungeonButton.Activated:Connect(function()
@@ -810,18 +810,33 @@ StateRemote.OnClientEvent:Connect(function(state)
 	gearCoins.Text = "MONSTER " .. tostring(state.scrap or 0)
 
 	for id, entry in pairs(dungeonRows) do
-		if id == (state.dungeon or "keep") then
-			entry.border.Color = GREEN
-			entry.badge.Text = "ACTIVE"
-			entry.badge.TextColor3 = GREEN
-		elseif entry.unlocked then
-			entry.border.Color = GOLD
-			entry.badge.Text = "OPEN"
-			entry.badge.TextColor3 = GOLD
-		else
+		local cleared = state.cleared or {}
+		local unlocked = true
+		if entry.requires then
+			unlocked = false
+			for _, clearedId in ipairs(cleared) do
+				if clearedId == entry.requires then
+					unlocked = true
+					break
+				end
+			end
+		end
+
+		if not unlocked then
 			entry.border.Color = MUTED
 			entry.badge.Text = "LOCKED"
 			entry.badge.TextColor3 = MUTED
+			entry.row.BackgroundTransparency = 0.45
+		elseif id == (state.dungeon or "keep") then
+			entry.border.Color = GREEN
+			entry.badge.Text = "ACTIVE"
+			entry.badge.TextColor3 = GREEN
+			entry.row.BackgroundTransparency = 0.1
+		else
+			entry.border.Color = GOLD
+			entry.badge.Text = "OPEN"
+			entry.badge.TextColor3 = GOLD
+			entry.row.BackgroundTransparency = 0.1
 		end
 	end
 

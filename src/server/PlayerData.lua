@@ -16,6 +16,7 @@ local function blank()
 	return {
 		coins = 150, -- welcome purse, enough for two rolls
 		owned = {},
+		cleared = {},
 		class = "Knight",
 	}
 end
@@ -44,6 +45,9 @@ function PlayerData.load(player)
 	if type(data.owned) ~= "table" then
 		data.owned = {}
 	end
+	if type(data.cleared) ~= "table" then
+		data.cleared = {}
+	end
 	if type(data.class) ~= "string" then
 		data.class = "Knight"
 	end
@@ -62,8 +66,29 @@ function PlayerData.addCoins(player, amount)
 	return data.coins
 end
 
-function PlayerData.owns(player, itemId)
+function PlayerData.hasCleared(player, dungeonId)
 	local data = cache[player]
+	if not data or type(data.cleared) ~= "table" then
+		return false
+	end
+	for _, id in ipairs(data.cleared) do
+		if id == dungeonId then
+			return true
+		end
+	end
+	return false
+end
+
+function PlayerData.markCleared(player, dungeonId)
+	local data = cache[player] or PlayerData.load(player)
+	if PlayerData.hasCleared(player, dungeonId) then
+		return false
+	end
+	data.cleared[#data.cleared + 1] = dungeonId
+	return true
+end
+
+function PlayerData.owns(player, itemId)	local data = cache[player]
 	if not data then
 		return false
 	end

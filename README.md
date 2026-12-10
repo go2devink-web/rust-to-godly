@@ -29,6 +29,8 @@ That is the whole game. Nothing to install, no plugins, no assets to upload.
 | Sprint | `Shift` (burst of speed, 3s cooldown) |
 | Shift lock | on by default, toggle with `X` or the SET panel |
 | Dungeon list | `M` or the MAP button (top right) |
+
+Dungeons unlock in order: beating **The Keep** unlocks the **Frozen Crypt** (saved per player). Locked dungeons show LOCKED and the server rejects the request until you clear the one before it.
 | Sword Spin (damage everything around you) | `E` |
 | Ground Slam (leap and smash) | `Q` |
 | Rally (heal yourself) | `R` |

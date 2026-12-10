@@ -4,8 +4,8 @@ local Config = {}
 
 -- Dungeons. Only the keep is open today; the selector in the HUD is wired for future ones.
 Config.Dungeons = {
-	{ id = "keep", name = "The Keep", desc = "Ten rooms, ending with the Castle Ogre.", unlocked = true },
-	{ id = "crypt", name = "Frozen Crypt", desc = "A colder dungeon. Coming later.", unlocked = false },
+	{ id = "keep", name = "The Keep", desc = "Ten rooms, ending with the Castle Ogre." },
+	{ id = "crypt", name = "Frozen Crypt", desc = "Beat The Keep to unlock. Coming later.", requires = "keep" },
 }
 Config.DefaultDungeon = "keep"
 

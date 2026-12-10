@@ -172,6 +172,7 @@ local function stateFor(player)
 		armorTier = fighter and (fighter.armorTier or 0) or 0,
 		combo = Fighters.combo(player),
 		dungeon = currentDungeon,
+		cleared = (PlayerData.get(player) and PlayerData.get(player).cleared) or {},
 		alive = Fighters.aliveCount(),
 		total = #Players:GetPlayers(),
 		coins = (PlayerData.get(player) and PlayerData.get(player).coins) or 0,
@@ -325,6 +326,14 @@ local function roomCleared()	if room >= Config.MaxRooms then
 		Enemies.clear()
 		Toast:FireAllClients("THE KEEP IS CLEARED - VICTORY!")
 		for _, player in ipairs(Players:GetPlayers()) do
+			if PlayerData.markCleared(player, currentDungeon) then
+				PlayerData.save(player)
+				for _, other in ipairs(Config.Dungeons) do
+					if other.requires == currentDungeon then
+						Toast:FireClient(player, "NEW DUNGEON UNLOCKED: " .. other.name)
+					end
+				end
+			end
 			local total = PlayerData.addCoins(player, 120)
 			Toast:FireClient(player, "VICTORY!  +120 coins  (you have " .. total .. ")")
 		end
@@ -705,8 +714,14 @@ SelectDungeon.OnServerEvent:Connect(function(player, id)
 	end
 	for _, dungeon in ipairs(Config.Dungeons) do
 		if dungeon.id == id then
-			if not dungeon.unlocked then
-				Toast:FireClient(player, dungeon.name .. " is not open yet")
+			if dungeon.requires and not PlayerData.hasCleared(player, dungeon.requires) then
+				local requiredName = dungeon.requires
+				for _, other in ipairs(Config.Dungeons) do
+					if other.id == dungeon.requires then
+						requiredName = other.name
+					end
+				end
+				Toast:FireClient(player, "Clear " .. requiredName .. " first")
 				return
 			end
 			currentDungeon = id

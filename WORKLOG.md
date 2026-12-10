@@ -387,3 +387,14 @@ oAttackUntil.
   Selection is server-wide because everyone shares one arena.
 - The arena still builds as the keep; when a second dungeon exists, World.build takes the id
   and lays out a different map. This pass only wires the choice through.
+
+## 2026-12-10 — dungeons unlock in order
+
+- Config.Dungeons now uses a equires chain instead of a manual unlocked flag: the Frozen
+  Crypt requires keep.
+- PlayerData saves a cleared list per player (DataStore), with hasCleared / markCleared.
+- On victory the current dungeon is marked cleared for every player present and saved, and the
+  toast announces the next dungeon that just unlocked.
+- SelectDungeon checks the requesting player's cleared list, so a locked dungeon answers with
+  "Clear The Keep first". Selection stays server-wide once allowed.
+- Dungeon panel badges now come from the player's own progress: ACTIVE / OPEN / LOCKED.

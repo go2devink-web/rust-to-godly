@@ -210,8 +210,8 @@ local Config = {}
 
 -- Dungeons. Only the keep is open today; the selector in the HUD is wired for future ones.
 Config.Dungeons = {
-	{ id = "keep", name = "The Keep", desc = "Ten rooms, ending with the Castle Ogre.", unlocked = true },
-	{ id = "crypt", name = "Frozen Crypt", desc = "A colder dungeon. Coming later.", unlocked = false },
+	{ id = "keep", name = "The Keep", desc = "Ten rooms, ending with the Castle Ogre." },
+	{ id = "crypt", name = "Frozen Crypt", desc = "Beat The Keep to unlock. Coming later.", requires = "keep" },
 }
 Config.DefaultDungeon = "keep"
 
@@ -945,6 +945,7 @@ local function stateFor(player)
 		armorTier = fighter and (fighter.armorTier or 0) or 0,
 		combo = Fighters.combo(player),
 		dungeon = currentDungeon,
+		cleared = (PlayerData.get(player) and PlayerData.get(player).cleared) or {},
 		alive = Fighters.aliveCount(),
 		total = #Players:GetPlayers(),
 		coins = (PlayerData.get(player) and PlayerData.get(player).coins) or 0,
@@ -1098,6 +1099,14 @@ local function roomCleared()	if room >= Config.MaxRooms then
 		Enemies.clear()
 		Toast:FireAllClients("THE KEEP IS CLEARED - VICTORY!")
 		for _, player in ipairs(Players:GetPlayers()) do
+			if PlayerData.markCleared(player, currentDungeon) then
+				PlayerData.save(player)
+				for _, other in ipairs(Config.Dungeons) do
+					if other.requires == currentDungeon then
+						Toast:FireClient(player, "NEW DUNGEON UNLOCKED: " .. other.name)
+					end
+				end
+			end
 			local total = PlayerData.addCoins(player, 120)
 			Toast:FireClient(player, "VICTORY!  +120 coins  (you have " .. total .. ")")
 		end
@@ -1478,8 +1487,14 @@ SelectDungeon.OnServerEvent:Connect(function(player, id)
 	end
 	for _, dungeon in ipairs(Config.Dungeons) do
 		if dungeon.id == id then
-			if not dungeon.unlocked then
-				Toast:FireClient(player, dungeon.name .. " is not open yet")
+			if dungeon.requires and not PlayerData.hasCleared(player, dungeon.requires) then
+				local requiredName = dungeon.requires
+				for _, other in ipairs(Config.Dungeons) do
+					if other.id == dungeon.requires then
+						requiredName = other.name
+					end
+				end
+				Toast:FireClient(player, "Clear " .. requiredName .. " first")
 				return
 			end
 			currentDungeon = id
@@ -6334,6 +6349,7 @@ local function blank()
 	return {
 		coins = 150, -- welcome purse, enough for two rolls
 		owned = {},
+		cleared = {},
 		class = "Knight",
 	}
 end
@@ -6362,6 +6378,9 @@ function PlayerData.load(player)
 	if type(data.owned) ~= "table" then
 		data.owned = {}
 	end
+	if type(data.cleared) ~= "table" then
+		data.cleared = {}
+	end
 	if type(data.class) ~= "string" then
 		data.class = "Knight"
 	end
@@ -6380,8 +6399,29 @@ function PlayerData.addCoins(player, amount)
 	return data.coins
 end
 
-function PlayerData.owns(player, itemId)
+function PlayerData.hasCleared(player, dungeonId)
 	local data = cache[player]
+	if not data or type(data.cleared) ~= "table" then
+		return false
+	end
+	for _, id in ipairs(data.cleared) do
+		if id == dungeonId then
+			return true
+		end
+	end
+	return false
+end
+
+function PlayerData.markCleared(player, dungeonId)
+	local data = cache[player] or PlayerData.load(player)
+	if PlayerData.hasCleared(player, dungeonId) then
+		return false
+	end
+	data.cleared[#data.cleared + 1] = dungeonId
+	return true
+end
+
+function PlayerData.owns(player, itemId)	local data = cache[player]
 	if not data then
 		return false
 	end
@@ -6999,26 +7039,26 @@ for index, dungeon in ipairs(GameConfig.Dungeons) do
 	row.Size = UDim2.fromOffset(276, 58)
 	row.Position = UDim2.fromOffset(12, 34 + (index - 1) * 64)
 	row.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
-	row.BackgroundTransparency = dungeon.unlocked and 0.1 or 0.45
+	row.BackgroundTransparency = 0.1
 	row.Text = ""
 	row.BorderSizePixel = 0
 	row.Parent = dungeonPanel
 	corner(row, 8)
-	local border = stroke(row, dungeon.unlocked and GOLD or MUTED, 1.3)
+	local border = stroke(row, GOLD, 1.3)
 
-	local name = makeLabel(row, dungeon.name, UDim2.new(1, -90, 0, 22), UDim2.fromOffset(10, 6), 15, dungeon.unlocked and GOLD or MUTED, Enum.Font.Antique)
+	local name = makeLabel(row, dungeon.name, UDim2.new(1, -90, 0, 22), UDim2.fromOffset(10, 6), 15, GOLD, Enum.Font.Antique)
 	name.TextXAlignment = Enum.TextXAlignment.Left
 
 	local desc = makeLabel(row, dungeon.desc, UDim2.new(1, -90, 0, 18), UDim2.fromOffset(10, 30), 10, MUTED)
 	desc.TextXAlignment = Enum.TextXAlignment.Left
 
-	local badge = makeLabel(row, dungeon.unlocked and "OPEN" or "LOCKED", UDim2.fromOffset(70, 18), UDim2.new(1, -80, 0.5, -9), 10, dungeon.unlocked and GOLD or MUTED, Enum.Font.GothamBold)
+	local badge = makeLabel(row, "", UDim2.fromOffset(70, 18), UDim2.new(1, -80, 0.5, -9), 10, GOLD, Enum.Font.GothamBold)
 
 	row.Activated:Connect(function()
 		SelectDungeonRemote:FireServer(dungeon.id)
 	end)
 
-	dungeonRows[dungeon.id] = { row = row, border = border, badge = badge, unlocked = dungeon.unlocked }
+	dungeonRows[dungeon.id] = { row = row, border = border, badge = badge, requires = dungeon.requires }
 end
 
 dungeonButton.Activated:Connect(function()
@@ -7251,18 +7291,33 @@ StateRemote.OnClientEvent:Connect(function(state)
 	gearCoins.Text = "MONSTER " .. tostring(state.scrap or 0)
 
 	for id, entry in pairs(dungeonRows) do
-		if id == (state.dungeon or "keep") then
-			entry.border.Color = GREEN
-			entry.badge.Text = "ACTIVE"
-			entry.badge.TextColor3 = GREEN
-		elseif entry.unlocked then
-			entry.border.Color = GOLD
-			entry.badge.Text = "OPEN"
-			entry.badge.TextColor3 = GOLD
-		else
+		local cleared = state.cleared or {}
+		local unlocked = true
+		if entry.requires then
+			unlocked = false
+			for _, clearedId in ipairs(cleared) do
+				if clearedId == entry.requires then
+					unlocked = true
+					break
+				end
+			end
+		end
+
+		if not unlocked then
 			entry.border.Color = MUTED
 			entry.badge.Text = "LOCKED"
 			entry.badge.TextColor3 = MUTED
+			entry.row.BackgroundTransparency = 0.45
+		elseif id == (state.dungeon or "keep") then
+			entry.border.Color = GREEN
+			entry.badge.Text = "ACTIVE"
+			entry.badge.TextColor3 = GREEN
+			entry.row.BackgroundTransparency = 0.1
+		else
+			entry.border.Color = GOLD
+			entry.badge.Text = "OPEN"
+			entry.badge.TextColor3 = GOLD
+			entry.row.BackgroundTransparency = 0.1
 		end
 	end
 
