@@ -518,3 +518,14 @@ oAttackUntil.
   with no arguments in Lua and does not parse. Caught by check-lua.
 - Still true: only a human with the Roblox account can create the pass itself and paste the id.
   README steps updated (create pass, paste id, then it just works).
+
+## 2026-12-10 - the pass banner is a long shaking bar, not a corner button
+
+- Replaced the small 64x46 "300 R$" button with a 250x56 bar laid along the left edge
+  (rotated 90 degrees, lower half of the screen) so it reads as one long gold banner.
+- It shakes: a continuous +/-1.7 degree tilt at 8.5 rad/s plus a 2.8% size breath and a
+  pulsing gold outline. The shake stops the moment the pass is owned, and the bar turns green
+  and reads "GODLY BUNDLE - OWNED".
+- Placement reason: the right edge is the ability column and the top right holds SET/MAP, so a
+  bar there would sit on top of buttons. The left edge is free below the HP/sword panel.
+- One RenderStepped connection, disconnected on ownership, so it costs nothing after buying.

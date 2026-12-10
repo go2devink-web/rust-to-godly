@@ -7284,21 +7284,53 @@ dungeonButton.Parent = gui
 corner(dungeonButton, 10)
 stroke(dungeonButton, GOLD, 1.3)
 
--- game pass button: shows the price, turns into OWNED once granted
+-- game pass banner: long bar on the left edge (the right edge is the ability column),
+-- sitting in the lower half so it clears the HP/sword panel. It shakes until bought.
+local PASS_BAR_LENGTH = 250
 local passButton = Instance.new("TextButton")
-passButton.Size = UDim2.fromOffset(64, 46)
-passButton.AnchorPoint = Vector2.new(1, 0)
-passButton.Position = UDim2.new(1, -128, 0, 16)
-passButton.BackgroundColor3 = STONE
-passButton.BackgroundTransparency = 0.15
-passButton.Text = tostring(GameConfig.GodlyPassPrice or 300) .. " R$"
-passButton.TextColor3 = GOLD
-passButton.Font = Enum.Font.GothamBold
-passButton.TextSize = 12
+passButton.Size = UDim2.fromOffset(PASS_BAR_LENGTH, 56)
+passButton.AnchorPoint = Vector2.new(0.5, 0.5)
+passButton.Position = UDim2.new(0, 38, 0.78, 0)
+passButton.Rotation = 90
+passButton.BackgroundColor3 = Color3.fromRGB(48, 34, 16)
+passButton.BackgroundTransparency = 0.05
+passButton.Text = "GODLY BUNDLE   -   " .. tostring(GameConfig.GodlyPassPrice or 300) .. " R$"
+passButton.TextColor3 = Color3.fromRGB(255, 226, 146)
+passButton.Font = Enum.Font.GothamBlack
+passButton.TextSize = 15
 passButton.BorderSizePixel = 0
 passButton.Parent = gui
-corner(passButton, 10)
-stroke(passButton, GOLD, 1.3)
+passButton.ZIndex = 4
+corner(passButton, 12)
+local passStroke = stroke(passButton, GOLD, 1.6)
+
+local passShake = nil
+
+local function startPassShake()
+	if passShake then
+		return
+	end
+	passShake = RunService.RenderStepped:Connect(function()
+		local t = os.clock()
+		-- a small tilt plus a breathing size, so it reads as "look here" without being annoying
+		passButton.Rotation = 90 + math.sin(t * 8.5) * 1.7
+		local pulse = 1 + math.sin(t * 3.2) * 0.028
+		passButton.Size = UDim2.fromOffset(PASS_BAR_LENGTH * pulse, 56 * pulse)
+		passStroke.Thickness = 1.5 + (math.sin(t * 3.2) + 1) * 0.55
+	end)
+end
+
+local function stopPassShake()
+	if passShake then
+		passShake:Disconnect()
+		passShake = nil
+	end
+	passButton.Rotation = 90
+	passButton.Size = UDim2.fromOffset(PASS_BAR_LENGTH, 56)
+	passStroke.Thickness = 1.6
+end
+
+startPassShake()
 
 passButton.Activated:Connect(function()
 	BuyPassRemote:FireServer()
@@ -7777,11 +7809,15 @@ StateRemote.OnClientEvent:Connect(function(state)
 	scrapLabel.Text = "MONSTER " .. tostring(state.scrap or 0)
 
 	if state.godly then
-		passButton.Text = "OWNED"
+		passButton.Text = "GODLY BUNDLE   -   OWNED"
 		passButton.TextColor3 = GREEN
+		passStroke.Color = GREEN
+		stopPassShake()
 	else
-		passButton.Text = tostring(GameConfig.GodlyPassPrice or 300) .. " R$"
-		passButton.TextColor3 = GOLD
+		passButton.Text = "GODLY BUNDLE   -   " .. tostring(GameConfig.GodlyPassPrice or 300) .. " R$"
+		passButton.TextColor3 = Color3.fromRGB(255, 226, 146)
+		passStroke.Color = GOLD
+		startPassShake()
 	end
 
 	gearCoins.Text = "MONSTER " .. tostring(state.scrap or 0)
