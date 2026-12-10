@@ -173,6 +173,8 @@ local function stateFor(player)
 		armorTier = fighter and (fighter.armorTier or 0) or 0,
 		combo = Fighters.combo(player),
 		godly = fighter and fighter.godly or false,
+		doubleCoins = fighter and fighter.doubleCoins or false,
+		doubleDamage = fighter and fighter.doubleDamage or false,
 		dungeon = currentDungeon,
 		cleared = (PlayerData.get(player) and PlayerData.get(player).cleared) or {},
 		alive = Fighters.aliveCount(),
@@ -336,8 +338,13 @@ local function roomCleared()	if room >= Config.MaxRooms then
 					end
 				end
 			end
-			local total = PlayerData.addCoins(player, 120)
-			Toast:FireClient(player, "VICTORY!  +120 coins  (you have " .. total .. ")")
+			local reward = 120
+			local fighter = Fighters.get(player)
+			if fighter and fighter.doubleCoins then
+				reward = reward * 2
+			end
+			local total = PlayerData.addCoins(player, reward)
+			Toast:FireClient(player, "VICTORY!  +" .. reward .. " coins  (you have " .. total .. ")")
 		end
 		PlayerData.saveAll()
 	else
@@ -682,22 +689,51 @@ BuySword.OnServerEvent:Connect(function(player, tier)
 	Toast:FireClient(player, Config.swordForTier(tier).name .. " bought!")
 end)
 
--- ---------------------------------------------------------------- game pass
--- The Godly Bundle is one pass that hands over the Godly Sword and max armor.
--- Until Config.GodlyGamePassID is a real pass id it explains itself instead of failing.
-local function grantGodly(player)
-	if Fighters.grantGodly(player) then
-		Toast:FireClient(player, "GODLY BUNDLE UNLOCKED - sword and armor at max")
+-- ---------------------------------------------------------------- game passes
+-- Three passes share one purchase path: the Godly Bundle, 2x Money, 2x Damage.
+local function passIdOf(key)
+	if key == "godly" then
+		return Config.GodlyGamePassID or 0
+	elseif key == "coins" then
+		return Config.CoinPassID or 0
+	elseif key == "damage" then
+		return Config.DamagePassID or 0
+	end
+	return 0
+end
+
+local function passNameOf(key)
+	if key == "godly" then
+		return Config.GodlyPassName or "Godly Bundle"
+	elseif key == "coins" then
+		return Config.CoinPassName or "2x Money"
+	elseif key == "damage" then
+		return Config.DamagePassName or "2x Damage"
+	end
+	return "Pass"
+end
+
+local function grantPass(player, key)
+	local granted = false
+	if key == "godly" then
+		granted = Fighters.grantGodly(player)
+	elseif key == "coins" then
+		granted = Fighters.grantCoinPass(player)
+	elseif key == "damage" then
+		granted = Fighters.grantDamagePass(player)
+	end
+	if granted then
+		Toast:FireClient(player, passNameOf(key) .. " UNLOCKED")
 		broadcast()
 	else
-		Toast:FireClient(player, "You already own the Godly Bundle")
+		Toast:FireClient(player, "You already own " .. passNameOf(key))
 	end
 end
 
-local function requestGodlyPass(player)
-	local id = Config.GodlyGamePassID or 0
+local function requestPass(player, key)
+	local id = passIdOf(key)
 	if id <= 0 then
-		Toast:FireClient(player, "The Godly Bundle is not on sale yet (pass id not set)")
+		Toast:FireClient(player, passNameOf(key) .. " is not on sale yet (pass id not set)")
 		return
 	end
 
@@ -705,14 +741,10 @@ local function requestGodlyPass(player)
 		return MarketplaceService:UserOwnsGamePassAsync(player.UserId, id)
 	end)
 	if ok and owns then
-		grantGodly(player)
+		grantPass(player, key)
 		return
 	end
 
-	if not MarketplaceService.PromptGamePassPurchase then
-		Toast:FireClient(player, "Robux purchases are closed right now")
-		return
-	end
 	local prompted = pcall(function()
 		MarketplaceService:PromptGamePassPurchase(player, id)
 	end)
@@ -721,15 +753,29 @@ local function requestGodlyPass(player)
 	end
 end
 
-BuyPass.OnServerEvent:Connect(function(player)
-	requestGodlyPass(player)
+BuyPass.OnServerEvent:Connect(function(player, key)
+	if typeof(key) ~= "string" then
+		key = "godly"
+	end
+	requestPass(player, key)
 end)
 
 MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
-	if not purchased or passId ~= (Config.GodlyGamePassID or 0) then
+	if not purchased then
 		return
 	end
-	grantGodly(player)
+	local key = nil
+	if passId == (Config.GodlyGamePassID or 0) and (Config.GodlyGamePassID or 0) > 0 then
+		key = "godly"
+	elseif passId == (Config.CoinPassID or 0) and (Config.CoinPassID or 0) > 0 then
+		key = "coins"
+	elseif passId == (Config.DamagePassID or 0) and (Config.DamagePassID or 0) > 0 then
+		key = "damage"
+	end
+	if not key then
+		return
+	end
+	grantPass(player, key)
 	PlayerData.save(player)
 end)
 
@@ -749,7 +795,7 @@ BuyArmor.OnServerEvent:Connect(function(player, tier)
 		if fighter.godly then
 			Toast:FireClient(player, "Godly Armor is already included in your Godly Bundle")
 		else
-			requestGodlyPass(player)
+			requestPass(player, "godly")
 		end
 		return
 	end

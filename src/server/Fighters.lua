@@ -105,7 +105,10 @@ function Fighters.init(remotes)
 			return amount
 		end
 		if (f.hitCombo or 0) >= 20 and os.clock() < (f.hitComboExpire or 0) then
-			return amount * 1.5
+			amount = amount * 1.5
+		end
+		if f.doubleDamage then
+			amount = amount * 2
 		end
 		return amount
 	end
@@ -219,6 +222,8 @@ function Fighters.setup(player)
 		tier = 1,
 		armorTier = 0,
 		godly = false,
+		doubleCoins = false,
+		doubleDamage = false,
 		classId = "Knight",
 		classDamageMul = 1,
 		classCooldownMul = 1,
@@ -256,22 +261,25 @@ function Fighters.setup(player)
 	end)
 
 	task.spawn(function()
-		local id = Config.GodlyGamePassID
-		if id and id > 0 then
-			local ok, owns = pcall(function()
-				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, id)
-			end)
-			if ok and owns then
-				f.godly = true
-				if player.Character then
-					refreshWeapon(player)
-				end
+		-- one ownership check per pass: a real pass id asks Roblox, 0 falls back to the testing flag
+		local function owns(passId, freeForTesting)
+			if passId and passId > 0 then
+				local ok, result = pcall(function()
+					return MarketplaceService:UserOwnsGamePassAsync(player.UserId, passId)
+				end)
+				return ok and result == true
 			end
-		elseif Config.GodlyFreeForTesting then
-			f.godly = true
-			if player.Character then
-				refreshWeapon(player)
-			end
+			return freeForTesting == true
+		end
+
+		if owns(Config.GodlyGamePassID, Config.GodlyFreeForTesting) then
+			Fighters.grantGodly(player)
+		end
+		if owns(Config.CoinPassID, Config.CoinPassFreeForTesting) then
+			Fighters.grantCoinPass(player)
+		end
+		if owns(Config.DamagePassID, Config.DamagePassFreeForTesting) then
+			Fighters.grantDamagePass(player)
 		end
 	end)
 
@@ -299,6 +307,26 @@ function Fighters.grantGodly(player)
 	if player.Character then
 		refreshWeapon(player)
 	end
+	return true
+end
+
+-- 2x Money: doubles monster coins on every kill and doubled coins at the end of a run.
+function Fighters.grantCoinPass(player)
+	local f = fighters[player]
+	if not f or f.doubleCoins then
+		return false
+	end
+	f.doubleCoins = true
+	return true
+end
+
+-- 2x Damage: applied inside Enemies.applyCombo, so it covers every damage source.
+function Fighters.grantDamagePass(player)
+	local f = fighters[player]
+	if not f or f.doubleDamage then
+		return false
+	end
+	f.doubleDamage = true
 	return true
 end
 
@@ -334,9 +362,13 @@ function Fighters.setClass(player, classDef)
 	end
 end
 
-function Fighters.addScrap(player, amount)	local f = fighters[player]
+function Fighters.addScrap(player, amount)
+	local f = fighters[player]
 	if not f then
 		return 0
+	end
+	if f.doubleCoins then
+		amount = amount * 2
 	end
 	f.scrap = math.max(0, (f.scrap or 0) + amount)
 	return f.scrap

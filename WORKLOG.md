@@ -553,3 +553,19 @@ oAttackUntil.
 - Price still not printed, per the earlier instruction. Deliberately no "50% OFF" or "SALE":
   fake discounts on Roblox get experiences taken down, and there is nothing discounted here.
 - Owned state stops the shake, hides the shine and the tag, and turns the bar green.
+
+## 2026-12-10 - two more passes: 2x Money and 2x Damage
+
+- Both are proper Roblox game passes with their own ids in Config, sold as two small pills
+  right next to the Godly banner (left edge, one above the other).
+- **2x Money** doubles monster coins on every kill (inside Fighters.addScrap, so every source
+  counts) and doubles the 120-coin victory payout.
+- **2x Damage** doubles all damage the player deals, applied inside Enemies.applyCombo - the one
+  funnel every hit passes through, so swords, abilities and summons all benefit. It stacks with
+  the 20x combo for 3x total.
+- One purchase path for all three passes: `BuyPass` now takes a key ("godly" / "coins" /
+  "damage"), so a new pass is a Config entry plus one HUD button.
+- Ownership is checked once at join for all three, each with its own FreeForTesting switch, and
+  again on click so a purchase is applied without rejoining.
+- Pills are static (the bundle does the shaking) and read "- OWNED" in green once bought, so the
+  screen does not vibrate in three places at once.

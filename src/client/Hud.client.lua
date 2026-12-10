@@ -637,8 +637,34 @@ end
 startPassShake()
 
 passButton.Activated:Connect(function()
-	BuyPassRemote:FireServer()
+	BuyPassRemote:FireServer("godly")
 end)
+
+-- the two boosts that sit next to the bundle: 2x Money and 2x Damage
+local function boostPill(text, yOffset, color, key)
+	local pill = Instance.new("TextButton")
+	pill.Size = UDim2.fromOffset(128, 42)
+	pill.AnchorPoint = Vector2.new(0, 0.5)
+	pill.Position = UDim2.new(0, 74, 0.78, yOffset)
+	pill.BackgroundColor3 = Color3.fromRGB(26, 22, 18)
+	pill.BackgroundTransparency = 0.08
+	pill.Text = text
+	pill.TextColor3 = color
+	pill.Font = Enum.Font.GothamBold
+	pill.TextSize = 13
+	pill.BorderSizePixel = 0
+	pill.Parent = gui
+	pill.ZIndex = 4
+	corner(pill, 9)
+	stroke(pill, color, 1.3)
+	pill.Activated:Connect(function()
+		BuyPassRemote:FireServer(key)
+	end)
+	return pill
+end
+
+local coinPill = boostPill("2x MONEY", -34, Color3.fromRGB(150, 235, 180), "coins")
+local damagePill = boostPill("2x DAMAGE", 34, Color3.fromRGB(255, 140, 120), "damage")
 
 -- dungeon selector (M): a small birds-eye castle, arrows move along the dungeon chain-- left = easier, right = harder. Order comes from Config.Dungeons.
 local DUNGEON_ICONS = {
@@ -1124,6 +1150,22 @@ StateRemote.OnClientEvent:Connect(function(state)
 		passShine.Visible = true
 		passTag.Visible = true
 		startPassShake()
+	end
+
+	if state.doubleCoins then
+		coinPill.Text = "2x MONEY - OWNED"
+		coinPill.TextColor3 = GREEN
+	else
+		coinPill.Text = "2x MONEY"
+		coinPill.TextColor3 = Color3.fromRGB(150, 235, 180)
+	end
+
+	if state.doubleDamage then
+		damagePill.Text = "2x DAMAGE - OWNED"
+		damagePill.TextColor3 = GREEN
+	else
+		damagePill.Text = "2x DAMAGE"
+		damagePill.TextColor3 = Color3.fromRGB(255, 140, 120)
 	end
 
 	gearCoins.Text = "MONSTER " .. tostring(state.scrap or 0)
