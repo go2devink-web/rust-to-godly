@@ -34,6 +34,7 @@ That is the whole game. Nothing to install, no plugins, no assets to upload.
 | Rally (heal yourself) | `R` |
 | Pick a boon | Click a card, or press `1` `2` `3` |
 | Reload (Soldier) | `T` - or just empty the magazine |
+| Secret code | `;` opens a box, type the code, Enter |
 
 Dungeons unlock in order: beating **The Keep** unlocks the **Frozen Crypt** (saved per player). Locked dungeons show LOCKED and the server rejects the request until you clear the one before it.
 

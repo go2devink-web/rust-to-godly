@@ -48,6 +48,7 @@ local BuyArmor = makeRemote("BuyArmor")
 local SelectDungeon = makeRemote("SelectDungeon")
 local BuyPass = makeRemote("BuyPass")
 local Sfx = makeRemote("Sfx")
+local SecretCode = makeRemote("SecretCode")
 
 Fighters.init({ Flash = Flash, Toast = Toast, Sfx = Sfx })
 
@@ -814,6 +815,38 @@ BuyArmor.OnServerEvent:Connect(function(player, tier)
 	fighter.scrap = fighter.scrap - def.price
 	Fighters.setArmor(player, tier)
 	Toast:FireClient(player, def.name .. " equipped!  +" .. def.hp .. " max HP")
+end)
+
+-- ------------------------------------------------------------ secret code
+-- Type the code in game (press ; in the HUD) to unlock every class on the account.
+-- Validated here, not on the client, so it cannot be faked by editing the HUD.
+SecretCode.OnServerEvent:Connect(function(player, text)
+	if typeof(text) ~= "string" then
+		return
+	end
+	local code = Config.SecretCode or ""
+	if code == "" or string.upper(text) ~= string.upper(code) then
+		return
+	end
+	if not PlayerData.get(player) then
+		return
+	end
+
+	local granted = 0
+	for _, def in ipairs(Classes.list) do
+		if not PlayerData.owns(player, def.id) then
+			PlayerData.grant(player, def.id)
+			granted = granted + 1
+		end
+	end
+	PlayerData.save(player)
+	ShopState:FireClient(player, shopPayload(player))
+	sfx("victory", nil, player)
+	if granted > 0 then
+		Toast:FireClient(player, "SECRET CODE ACCEPTED - " .. granted .. " CLASSES UNLOCKED")
+	else
+		Toast:FireClient(player, "SECRET CODE ACCEPTED - you already own every class")
+	end
 end)
 
 SelectDungeon.OnServerEvent:Connect(function(player, id)

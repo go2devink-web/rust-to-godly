@@ -749,3 +749,16 @@ oAttackUntil.
 - Sound engine switches to Cave reverb in the crypt and NoReverb in the keep, so the two dungeons
   sound different even with the same samples.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+
+## 2026-12-11 - secret code unlocks every class
+
+- Press `;` in game to open a one-line code box, type the code, Enter. Escape closes it.
+- `Config.SecretCode` defaults to `RUST2GODLY`. Wrong codes are ignored silently - there is no
+  failure message, so nobody learns the shape of the right answer by guessing.
+- Validation is server side: the HUD only sends the typed string, and the server compares it to
+  Config.SecretCode before granting anything, so editing the client cannot fake it.
+- It grants every class in Classes.list that the account is missing, saves the player, refreshes the
+  class chest payload, and toasts how many were unlocked. Running it again just says you already
+  own every class.
+- Note: this repo is public, so the code is public too. It is a tester shortcut, not a security
+  feature. Set Config.SecretCode = "" to disable it entirely.

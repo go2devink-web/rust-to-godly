@@ -271,6 +271,9 @@ Config.SoldierReloadTime = 1.7
 -- are files that already live in the Roblox client, which is why they work with no upload.
 -- To use a real sound: Creator Store -> find a free effect -> copy its id -> paste it here.
 -- Leave id as "" to keep an event silent.
+-- Secret code: typed in game (press ; in the HUD), it unlocks every class on that account.
+-- This source is public, so treat it as a tester code, not a secret. Set to "" to disable.
+Config.SecretCode = "RUST2GODLY"
 Config.SoundEnabled = true
 Config.Sounds = {
 	swing     = { id = "", volume = 0.35, pitch = 1, jitter = 0.2 },

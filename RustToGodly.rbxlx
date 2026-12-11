@@ -478,6 +478,9 @@ Config.SoldierReloadTime = 1.7
 -- are files that already live in the Roblox client, which is why they work with no upload.
 -- To use a real sound: Creator Store -> find a free effect -> copy its id -> paste it here.
 -- Leave id as "" to keep an event silent.
+-- Secret code: typed in game (press ; in the HUD), it unlocks every class on that account.
+-- This source is public, so treat it as a tester code, not a secret. Set to "" to disable.
+Config.SecretCode = "RUST2GODLY"
 Config.SoundEnabled = true
 Config.Sounds = {
 	swing     = { id = "", volume = 0.35, pitch = 1, jitter = 0.2 },
@@ -1093,6 +1096,7 @@ local BuyArmor = makeRemote("BuyArmor")
 local SelectDungeon = makeRemote("SelectDungeon")
 local BuyPass = makeRemote("BuyPass")
 local Sfx = makeRemote("Sfx")
+local SecretCode = makeRemote("SecretCode")
 
 Fighters.init({ Flash = Flash, Toast = Toast, Sfx = Sfx })
 
@@ -1859,6 +1863,38 @@ BuyArmor.OnServerEvent:Connect(function(player, tier)
 	fighter.scrap = fighter.scrap - def.price
 	Fighters.setArmor(player, tier)
 	Toast:FireClient(player, def.name .. " equipped!  +" .. def.hp .. " max HP")
+end)
+
+-- ------------------------------------------------------------ secret code
+-- Type the code in game (press ; in the HUD) to unlock every class on the account.
+-- Validated here, not on the client, so it cannot be faked by editing the HUD.
+SecretCode.OnServerEvent:Connect(function(player, text)
+	if typeof(text) ~= "string" then
+		return
+	end
+	local code = Config.SecretCode or ""
+	if code == "" or string.upper(text) ~= string.upper(code) then
+		return
+	end
+	if not PlayerData.get(player) then
+		return
+	end
+
+	local granted = 0
+	for _, def in ipairs(Classes.list) do
+		if not PlayerData.owns(player, def.id) then
+			PlayerData.grant(player, def.id)
+			granted = granted + 1
+		end
+	end
+	PlayerData.save(player)
+	ShopState:FireClient(player, shopPayload(player))
+	sfx("victory", nil, player)
+	if granted > 0 then
+		Toast:FireClient(player, "SECRET CODE ACCEPTED - " .. granted .. " CLASSES UNLOCKED")
+	else
+		Toast:FireClient(player, "SECRET CODE ACCEPTED - you already own every class")
+	end
 end)
 
 SelectDungeon.OnServerEvent:Connect(function(player, id)
@@ -7719,6 +7755,7 @@ local ShopEquipRemote = remotes:WaitForChild("ShopEquip")
 local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
 local BuyPassRemote = remotes:WaitForChild("BuyPass")
 local SfxRemote = remotes:WaitForChild("Sfx")
+local SecretCodeRemote = remotes:WaitForChild("SecretCode")
 
 local GOLD = Color3.fromRGB(232, 190, 96)
 local PARCHMENT = Color3.fromRGB(236, 224, 196)
@@ -8844,6 +8881,54 @@ corner(crosshair, 3)
 local toast = makeLabel(gui, "", UDim2.fromOffset(820, 64), UDim2.new(0.5, 0, 0.26, 0), 30, GOLD, Enum.Font.Antique)
 toast.AnchorPoint = Vector2.new(0.5, 0)
 toast.TextTransparency = 1
+
+-- secret code entry: press ; to open a single-line box, type, Enter. Nothing is shown
+-- until the server accepts it, so a wrong code looks like nothing happened.
+local secretBox = Instance.new("TextBox")
+secretBox.Size = UDim2.fromOffset(300, 36)
+secretBox.AnchorPoint = Vector2.new(0.5, 1)
+secretBox.Position = UDim2.new(0.5, 0, 1, -150)
+secretBox.BackgroundColor3 = STONE
+secretBox.BackgroundTransparency = 0.05
+secretBox.BorderSizePixel = 0
+secretBox.Text = ""
+secretBox.PlaceholderText = "enter code"
+secretBox.PlaceholderColor3 = MUTED
+secretBox.TextColor3 = PARCHMENT
+secretBox.Font = Enum.Font.GothamBold
+secretBox.TextSize = 15
+secretBox.ClearTextOnFocus = false
+secretBox.Visible = false
+secretBox.Parent = gui
+secretBox.ZIndex = 40
+corner(secretBox, 8)
+stroke(secretBox, GOLD, 1.4)
+
+local function closeSecretBox()
+	secretBox.Text = ""
+	secretBox.Visible = false
+end
+
+secretBox.FocusLost:Connect(function(enterPressed)
+	local typed = secretBox.Text
+	closeSecretBox()
+	if enterPressed and typed ~= "" then
+		SecretCodeRemote:FireServer(typed)
+	end
+end)
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then
+		return
+	end
+	if input.KeyCode == Enum.KeyCode.Semicolon and not secretBox.Visible then
+		secretBox.Visible = true
+		secretBox.Text = ""
+		secretBox:CaptureFocus()
+	elseif input.KeyCode == Enum.KeyCode.Escape and secretBox.Visible then
+		closeSecretBox()
+	end
+end)
 
 -- damage flash
 local flash = makeFrame(gui, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), Color3.fromRGB(190, 30, 30), 1)

@@ -25,6 +25,7 @@ local ShopEquipRemote = remotes:WaitForChild("ShopEquip")
 local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
 local BuyPassRemote = remotes:WaitForChild("BuyPass")
 local SfxRemote = remotes:WaitForChild("Sfx")
+local SecretCodeRemote = remotes:WaitForChild("SecretCode")
 
 local GOLD = Color3.fromRGB(232, 190, 96)
 local PARCHMENT = Color3.fromRGB(236, 224, 196)
@@ -1150,6 +1151,54 @@ corner(crosshair, 3)
 local toast = makeLabel(gui, "", UDim2.fromOffset(820, 64), UDim2.new(0.5, 0, 0.26, 0), 30, GOLD, Enum.Font.Antique)
 toast.AnchorPoint = Vector2.new(0.5, 0)
 toast.TextTransparency = 1
+
+-- secret code entry: press ; to open a single-line box, type, Enter. Nothing is shown
+-- until the server accepts it, so a wrong code looks like nothing happened.
+local secretBox = Instance.new("TextBox")
+secretBox.Size = UDim2.fromOffset(300, 36)
+secretBox.AnchorPoint = Vector2.new(0.5, 1)
+secretBox.Position = UDim2.new(0.5, 0, 1, -150)
+secretBox.BackgroundColor3 = STONE
+secretBox.BackgroundTransparency = 0.05
+secretBox.BorderSizePixel = 0
+secretBox.Text = ""
+secretBox.PlaceholderText = "enter code"
+secretBox.PlaceholderColor3 = MUTED
+secretBox.TextColor3 = PARCHMENT
+secretBox.Font = Enum.Font.GothamBold
+secretBox.TextSize = 15
+secretBox.ClearTextOnFocus = false
+secretBox.Visible = false
+secretBox.Parent = gui
+secretBox.ZIndex = 40
+corner(secretBox, 8)
+stroke(secretBox, GOLD, 1.4)
+
+local function closeSecretBox()
+	secretBox.Text = ""
+	secretBox.Visible = false
+end
+
+secretBox.FocusLost:Connect(function(enterPressed)
+	local typed = secretBox.Text
+	closeSecretBox()
+	if enterPressed and typed ~= "" then
+		SecretCodeRemote:FireServer(typed)
+	end
+end)
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then
+		return
+	end
+	if input.KeyCode == Enum.KeyCode.Semicolon and not secretBox.Visible then
+		secretBox.Visible = true
+		secretBox.Text = ""
+		secretBox:CaptureFocus()
+	elseif input.KeyCode == Enum.KeyCode.Escape and secretBox.Visible then
+		closeSecretBox()
+	end
+end)
 
 -- damage flash
 local flash = makeFrame(gui, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), Color3.fromRGB(190, 30, 30), 1)
