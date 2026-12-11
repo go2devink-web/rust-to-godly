@@ -1046,3 +1046,10 @@ feels empty. Plus the difficulty was a bit too hard.
   needed one and the answer was that a secret nobody finds is the point. Left as-is.
 - README section updated with the window and how to change the release date.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+
+## 2026-12-11 - the clue now says "find the key"
+
+- Note on the back of the lobby notice board reads "ESCAPE THE CASTLE / FIND THE KEY".
+- Not a location hint: it confirms a key exists, so a player who finds the note knows to search the
+  hall instead of assuming the locked gate is just scenery. The hiding spot is still unmarked.
+- Verified: 12/12 files parse, place rebuilt.

@@ -554,7 +554,7 @@ function World.buildLobby()
 	backText.Font = Enum.Font.Antique
 	backText.TextScaled = true
 	backText.TextColor3 = Color3.fromRGB(200, 60, 50)
-	backText.Text = "ESCAPE\nTHE CASTLE"
+	backText.Text = "ESCAPE THE CASTLE\nFIND THE KEY"
 	backText.Parent = back
 
 	-- the key, tucked against the wall behind a banner, with just enough of a glint
