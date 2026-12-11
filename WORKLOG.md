@@ -762,3 +762,10 @@ oAttackUntil.
   own every class.
 - Note: this repo is public, so the code is public too. It is a tester shortcut, not a security
   feature. Set Config.SecretCode = "" to disable it entirely.
+
+## 2026-12-11 - harder secret code
+
+- Changed Config.SecretCode from `RUST2GODLY` to `K33P-0F-TH3-D34D` - longer, with digits and
+  dashes instead of leetspeak-adjacent words, so it is not guessable by trying the game's title.
+- Still case-insensitive and still checked server side. The point of a longer code is only to stop
+  casual guessing; the repo is public, so anyone who reads the source can see it.

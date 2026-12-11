@@ -480,7 +480,7 @@ Config.SoldierReloadTime = 1.7
 -- Leave id as "" to keep an event silent.
 -- Secret code: typed in game (press ; in the HUD), it unlocks every class on that account.
 -- This source is public, so treat it as a tester code, not a secret. Set to "" to disable.
-Config.SecretCode = "RUST2GODLY"
+Config.SecretCode = "K33P-0F-TH3-D34D"
 Config.SoundEnabled = true
 Config.Sounds = {
 	swing     = { id = "", volume = 0.35, pitch = 1, jitter = 0.2 },
