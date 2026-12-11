@@ -1420,3 +1420,12 @@ update sits above the specials - check-globals caught it.
 - Nothing else to code: the purchase path, ownership checks, grants and grants-on-join already
   existed and are exercised by the existing 0-id fallbacks.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt (529 KB).
+
+## 2026-12-11 - Godly Bundle is live
+
+- `Config.GodlyGamePassID = 2116352103` (created on the website).
+- That switches on the whole bundle path: the rainbow banner sells it, ownership is checked on click
+  and on join, and owning it now grants the Godly Sword, +600 max HP and the Angelic class.
+- Still 0: `GamePassClassID`, `CoinPassID`, `DamagePassID` - those passes are not created yet,
+  and the startup warning will keep listing them until they are.
+- Verified: 12/12 files parse, place rebuilt (529 KB). Needs one Publish from Studio to take effect.

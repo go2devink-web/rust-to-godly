@@ -956,7 +956,7 @@ end
 ]]
 -- Put the id of your "Godly Bundle" game pass here (README explains how to make one).
 -- While the id is 0 the in-game GODLY button explains that the pass is not published yet.
-Config.GodlyGamePassID = 0
+Config.GodlyGamePassID = 2116352103
 Config.GodlyPassName = "Godly Bundle"
 Config.GodlyPassPrice = 300 -- Robux. Recorded here for the button label; Roblox charges the real price.
 
