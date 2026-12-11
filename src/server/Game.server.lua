@@ -52,6 +52,7 @@ local BuyPass = makeRemote("BuyPass")
 local Sfx = makeRemote("Sfx")
 local SecretCode = makeRemote("SecretCode")
 local Leaderboard = makeRemote("Leaderboard")
+local PickTitle = makeRemote("PickTitle")
 
 -- ---------------------------- the abyss ----------------------------
 -- Deepest-floor board. OrderedDataStore has no display names, so each key carries
@@ -118,25 +119,40 @@ end
 -- A visible ladder: the best unlocked title is worn automatically above the head.
 local shownTitle = {}
 
+local function titleUnlocked(player, title)
+	local data = PlayerData.get(player)
+	local unlocked = false
+	if title.floor then
+		unlocked = (data and (data.bestFloor or 0) or 0) >= title.floor
+	end
+	if title.clear and PlayerData.hasCleared(player, title.clear) then
+		unlocked = true
+	end
+	if title.clears then
+		local need = title.clears.times or 1
+		unlocked = unlocked or PlayerData.clearCount(player, title.clears.id) >= need
+	end
+	if title.item and PlayerData.owns(player, title.item) then
+		unlocked = true
+	end
+	return unlocked
+end
+
 local function equippedTitle(player)
 	local data = PlayerData.get(player)
+	-- a title they picked wins, as long as they still qualify for it
+	local chosen = data and data.title
+	if chosen and chosen ~= "" then
+		for _, title in ipairs(Config.Titles) do
+			if title.id == chosen and titleUnlocked(player, title) then
+				return title
+			end
+		end
+	end
+
 	local best = Config.Titles[1]
 	for _, title in ipairs(Config.Titles) do
-		local unlocked = false
-		if title.floor then
-			unlocked = (data and (data.bestFloor or 0) or 0) >= title.floor
-		end
-		if title.clear and PlayerData.hasCleared(player, title.clear) then
-			unlocked = true
-		end
-		if title.clears then
-			local need = title.clears.times or 1
-			unlocked = unlocked or PlayerData.clearCount(player, title.clears.id) >= need
-		end
-		if title.item and PlayerData.owns(player, title.item) then
-			unlocked = true
-		end
-		if unlocked and (title.rank or 0) >= (best.rank or 0) then
+		if titleUnlocked(player, title) and (title.rank or 0) >= (best.rank or 0) then
 			best = title
 		end
 	end
@@ -188,6 +204,8 @@ local function refreshTitle(player, announce)
 	shownTitle[player] = title.id
 end
 
+-- Choosing a title from the list. Validated here so a client cannot wear one it
+-- has not earned.
 -- ---------------------------- the secret ----------------------------
 -- A key hidden against the lobby wall, and the castle gate it opens. The clue
 -- ("ESCAPE THE CASTLE") is painted on the back of the notice board.
@@ -348,6 +366,18 @@ local function stateFor(player)
 		tier = Fighters.tierFor(player),
 		combo = Fighters.combo(player),
 		title = equippedTitle(player).name,
+		chosenTitle = (PlayerData.get(player) and PlayerData.get(player).title) or "",
+		titles = (function()
+			local list = {}
+			for _, title in ipairs(Config.Titles) do
+				list[#list + 1] = {
+					id = title.id,
+					name = title.name,
+					unlocked = titleUnlocked(player, title),
+				}
+			end
+			return list
+		end)(),
 		crouched = Fighters.isCrouched(player),
 		bestFloor = (PlayerData.get(player) and PlayerData.get(player).bestFloor) or 0,
 		clears = (PlayerData.get(player) and PlayerData.get(player).clears) or {},
@@ -365,6 +395,25 @@ local function stateFor(player)
 		owned = (PlayerData.get(player) and PlayerData.get(player).owned) or {},
 	}
 end
+
+PickTitle.OnServerEvent:Connect(function(player, id)
+	if type(id) ~= "string" then
+		return
+	end
+	local picked = nil
+	for _, title in ipairs(Config.Titles) do
+		if title.id == id then
+			picked = title
+			break
+		end
+	end
+	if not picked or not titleUnlocked(player, picked) then
+		return
+	end
+	PlayerData.setTitle(player, picked.id)
+	refreshTitle(player, false)
+	State:FireClient(player, stateFor(player))
+end)
 
 local function sendState(player)
 	State:FireClient(player, stateFor(player))

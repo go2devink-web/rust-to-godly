@@ -24,6 +24,7 @@ local BuySword = remotes:WaitForChild("BuySword")
 local ShopEquipRemote = remotes:WaitForChild("ShopEquip")
 local ShopOpenRemote = remotes:WaitForChild("ShopOpen")
 local LeaderboardRemote = remotes:WaitForChild("Leaderboard")
+local PickTitleRemote = remotes:WaitForChild("PickTitle")
 local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
 local BuyPassRemote = remotes:WaitForChild("BuyPass")
 local SfxRemote = remotes:WaitForChild("Sfx")
@@ -701,6 +702,60 @@ LeaderboardRemote.OnClientEvent:Connect(function(list)
 	if not hasAny and boardRows[1] then
 		boardRows[1].Text = "no runs yet"
 	end
+end)
+
+-- TITLES: pick which earned title to wear. The list and the unlock states come
+-- from the server in the state payload; clicking sends the id back to be checked.
+local titleButton = Instance.new("TextButton")
+titleButton.Size = UDim2.fromOffset(64, 46)
+titleButton.AnchorPoint = Vector2.new(1, 0)
+titleButton.Position = UDim2.new(1, -180, 0, 16)
+titleButton.BackgroundColor3 = STONE
+titleButton.BackgroundTransparency = 0.15
+titleButton.Text = "TITLES"
+titleButton.TextColor3 = GOLD
+titleButton.Font = Enum.Font.GothamBold
+titleButton.TextSize = 11
+titleButton.BorderSizePixel = 0
+titleButton.Parent = gui
+corner(titleButton, 10)
+stroke(titleButton, GOLD, 1.3)
+
+local titlePanel = makeFrame(gui, UDim2.fromOffset(370, 500), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
+titlePanel.AnchorPoint = Vector2.new(0.5, 0.5)
+titlePanel.Visible = false
+stroke(titlePanel, GOLD, 1.6)
+local titleHeader = makeLabel(titlePanel, "TITLES   (Y to close)", UDim2.new(1, -32, 0, 30), UDim2.fromOffset(16, 10), 20, GOLD, Enum.Font.Antique)
+titleHeader.TextXAlignment = Enum.TextXAlignment.Left
+
+local titleRows = {}
+for i = 1, 12 do
+	local row = Instance.new("TextButton")
+	row.Size = UDim2.new(1, -32, 0, 34)
+	row.Position = UDim2.fromOffset(16, 52 + (i - 1) * 36)
+	row.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
+	row.BackgroundTransparency = 0.15
+	row.Text = ""
+	row.BorderSizePixel = 0
+	row.TextXAlignment = Enum.TextXAlignment.Left
+	row.Font = Enum.Font.GothamBold
+	row.TextSize = 12
+	row.TextColor3 = PARCHMENT
+	row.Parent = titlePanel
+	corner(row, 8)
+	local rowStroke = stroke(row, MUTED, 1.2)
+	row.Activated:Connect(function()
+		if row:GetAttribute("titleId") then
+			playSfx("ui")
+			PickTitleRemote:FireServer(row:GetAttribute("titleId"))
+		end
+	end)
+	titleRows[i] = { row = row, stroke = rowStroke }
+end
+
+titleButton.Activated:Connect(function()
+	playSfx("ui")
+	titlePanel.Visible = not titlePanel.Visible
 end)
 
 -- game pass banner: long bar on the left edge (the right edge is the ability column),
@@ -1464,7 +1519,37 @@ StateRemote.OnClientEvent:Connect(function(state)
 	end
 
 	classesButton.Visible = state.phase ~= "Fight"
+	titleButton.Visible = state.phase ~= "Fight"
 	crouchLabel.Visible = state.crouched == true
+
+	do
+		local list = state.titles or {}
+		for i, entry in ipairs(titleRows) do
+			local title = list[i]
+			if title then
+				entry.row.Visible = true
+				entry.row:SetAttribute("titleId", title.unlocked and title.id or nil)
+				if not title.unlocked then
+					entry.row.Text = "  " .. title.name .. "    -  LOCKED"
+					entry.row.TextColor3 = MUTED
+					entry.row.BackgroundTransparency = 0.5
+					entry.stroke.Color = MUTED
+				elseif state.title == title.name then
+					entry.row.Text = "  " .. title.name .. "    -  WORN"
+					entry.row.TextColor3 = GOLD
+					entry.row.BackgroundTransparency = 0.05
+					entry.stroke.Color = GOLD
+				else
+					entry.row.Text = "  " .. title.name
+					entry.row.TextColor3 = PARCHMENT
+					entry.row.BackgroundTransparency = 0.2
+					entry.stroke.Color = MUTED
+				end
+			else
+				entry.row.Visible = false
+			end
+		end
+	end
 	boardPanel.Visible = state.phase == "Lobby" or state.phase == "Defeat"
 	boardMine.Text = "TITLE: " .. tostring(state.title or "-") .. "    BEST F" .. tostring(state.bestFloor or 0)
 	do
@@ -1647,6 +1732,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		toggleShiftLock()
 	elseif input.KeyCode == Enum.KeyCode.M then
 		dungeonPanel.Visible = not dungeonPanel.Visible
+	elseif input.KeyCode == Enum.KeyCode.Y then
+		titlePanel.Visible = not titlePanel.Visible
 	elseif input.KeyCode == Enum.KeyCode.T then
 		Action:FireServer("reload", nil)
 	end

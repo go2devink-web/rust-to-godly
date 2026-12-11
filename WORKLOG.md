@@ -1166,3 +1166,15 @@ feels empty. Plus the difficulty was a bit too hard.
   factor (0.7) - keeps them comparable and lets the Ice Warden fit.
 - Output: `preview/crypt-roster.png`, 980x1976, the seven Crypt enemies.
 - Verified: image rendered and read back; names legible; boss no longer clipped.
+
+## 2026-12-11 - you can pick your title now
+
+- Previously the highest earned title was always worn, with no way to choose.
+- `PlayerData.title` stores the pick (empty = "wear the best one"). `titleUnlocked` was pulled out
+  of `equippedTitle` so the same rule validates both the auto-choice and a manual pick.
+- New `PickTitle` remote: the client sends an id, the server looks it up, checks
+  `titleUnlocked`, saves and re-tags. A client cannot wear a title it has not earned.
+- HUD: **TITLES** button next to MAP/CLASS, or Y. Panel lists every title with LOCKED / WORN
+  states, rebuilt from the state payload (`state.titles` with id, name, unlocked) so the client
+  never has to know the rules.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.

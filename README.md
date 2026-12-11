@@ -32,6 +32,7 @@ That is the whole game. Nothing to install, no plugins, no assets to upload.
 | Jump | `Space` (press again mid-air for a double jump) |
 | Sprint | `Shift` (burst of speed, 3s cooldown) |
 | Crouch | `S` (hold - slower, lower, and silent to the Ice Warden) |
+| Titles | `Y` (or the TITLES button top-right) - pick which earned title to wear |
 | Shift lock | on by default, toggle with `X` or the SET panel |
 | Dungeon list | `M` or the MAP button (top right) |
 | Sword Spin (damage everything around you) | `E` |
@@ -156,7 +157,8 @@ Knobs, all in `Config.Endless`: `enabled`, `roomsPerBoss`, `coinsPerFloor`.
 ## Titles
 
 The best title you've earned is worn automatically, floating above your head (and shown in the
-lobby panel). There is no menu - it always shows your highest.
+lobby panel). **To wear a different one**, press **`Y`** (or the **TITLES** button top-right) and
+click it - the choice is saved, and the server checks you actually earned it before it applies.
 
 | Title | Earned by |
 |---|---|

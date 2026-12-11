@@ -20,6 +20,7 @@ local function blank()
 		clears = {}, -- { keep = 12, crypt = 3 } - how many times each was beaten
 		class = "Knight",
 		bestFloor = 0, -- deepest Abyss floor ever reached
+		title = "", -- the title they picked; "" means "wear the best one"
 	}
 end
 
@@ -55,6 +56,9 @@ function PlayerData.load(player)
 	end
 	if type(data.bestFloor) ~= "number" then
 		data.bestFloor = 0
+	end
+	if type(data.title) ~= "string" then
+		data.title = ""
 	end
 	if type(data.clears) ~= "table" then
 		data.clears = {}
@@ -130,6 +134,13 @@ function PlayerData.addClear(player, dungeonId)
 	data.clears = data.clears or {}
 	data.clears[dungeonId] = (data.clears[dungeonId] or 0) + 1
 	return data.clears[dungeonId]
+end
+
+function PlayerData.setTitle(player, id)
+	local data = cache[player] or PlayerData.load(player)
+	data.title = id or ""
+	PlayerData.save(player)
+	return data.title
 end
 
 function PlayerData.recordFloor(player, floor)

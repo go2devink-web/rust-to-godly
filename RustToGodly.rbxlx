@@ -1260,6 +1260,7 @@ local BuyPass = makeRemote("BuyPass")
 local Sfx = makeRemote("Sfx")
 local SecretCode = makeRemote("SecretCode")
 local Leaderboard = makeRemote("Leaderboard")
+local PickTitle = makeRemote("PickTitle")
 
 -- ---------------------------- the abyss ----------------------------
 -- Deepest-floor board. OrderedDataStore has no display names, so each key carries
@@ -1326,25 +1327,40 @@ end
 -- A visible ladder: the best unlocked title is worn automatically above the head.
 local shownTitle = {}
 
+local function titleUnlocked(player, title)
+	local data = PlayerData.get(player)
+	local unlocked = false
+	if title.floor then
+		unlocked = (data and (data.bestFloor or 0) or 0) >= title.floor
+	end
+	if title.clear and PlayerData.hasCleared(player, title.clear) then
+		unlocked = true
+	end
+	if title.clears then
+		local need = title.clears.times or 1
+		unlocked = unlocked or PlayerData.clearCount(player, title.clears.id) >= need
+	end
+	if title.item and PlayerData.owns(player, title.item) then
+		unlocked = true
+	end
+	return unlocked
+end
+
 local function equippedTitle(player)
 	local data = PlayerData.get(player)
+	-- a title they picked wins, as long as they still qualify for it
+	local chosen = data and data.title
+	if chosen and chosen ~= "" then
+		for _, title in ipairs(Config.Titles) do
+			if title.id == chosen and titleUnlocked(player, title) then
+				return title
+			end
+		end
+	end
+
 	local best = Config.Titles[1]
 	for _, title in ipairs(Config.Titles) do
-		local unlocked = false
-		if title.floor then
-			unlocked = (data and (data.bestFloor or 0) or 0) >= title.floor
-		end
-		if title.clear and PlayerData.hasCleared(player, title.clear) then
-			unlocked = true
-		end
-		if title.clears then
-			local need = title.clears.times or 1
-			unlocked = unlocked or PlayerData.clearCount(player, title.clears.id) >= need
-		end
-		if title.item and PlayerData.owns(player, title.item) then
-			unlocked = true
-		end
-		if unlocked and (title.rank or 0) >= (best.rank or 0) then
+		if titleUnlocked(player, title) and (title.rank or 0) >= (best.rank or 0) then
 			best = title
 		end
 	end
@@ -1396,6 +1412,8 @@ local function refreshTitle(player, announce)
 	shownTitle[player] = title.id
 end
 
+-- Choosing a title from the list. Validated here so a client cannot wear one it
+-- has not earned.
 -- ---------------------------- the secret ----------------------------
 -- A key hidden against the lobby wall, and the castle gate it opens. The clue
 -- ("ESCAPE THE CASTLE") is painted on the back of the notice board.
@@ -1556,6 +1574,18 @@ local function stateFor(player)
 		tier = Fighters.tierFor(player),
 		combo = Fighters.combo(player),
 		title = equippedTitle(player).name,
+		chosenTitle = (PlayerData.get(player) and PlayerData.get(player).title) or "",
+		titles = (function()
+			local list = {}
+			for _, title in ipairs(Config.Titles) do
+				list[#list + 1] = {
+					id = title.id,
+					name = title.name,
+					unlocked = titleUnlocked(player, title),
+				}
+			end
+			return list
+		end)(),
 		crouched = Fighters.isCrouched(player),
 		bestFloor = (PlayerData.get(player) and PlayerData.get(player).bestFloor) or 0,
 		clears = (PlayerData.get(player) and PlayerData.get(player).clears) or {},
@@ -1573,6 +1603,25 @@ local function stateFor(player)
 		owned = (PlayerData.get(player) and PlayerData.get(player).owned) or {},
 	}
 end
+
+PickTitle.OnServerEvent:Connect(function(player, id)
+	if type(id) ~= "string" then
+		return
+	end
+	local picked = nil
+	for _, title in ipairs(Config.Titles) do
+		if title.id == id then
+			picked = title
+			break
+		end
+	end
+	if not picked or not titleUnlocked(player, picked) then
+		return
+	end
+	PlayerData.setTitle(player, picked.id)
+	refreshTitle(player, false)
+	State:FireClient(player, stateFor(player))
+end)
 
 local function sendState(player)
 	State:FireClient(player, stateFor(player))
@@ -9510,6 +9559,7 @@ local function blank()
 		clears = {}, -- { keep = 12, crypt = 3 } - how many times each was beaten
 		class = "Knight",
 		bestFloor = 0, -- deepest Abyss floor ever reached
+		title = "", -- the title they picked; "" means "wear the best one"
 	}
 end
 
@@ -9545,6 +9595,9 @@ function PlayerData.load(player)
 	end
 	if type(data.bestFloor) ~= "number" then
 		data.bestFloor = 0
+	end
+	if type(data.title) ~= "string" then
+		data.title = ""
 	end
 	if type(data.clears) ~= "table" then
 		data.clears = {}
@@ -9622,6 +9675,13 @@ function PlayerData.addClear(player, dungeonId)
 	return data.clears[dungeonId]
 end
 
+function PlayerData.setTitle(player, id)
+	local data = cache[player] or PlayerData.load(player)
+	data.title = id or ""
+	PlayerData.save(player)
+	return data.title
+end
+
 function PlayerData.recordFloor(player, floor)
 	local data = cache[player] or PlayerData.load(player)
 	if floor > (data.bestFloor or 0) then
@@ -9696,6 +9756,7 @@ local BuySword = remotes:WaitForChild("BuySword")
 local ShopEquipRemote = remotes:WaitForChild("ShopEquip")
 local ShopOpenRemote = remotes:WaitForChild("ShopOpen")
 local LeaderboardRemote = remotes:WaitForChild("Leaderboard")
+local PickTitleRemote = remotes:WaitForChild("PickTitle")
 local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
 local BuyPassRemote = remotes:WaitForChild("BuyPass")
 local SfxRemote = remotes:WaitForChild("Sfx")
@@ -10373,6 +10434,60 @@ LeaderboardRemote.OnClientEvent:Connect(function(list)
 	if not hasAny and boardRows[1] then
 		boardRows[1].Text = "no runs yet"
 	end
+end)
+
+-- TITLES: pick which earned title to wear. The list and the unlock states come
+-- from the server in the state payload; clicking sends the id back to be checked.
+local titleButton = Instance.new("TextButton")
+titleButton.Size = UDim2.fromOffset(64, 46)
+titleButton.AnchorPoint = Vector2.new(1, 0)
+titleButton.Position = UDim2.new(1, -180, 0, 16)
+titleButton.BackgroundColor3 = STONE
+titleButton.BackgroundTransparency = 0.15
+titleButton.Text = "TITLES"
+titleButton.TextColor3 = GOLD
+titleButton.Font = Enum.Font.GothamBold
+titleButton.TextSize = 11
+titleButton.BorderSizePixel = 0
+titleButton.Parent = gui
+corner(titleButton, 10)
+stroke(titleButton, GOLD, 1.3)
+
+local titlePanel = makeFrame(gui, UDim2.fromOffset(370, 500), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
+titlePanel.AnchorPoint = Vector2.new(0.5, 0.5)
+titlePanel.Visible = false
+stroke(titlePanel, GOLD, 1.6)
+local titleHeader = makeLabel(titlePanel, "TITLES   (Y to close)", UDim2.new(1, -32, 0, 30), UDim2.fromOffset(16, 10), 20, GOLD, Enum.Font.Antique)
+titleHeader.TextXAlignment = Enum.TextXAlignment.Left
+
+local titleRows = {}
+for i = 1, 12 do
+	local row = Instance.new("TextButton")
+	row.Size = UDim2.new(1, -32, 0, 34)
+	row.Position = UDim2.fromOffset(16, 52 + (i - 1) * 36)
+	row.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
+	row.BackgroundTransparency = 0.15
+	row.Text = ""
+	row.BorderSizePixel = 0
+	row.TextXAlignment = Enum.TextXAlignment.Left
+	row.Font = Enum.Font.GothamBold
+	row.TextSize = 12
+	row.TextColor3 = PARCHMENT
+	row.Parent = titlePanel
+	corner(row, 8)
+	local rowStroke = stroke(row, MUTED, 1.2)
+	row.Activated:Connect(function()
+		if row:GetAttribute("titleId") then
+			playSfx("ui")
+			PickTitleRemote:FireServer(row:GetAttribute("titleId"))
+		end
+	end)
+	titleRows[i] = { row = row, stroke = rowStroke }
+end
+
+titleButton.Activated:Connect(function()
+	playSfx("ui")
+	titlePanel.Visible = not titlePanel.Visible
 end)
 
 -- game pass banner: long bar on the left edge (the right edge is the ability column),
@@ -11136,7 +11251,37 @@ StateRemote.OnClientEvent:Connect(function(state)
 	end
 
 	classesButton.Visible = state.phase ~= "Fight"
+	titleButton.Visible = state.phase ~= "Fight"
 	crouchLabel.Visible = state.crouched == true
+
+	do
+		local list = state.titles or {}
+		for i, entry in ipairs(titleRows) do
+			local title = list[i]
+			if title then
+				entry.row.Visible = true
+				entry.row:SetAttribute("titleId", title.unlocked and title.id or nil)
+				if not title.unlocked then
+					entry.row.Text = "  " .. title.name .. "    -  LOCKED"
+					entry.row.TextColor3 = MUTED
+					entry.row.BackgroundTransparency = 0.5
+					entry.stroke.Color = MUTED
+				elseif state.title == title.name then
+					entry.row.Text = "  " .. title.name .. "    -  WORN"
+					entry.row.TextColor3 = GOLD
+					entry.row.BackgroundTransparency = 0.05
+					entry.stroke.Color = GOLD
+				else
+					entry.row.Text = "  " .. title.name
+					entry.row.TextColor3 = PARCHMENT
+					entry.row.BackgroundTransparency = 0.2
+					entry.stroke.Color = MUTED
+				end
+			else
+				entry.row.Visible = false
+			end
+		end
+	end
 	boardPanel.Visible = state.phase == "Lobby" or state.phase == "Defeat"
 	boardMine.Text = "TITLE: " .. tostring(state.title or "-") .. "    BEST F" .. tostring(state.bestFloor or 0)
 	do
@@ -11319,6 +11464,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		toggleShiftLock()
 	elseif input.KeyCode == Enum.KeyCode.M then
 		dungeonPanel.Visible = not dungeonPanel.Visible
+	elseif input.KeyCode == Enum.KeyCode.Y then
+		titlePanel.Visible = not titlePanel.Visible
 	elseif input.KeyCode == Enum.KeyCode.T then
 		Action:FireServer("reload", nil)
 	end
