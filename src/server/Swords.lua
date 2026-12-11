@@ -291,6 +291,21 @@ end
 local bows = {}
 
 -- A recurve bow, mounted on the torso like the sword. Fires straight ahead.
+-- Blow a freshly built weapon up around its base CFrame. Called before the welds
+-- are made, so a tier-5 bow is visibly a bigger bow.
+local function scaleBuilt(model, base, factor)
+	if not base or not factor or factor == 1 then
+		return
+	end
+	for _, part in ipairs(model:GetChildren()) do
+		if part:IsA("BasePart") then
+			local relative = base:Inverse() * part.CFrame
+			part.Size = part.Size * factor
+			part.CFrame = base * CFrame.new(relative.Position * factor) * relative.Rotation
+		end
+	end
+end
+
 -- Recolour a class weapon with a bought skin: neon parts take the glow colour,
 -- wood stays wood, everything else takes the skin colour.
 local function applyWeaponSkin(model, skin)
@@ -314,7 +329,7 @@ local function applyWeaponSkin(model, skin)
 	end
 end
 
-function Swords.equipBow(character, skinId)
+function Swords.equipBow(character, skinId, tier)
 	Swords.remove(character)
 	local mount = findMount(character)
 	if not mount then
@@ -340,6 +355,7 @@ function Swords.equipBow(character, skinId)
 	})
 	grip.Parent = model
 	model.PrimaryPart = grip
+	scaleBuilt(model, base, 1 + math.max(0, (tier or 1) - 1) * 0.07)
 
 	local topLimb = newSwordPart({
 		Name = "BowTop",
@@ -561,7 +577,7 @@ function Swords.equipNecroRobes(character)
 	return model
 end
 
-function Swords.equipScythe(character, skinId)
+function Swords.equipScythe(character, skinId, tier)
 	Swords.remove(character)
 	local hand = findHand(character)
 	local mount = hand or findMount(character)
@@ -587,6 +603,7 @@ function Swords.equipScythe(character, skinId)
 	})
 	shaft.Parent = model
 	model.PrimaryPart = shaft
+	scaleBuilt(model, base, 1 + math.max(0, (tier or 1) - 1) * 0.09)
 
 	local blade = newSwordPart({
 		Name = "ScytheBlade",

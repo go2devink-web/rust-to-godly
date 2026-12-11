@@ -99,7 +99,7 @@ local function refreshWeapon(player)
 		return
 	end
 	if f.classId == "Archer" then
-		Swords.equipBow(character, currentSkin(f))
+		Swords.equipBow(character, currentSkin(f), Fighters.tierFor(player))
 	elseif f.classId == "Mage" then
 		Swords.equipStaff(character, currentSkin(f))
 	elseif f.classId == "Paladin" then
@@ -108,7 +108,7 @@ local function refreshWeapon(player)
 		Swords.equipRifle(character, currentSkin(f))
 	elseif f.classId == "Necromancer" then
 		Swords.equipNecroRobes(character)
-		Swords.equipScythe(character, currentSkin(f))
+		Swords.equipScythe(character, currentSkin(f), Fighters.tierFor(player))
 	elseif f.classId == "Angelic" then
 		Swords.equipAngelicArmor(character)
 		Swords.equipAngelicGreatsword(character, Fighters.tierFor(player), currentSkin(f))

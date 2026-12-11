@@ -1385,3 +1385,15 @@ update sits above the specials - check-globals caught it.
 - Roll pool and the SKINS panel both iterate `Config.SkinTiers`; the panel went to a two-column
   layout (27 rows) with the roll button under it.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt (527 KB).
+
+## 2026-12-11 - class weapons upgrade with the sword tier
+
+- `equipBow` and `equipScythe` now take the sword tier: `scaleBuilt` grows the whole weapon
+  around its base CFrame before the welds are made, +7% per tier for the bow and +9% for the scythe.
+  Damage already scaled (both read `Fighters.swordFor(player).damage`), so this is the visual half.
+- The greatsword already upgraded - its blade colour and point light come from the tier - so it was
+  left alone beyond the tier argument it already received.
+- `Fighters.refreshWeapon` passes `Fighters.tierFor(player)` for bow and scythe.
+- Scaling has to happen before welding: WeldConstraint locks relative transforms, so post-build
+  scaling would drag the whole assembly instead of resizing it.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
