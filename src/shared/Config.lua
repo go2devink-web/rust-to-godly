@@ -91,8 +91,7 @@ Config.Dungeons = {
 		name = "The Underworld",
 		desc = "Ten dead rooms, ending with the Bone Lord.",
 		requires = "crypt",
-		bossKind = "BoneLord",
-		bossName = "THE BONE LORD",
+		bossKind = "BoneLord",		bossName = "THE BONE LORD",
 		bossToast = "THE BONE LORD RISES FROM THE DEEP",
 		bossGuardToast = "THE DEAD ANSWER THEIR KING",
 		victoryToast = "THE UNDERWORLD IS SILENT - VICTORY!",
@@ -125,6 +124,48 @@ Config.Dungeons = {
 			haze = 1.9,
 			bloom = 1,
 			tint = Color3.fromRGB(232, 226, 255),
+		},
+	},
+	{
+		id = "storm",
+		name = "The Storm Spire",
+		desc = "Ten windswept rooms, ending with the Storm Sovereign.",
+		requires = "underworld",
+		bossKind = "StormSovereign",
+		bossName = "THE STORM SOVEREIGN",
+		bossToast = "THE STORM SOVEREIGN CALLS THE THUNDER",
+		bossGuardToast = "THE SPIRE ANSWERS ITS KING",
+		victoryToast = "THE STORM IS BROKEN - VICTORY!",
+		theme = {
+			storm = true,
+			half = 104,
+			stone = Color3.fromRGB(196, 202, 214),
+			stoneDark = Color3.fromRGB(120, 132, 152),
+			stoneLight = Color3.fromRGB(238, 242, 250),
+			fire = Color3.fromRGB(150, 215, 255),
+			accent = Color3.fromRGB(240, 214, 140),
+			floor = Color3.fromRGB(168, 176, 192),
+			seam = Color3.fromRGB(104, 116, 138),
+			roof = Color3.fromRGB(70, 120, 200),
+			gateGlow = Color3.fromRGB(120, 200, 255),
+			spawnPad = Color3.fromRGB(210, 224, 244),
+			floorMaterial = Enum.Material.Marble,
+			wallMaterial = Enum.Material.Marble,
+			ambient = Color3.fromRGB(150, 165, 190),
+			outdoorAmbient = Color3.fromRGB(170, 185, 210),
+			brightness = 3.2,
+			clockTime = 13.2,
+			fogColor = Color3.fromRGB(196, 210, 232),
+			bossFog = Color3.fromRGB(72, 96, 150),
+			bossAmbient = Color3.fromRGB(120, 140, 180),
+			fogStart = 220,
+			fogEnd = 720,
+			atmosphereDensity = 0.28,
+			atmosphereColor = Color3.fromRGB(226, 236, 250),
+			atmosphereDecay = Color3.fromRGB(120, 150, 200),
+			haze = 1.1,
+			bloom = 0.7,
+			tint = Color3.fromRGB(246, 250, 255),
 		},
 	},
 }
@@ -314,10 +355,63 @@ local function underworldMix(roomNumber, roll)
 	return "Reaper"
 end
 
+local function stormMix(roomNumber, roll)
+	if roomNumber <= 1 then
+		if roll < 0.6 then
+			return "WindStalker"
+		end
+		return "Archer"
+	end
+	if roomNumber == 2 then
+		if roll < 0.4 then
+			return "WindStalker"
+		end
+		if roll < 0.65 then
+			return "StormHerald"
+		end
+		if roll < 0.85 then
+			return "Archer"
+		end
+		return "ThunderKnight"
+	end
+	if roomNumber == 3 then
+		if roll < 0.28 then
+			return "WindStalker"
+		end
+		if roll < 0.5 then
+			return "StormHerald"
+		end
+		if roll < 0.7 then
+			return "ThunderKnight"
+		end
+		if roll < 0.85 then
+			return "Archer"
+		end
+		return "Knight"
+	end
+	if roll < 0.2 then
+		return "ThunderKnight"
+	end
+	if roll < 0.42 then
+		return "StormHerald"
+	end
+	if roll < 0.62 then
+		return "WindStalker"
+	end
+	if roll < 0.78 then
+		return "Knight"
+	end
+	if roll < 0.92 then
+		return "Archer"
+	end
+	return "ThunderKnight"
+end
+
 Config.DungeonMix = {
 	keep = keepMix,
 	crypt = cryptMix,
 	underworld = underworldMix,
+	storm = stormMix,
 }
 
 -- Returns the enemy kind a dungeon sends for a given room and roll.
@@ -357,15 +451,16 @@ Config.Titles = {
 	{ id = "keep", name = "KEEP BREAKER", rank = 2, clear = "keep", color = Color3.fromRGB(235, 190, 110) },
 	{ id = "crypt", name = "CRYPT BREAKER", rank = 3, clear = "crypt", color = Color3.fromRGB(160, 220, 255) },
 	{ id = "deathless", name = "DEATHLESS", rank = 4, clear = "underworld", color = Color3.fromRGB(150, 255, 200) },
-	{ id = "walker", name = "ABYSS WALKER", rank = 5, floor = 8, color = Color3.fromRGB(190, 150, 255) },
-	{ id = "unbroken", name = "UNBROKEN", rank = 6, floor = 15, color = Color3.fromRGB(255, 140, 90) },
-	{ id = "godly", name = "RUST TO GODLY", rank = 7, floor = 25, color = Color3.fromRGB(255, 215, 90) },
+	{ id = "storm", name = "STORM BREAKER", rank = 5, clear = "storm", color = Color3.fromRGB(170, 220, 255) },
+	{ id = "walker", name = "ABYSS WALKER", rank = 6, floor = 8, color = Color3.fromRGB(190, 150, 255) },
+	{ id = "unbroken", name = "UNBROKEN", rank = 7, floor = 15, color = Color3.fromRGB(255, 140, 90) },
+	{ id = "godly", name = "RUST TO GODLY", rank = 8, floor = 25, color = Color3.fromRGB(255, 215, 90) },
 	-- grind titles: 100 clears of a dungeon. Harder than most of the floor ladder,
 	-- so they sit at the top of it.
-	{ id = "odyssey", name = "THE ODYSSEY", rank = 8, clears = { id = "keep", times = 100 }, color = Color3.fromRGB(255, 200, 120) },
-	{ id = "frostgiant", name = "FROST GIANT", rank = 9, clears = { id = "crypt", times = 100 }, color = Color3.fromRGB(150, 230, 255) },
+	{ id = "odyssey", name = "THE ODYSSEY", rank = 9, clears = { id = "keep", times = 100 }, color = Color3.fromRGB(255, 200, 120) },
+	{ id = "frostgiant", name = "FROST GIANT", rank = 10, clears = { id = "crypt", times = 100 }, color = Color3.fromRGB(150, 230, 255) },
 	-- secret: find the key hidden in the lobby, open the castle gate, escape.
-	{ id = "matrix", name = "THE MATRIX", rank = 10, item = "matrix", color = Color3.fromRGB(130, 255, 160) },
+	{ id = "matrix", name = "THE MATRIX", rank = 11, item = "matrix", color = Color3.fromRGB(130, 255, 160) },
 }
 
 -- The secret behind the lobby notice board: a hidden key and the castle gate.

@@ -25,6 +25,7 @@ local HALF = 90
 
 local torches = {}
 local souls = {}
+local arcs = {}
 local gateLights = {}
 local arena = nil
 local bossMode = false
@@ -821,6 +822,100 @@ local function buildUnderworldDecor(folder)
 	end
 end
 
+-- The Storm Spire's furniture: white marble buttresses, crystal spires, banners,
+-- broken columns, drifting cloud wisps, and lightning that arcs and flickers.
+local function buildStormDecor(folder)
+	local GOLD = Color3.fromRGB(240, 214, 140)
+	local SKY = Color3.fromRGB(150, 215, 255)
+	local MARBLE = Color3.fromRGB(238, 242, 250)
+	local SHADOW = Color3.fromRGB(150, 164, 190)
+	local rng = Random.new(5150)
+	local half = HALF
+
+	local function put(name, size, cframe, color, material, collide)
+		local p = newPart({
+			Name = name,
+			Size = size,
+			Color = color,
+			Material = material or Enum.Material.Marble,
+			CanCollide = collide ~= false,
+		})
+		p.CFrame = cframe
+		p.Parent = folder
+		return p
+	end
+
+	-- tall crystal spires around the walls, each with a glowing tip
+	for i = 1, 10 do
+		local side = i % 4
+		local along = rng:NextNumber(-half + 18, half - 18)
+		local x, z
+		if side == 0 then
+			x, z = along, -half + 10
+		elseif side == 1 then
+			x, z = along, half - 10
+		elseif side == 2 then
+			x, z = -half + 10, along
+		else
+			x, z = half - 10, along
+		end
+		local height = rng:NextNumber(10, 22)
+		local spire = put("Spire", Vector3.new(rng:NextNumber(2.2, 3.6), height, rng:NextNumber(2.2, 3.6)),
+			CFrame.new(x, height / 2, z) * CFrame.Angles(rng:NextNumber(-0.08, 0.08), rng:NextNumber(0, 6.2), rng:NextNumber(-0.08, 0.08)),
+			MARBLE, Enum.Material.Marble, false)
+		put("SpireTip", Vector3.new(1.1, 1.6, 1.1), spire.CFrame * CFrame.new(0, height / 2, 0), SKY, Enum.Material.Neon, false).CanQuery = false
+		put("SpireCollar", Vector3.new(3.0, 0.5, 3.0), spire.CFrame * CFrame.new(0, -height / 2 + 1, 0), GOLD, Enum.Material.Metal, false).CanQuery = false
+	end
+
+	-- broken columns: a stack of drums with a gap, so it reads as ruined
+	for i = 1, 8 do
+		local a = (i / 8) * math.pi * 2 + rng:NextNumber(-0.15, 0.15)
+		local dist = half - 24 - rng:NextNumber(0, 6)
+		local x, z = math.cos(a) * dist, math.sin(a) * dist
+		local drums = rng:NextInteger(2, 4)
+		for d = 1, drums do
+			local y = 1.5 + (d - 1) * 3
+			put("ColumnDrum", Vector3.new(3.2, 3.0, 3.2), CFrame.new(x, y, z), MARBLE, Enum.Material.Marble)
+			put("ColumnBand", Vector3.new(3.5, 0.3, 3.5), CFrame.new(x, y - 1.6, z), GOLD, Enum.Material.Metal, false).CanQuery = false
+		end
+		if drums < 4 then
+			put("ColumnRubble", Vector3.new(2.4, 2.2, 2.4),
+				CFrame.new(x + rng:NextNumber(-2, 2), 1.1, z + rng:NextNumber(-2, 2)) * CFrame.Angles(0, rng:NextNumber(0, 6), rng:NextNumber(-0.2, 0.2)),
+				SHADOW, Enum.Material.Marble, false)
+		end
+	end
+
+	-- banners on the walls: blue cloth with a gold hem
+	for _, side in ipairs({ -1, 1 }) do
+		for _, along in ipairs({ -half * 0.45, 0, half * 0.45 }) do
+			put("Banner", Vector3.new(0.3, 12, 7), CFrame.new(side * (half - 1), 13, along), Color3.fromRGB(64, 110, 186), Enum.Material.Fabric, false).CanQuery = false
+			put("BannerHem", Vector3.new(0.4, 0.9, 7.2), CFrame.new(side * (half - 1), 6.6, along), GOLD, Enum.Material.Metal, false).CanQuery = false
+		end
+	end
+
+	-- drifting cloud wisps, low and slow
+	for i = 1, 10 do
+		local a = (i / 10) * math.pi * 2
+		local dist = rng:NextNumber(30, half - 20)
+		local wisp = put("CloudWisp", Vector3.new(rng:NextNumber(6, 11), 2.4, rng:NextNumber(6, 11)),
+			CFrame.new(math.cos(a) * dist, rng:NextNumber(3, 9), math.sin(a) * dist), MARBLE, Enum.Material.Neon, false)
+		wisp.Transparency = 0.82
+		wisp.CanQuery = false
+		souls[#souls + 1] = { part = wisp, seed = i * 11, base = 0.82, bob = wisp.CFrame }
+	end
+
+	-- lightning arcs strung between the spires: they blink on and off
+	for i = 1, 8 do
+		local a = (i / 8) * math.pi * 2 + 0.3
+		local dist = half - 30 - rng:NextNumber(0, 8)
+		local x, z = math.cos(a) * dist, math.sin(a) * dist
+		local height = rng:NextNumber(12, 20)
+		local arc = put("LightningArc", Vector3.new(0.28, height, 0.28), CFrame.new(x, height / 2 + 2, z), SKY, Enum.Material.Neon, false)
+		arc.CanQuery = false
+		arcs[#arcs + 1] = { part = arc, seed = i * 3.7 }
+	end
+end
+
 -- The Frozen Crypt's own furniture: icicles off the battlements, ice shards along the
 -- ground, drifts against the walls and frost crystals on the pillars.
 local function buildIceDecor(folder)
@@ -1145,6 +1240,7 @@ function World.build(dungeonId)
 	end
 	torches = {}
 	souls = {}
+	arcs = {}
 	gateLights = {}
 
 	arena = Instance.new("Folder")
@@ -1165,6 +1261,9 @@ function World.build(dungeonId)
 	end
 	if theme.underworld then
 		buildUnderworldDecor(arena)
+	end
+	if theme.storm then
+		buildStormDecor(arena)
 	end
 	buildProps(arena)
 
@@ -1221,6 +1320,25 @@ function World.update(dt)
 			elseif soul.base then
 				soul.part.Transparency = soul.base + pulse * 0.14
 			end
+		end
+	end
+
+	-- lightning: arcs blink, and the whole sky flashes now and then
+	for _, arc in ipairs(arcs) do
+		if arc.part and arc.part.Parent then
+			local blink = math.noise(t * 2.4, arc.seed)
+			arc.part.Transparency = blink > 0.05 and 0.25 or 1
+		end
+	end
+	if theme and theme.storm then
+		local cycle = t % 11
+		local base = theme.brightness or 3
+		if cycle < 0.16 then
+			Lighting.Brightness = base + 3.5
+		elseif cycle < 0.3 then
+			Lighting.Brightness = base + 1.2
+		else
+			Lighting.Brightness = base
 		end
 	end
 

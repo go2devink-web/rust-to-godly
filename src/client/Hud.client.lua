@@ -945,6 +945,16 @@ local DUNGEON_ICONS = {
 		roof = Color3.fromRGB(126, 44, 96),
 		accent = Color3.fromRGB(140, 255, 190),
 	},
+	storm = {
+		ground = Color3.fromRGB(70, 96, 138),
+		court = Color3.fromRGB(196, 226, 252),
+		stone = Color3.fromRGB(206, 214, 228),
+		stoneDark = Color3.fromRGB(140, 152, 174),
+		stoneLight = Color3.fromRGB(244, 248, 255),
+		tower = Color3.fromRGB(224, 232, 246),
+		roof = Color3.fromRGB(64, 110, 186),
+		accent = Color3.fromRGB(240, 214, 140),
+	},
 }
 local DEFAULT_ICON = DUNGEON_ICONS.keep
 

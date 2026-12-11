@@ -1194,6 +1194,158 @@ local KINDS = {
 			attach(body.footR, "FrostClawR", Vector3.new(0.9, 0.5, 0.6), Vector3.new(0, -0.1, -0.75), ICE, Enum.Material.Ice)
 		end,
 	},
+	WindStalker = {
+		hp = 120,
+		speed = 14,
+		damage = 30,
+		reward = 14,
+		reach = 5,
+		scale = 1.0,
+		skin = Color3.fromRGB(176, 194, 214),
+		torsoColor = Color3.fromRGB(196, 210, 228),
+		legColor = Color3.fromRGB(128, 146, 170),
+		material = Enum.Material.Slate,
+		barHeight = 4.4,
+		dress = function(body)
+			local attach = body.attach
+			local CLOTH = Color3.fromRGB(104, 126, 152)
+			local TRIM = Color3.fromRGB(238, 244, 255)
+			local SKY = Color3.fromRGB(150, 215, 255)
+			attach(body.upperTorso, "Tunic", Vector3.new(2.1, 2.2, 1.3), Vector3.new(0, -0.3, 0), CLOTH, Enum.Material.Fabric)
+			attach(body.upperTorso, "Sash", Vector3.new(2.2, 0.24, 1.36), Vector3.new(0, -0.35, 0), TRIM, Enum.Material.Fabric)
+			attach(body.lowerTorso, "Skirt", Vector3.new(1.7, 1.6, 1.2), Vector3.new(0, -0.8, 0), CLOTH, Enum.Material.Fabric)
+			attach(body.head, "Hood", Vector3.new(1.65, 1.7, 1.65), Vector3.new(0, 0.1, 0.05), CLOTH, Enum.Material.Fabric)
+			attach(body.head, "EyeL", Vector3.new(0.26, 0.22, 0.12), Vector3.new(-0.3, 0.08, -0.8), SKY, Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.26, 0.22, 0.12), Vector3.new(0.3, 0.08, -0.8), SKY, Enum.Material.Neon)
+			attach(body.upperTorso, "Cape", Vector3.new(2.1, 3.0, 0.22), Vector3.new(0, -0.9, 0.72), CLOTH, Enum.Material.Fabric)
+			attach(body.upperTorso, "CapeTrim", Vector3.new(2.16, 0.2, 0.28), Vector3.new(0, -2.3, 0.74), TRIM, Enum.Material.Fabric)
+			attach(body.handR, "Dagger", Vector3.new(0.16, 2.0, 0.4), Vector3.new(0, -1.0, -0.25), TRIM, Enum.Material.Metal)
+			attach(body.handR, "DaggerHilt", Vector3.new(0.7, 0.18, 0.4), Vector3.new(0, -0.05, -0.25), Color3.fromRGB(232, 196, 100), Enum.Material.Metal)
+			attach(body.handL, "Dagger2", Vector3.new(0.16, 1.8, 0.4), Vector3.new(0, -0.9, -0.25), TRIM, Enum.Material.Metal)
+			attach(body.footL, "WingL", Vector3.new(0.16, 0.9, 0.5), Vector3.new(-0.3, -0.2, 0.4), SKY, Enum.Material.Neon)
+			attach(body.footR, "WingR", Vector3.new(0.16, 0.9, 0.5), Vector3.new(0.3, -0.2, 0.4), SKY, Enum.Material.Neon)
+		end,
+	},
+	StormHerald = {
+		hp = 110,
+		speed = 7,
+		damage = 40,
+		reward = 16,
+		reach = 5.5,
+		scale = 1.0,
+		skin = Color3.fromRGB(214, 226, 244),
+		torsoColor = Color3.fromRGB(238, 244, 255),
+		legColor = Color3.fromRGB(170, 186, 208),
+		ranged = true,
+		boltColor = Color3.fromRGB(150, 215, 255),
+		material = Enum.Material.Fabric,
+		barHeight = 4.6,
+		float = 0.85,
+		dress = function(body)
+			local attach = body.attach
+			local ROBE = Color3.fromRGB(232, 238, 250)
+			local GOLD = Color3.fromRGB(232, 196, 100)
+			local SKY = Color3.fromRGB(150, 215, 255)
+			attach(body.upperTorso, "Robe", Vector3.new(2.2, 2.4, 1.4), Vector3.new(0, -0.4, 0), ROBE, Enum.Material.Fabric)
+			attach(body.upperTorso, "RobeTrim", Vector3.new(2.26, 0.24, 1.46), Vector3.new(0, -1.4, 0), GOLD, Enum.Material.Fabric)
+			attach(body.lowerTorso, "Skirt", Vector3.new(1.8, 2.0, 1.25), Vector3.new(0, -1.0, 0), ROBE, Enum.Material.Fabric)
+			attach(body.head, "Halo", Vector3.new(1.5, 0.16, 1.5), Vector3.new(0, 1.2, 0), SKY, Enum.Material.Neon)
+			attach(body.head, "Hood", Vector3.new(1.6, 1.6, 1.6), Vector3.new(0, 0.1, 0.05), ROBE, Enum.Material.Fabric)
+			attach(body.head, "EyeL", Vector3.new(0.24, 0.22, 0.12), Vector3.new(-0.28, 0.08, -0.78), SKY, Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.24, 0.22, 0.12), Vector3.new(0.28, 0.08, -0.78), SKY, Enum.Material.Neon)
+			attach(body.upperTorso, "Sigil", Vector3.new(0.5, 0.5, 0.2), Vector3.new(0, 0.2, -0.72), GOLD, Enum.Material.Metal)
+			attach(body.upperTorso, "SigilGem", Vector3.new(0.26, 0.26, 0.14), Vector3.new(0, 0.2, -0.84), SKY, Enum.Material.Neon)
+			local haft = attach(body.handR, "Staff", Vector3.new(0.22, 4.6, 0.22), Vector3.new(0, -1.0, -0.2), Color3.fromRGB(198, 186, 168), Enum.Material.Wood)
+			attach(haft, "Orb", Vector3.new(0.82, 0.82, 0.82), Vector3.new(0, 2.4, 0), SKY, Enum.Material.Neon)
+			attach(haft, "OrbRing", Vector3.new(1.2, 0.14, 1.2), Vector3.new(0, 2.4, 0), GOLD, Enum.Material.Metal)
+			attach(body.upperTorso, "WingL", Vector3.new(1.5, 0.2, 1.0), Vector3.new(-1.3, 0.9, 0.3), SKY, Enum.Material.Neon, 0, 0, math.rad(24))
+			attach(body.upperTorso, "WingR", Vector3.new(1.5, 0.2, 1.0), Vector3.new(1.3, 0.9, 0.3), SKY, Enum.Material.Neon, 0, 0, math.rad(-24))
+			for _, part in ipairs({ body.upperLegL, body.upperLegR, body.lowerLegL, body.lowerLegR, body.footL, body.footR }) do
+				part.Transparency = 1
+			end
+		end,
+	},
+	ThunderKnight = {
+		hp = 380,
+		speed = 6.5,
+		damage = 80,
+		reward = 34,
+		reach = 6,
+		scale = 1.35,
+		skin = Color3.fromRGB(168, 180, 198),
+		torsoColor = Color3.fromRGB(198, 208, 224),
+		legColor = Color3.fromRGB(120, 134, 156),
+		material = Enum.Material.Metal,
+		barHeight = 4.8,
+		dress = function(body)
+			local attach = body.attach
+			local STEEL = Color3.fromRGB(202, 212, 228)
+			local DARKSTEEL = Color3.fromRGB(120, 134, 156)
+			local SKY = Color3.fromRGB(150, 215, 255)
+			local GOLD = Color3.fromRGB(232, 196, 100)
+			attach(body.upperTorso, "Plate", Vector3.new(2.3, 2.2, 1.2), Vector3.new(0, 0.1, -0.05), STEEL, Enum.Material.Metal)
+			attach(body.upperTorso, "PlateBand", Vector3.new(2.36, 0.26, 1.26), Vector3.new(0, -0.5, -0.05), GOLD, Enum.Material.Metal)
+			attach(body.upperTorso, "Core", Vector3.new(0.5, 0.5, 0.22), Vector3.new(0, 0.3, -0.68), SKY, Enum.Material.Neon)
+			for _, side in ipairs({ -1, 1 }) do
+				attach(body.upperTorso, "Pauldron", Vector3.new(1.2, 0.8, 1.2), Vector3.new(1.35 * side, 1.0, 0), STEEL, Enum.Material.Metal, 0, 0, math.rad(-10 * side))
+			end
+			attach(body.head, "Helm", Vector3.new(1.7, 1.7, 1.7), Vector3.new(0, 0.1, 0.05), STEEL, Enum.Material.Metal)
+			attach(body.head, "Visor", Vector3.new(1.2, 0.3, 0.2), Vector3.new(0, 0.06, -0.82), Color3.fromRGB(30, 34, 44), Enum.Material.Metal)
+			attach(body.head, "VisorGlow", Vector3.new(0.9, 0.14, 0.12), Vector3.new(0, 0.06, -0.9), SKY, Enum.Material.Neon)
+			attach(body.head, "Crest", Vector3.new(0.2, 1.3, 1.0), Vector3.new(0, 1.15, 0.1), Color3.fromRGB(70, 120, 200), Enum.Material.Fabric)
+			attach(body.upperArmL, "Shield", Vector3.new(0.36, 3.0, 2.4), Vector3.new(-0.75, 0, -0.2), DARKSTEEL, Enum.Material.Metal)
+			attach(body.upperArmL, "ShieldBoss", Vector3.new(0.3, 0.8, 0.8), Vector3.new(-0.95, 0, -0.2), SKY, Enum.Material.Neon)
+			local haft = attach(body.handR, "Haft", Vector3.new(0.32, 4.4, 0.32), Vector3.new(0, -1.4, -0.25), Color3.fromRGB(96, 74, 52), Enum.Material.Wood)
+			attach(haft, "Head", Vector3.new(1.6, 1.4, 1.6), Vector3.new(0, 2.2, 0), DARKSTEEL, Enum.Material.Metal)
+			attach(haft, "HeadCore", Vector3.new(1.7, 0.4, 0.6), Vector3.new(0, 2.2, 0), SKY, Enum.Material.Neon)
+		end,
+	},
+	StormSovereign = {
+		hp = 2600,
+		speed = 8,
+		damage = 120,
+		reward = 260,
+		reach = 6,
+		scale = 2.2,
+		skin = Color3.fromRGB(206, 216, 234),
+		torsoColor = Color3.fromRGB(232, 238, 252),
+		legColor = Color3.fromRGB(150, 164, 190),
+		material = Enum.Material.Metal,
+		barHeight = 4.8,
+		boss = true,
+		bossType = "storm",
+		displayName = "Storm Sovereign",
+		dress = function(body)
+			local attach = body.attach
+			local STEEL = Color3.fromRGB(224, 232, 248)
+			local GOLD = Color3.fromRGB(240, 214, 140)
+			local SKY = Color3.fromRGB(150, 215, 255)
+			local CAPE = Color3.fromRGB(64, 110, 186)
+			attach(body.upperTorso, "Plate", Vector3.new(2.3, 2.2, 1.25), Vector3.new(0, 0.1, -0.05), STEEL, Enum.Material.Metal)
+			attach(body.upperTorso, "PlateTrim", Vector3.new(2.36, 0.28, 1.3), Vector3.new(0, -0.55, -0.05), GOLD, Enum.Material.Metal)
+			attach(body.upperTorso, "StormCore", Vector3.new(0.7, 0.7, 0.26), Vector3.new(0, 0.35, -0.7), SKY, Enum.Material.Neon)
+			attach(body.upperTorso, "CoreHalo", Vector3.new(1.1, 1.1, 0.16), Vector3.new(0, 0.35, -0.64), Color3.fromRGB(90, 140, 210), Enum.Material.Neon)
+			for _, side in ipairs({ -1, 1 }) do
+				local pad = attach(body.upperTorso, "Pauldron", Vector3.new(1.5, 1.0, 1.5), Vector3.new(1.4 * side, 1.05, 0), STEEL, Enum.Material.Metal, 0, 0, math.rad(-12 * side))
+				attach(pad, "Spike", Vector3.new(0.3, 1.1, 0.3), Vector3.new(0.2 * side, 0.75, 0), GOLD, Enum.Material.Metal, 0, 0, math.rad(16 * side))
+			end
+			attach(body.head, "Helm", Vector3.new(1.75, 1.7, 1.75), Vector3.new(0, 0.12, 0.05), STEEL, Enum.Material.Metal)
+			attach(body.head, "CrownRing", Vector3.new(1.5, 0.26, 1.5), Vector3.new(0, 0.98, 0.05), GOLD, Enum.Material.Metal)
+			for i = 1, 5 do
+				local t = (i - 3) / 2
+				attach(body.head, "CrownSpike", Vector3.new(0.18, 0.8, 0.18), Vector3.new(t * 0.5, 1.45, 0.05), GOLD, Enum.Material.Metal, math.rad(-6), 0, math.rad(-t * 12))
+			end
+			attach(body.head, "Visor", Vector3.new(1.25, 0.32, 0.2), Vector3.new(0, 0.08, -0.84), Color3.fromRGB(30, 34, 44), Enum.Material.Metal)
+			attach(body.head, "VisorGlow", Vector3.new(0.96, 0.16, 0.12), Vector3.new(0, 0.08, -0.92), SKY, Enum.Material.Neon)
+			attach(body.upperTorso, "Cape", Vector3.new(2.5, 4.0, 0.25), Vector3.new(0, -1.1, 0.8), CAPE, Enum.Material.Fabric)
+			attach(body.upperTorso, "CapeTrim", Vector3.new(2.56, 0.24, 0.3), Vector3.new(0, -3.0, 0.82), GOLD, Enum.Material.Fabric)
+			local haft = attach(body.handR, "SpearHaft", Vector3.new(0.34, 6.6, 0.34), Vector3.new(0, -1.2, -0.3), Color3.fromRGB(214, 202, 182), Enum.Material.Wood)
+			local head = attach(haft, "SpearHead", Vector3.new(0.3, 2.0, 0.9), Vector3.new(0, 3.9, 0), STEEL, Enum.Material.Metal)
+			attach(head, "SpearEdge", Vector3.new(0.34, 1.8, 0.3), Vector3.new(0, 0, -0.42), SKY, Enum.Material.Neon)
+			attach(haft, "SpearGuard", Vector3.new(1.3, 0.24, 0.4), Vector3.new(0, 2.9, 0), GOLD, Enum.Material.Metal)
+			attach(haft, "SpearSpike", Vector3.new(0.26, 0.9, 0.26), Vector3.new(0, -4.0, 0), GOLD, Enum.Material.Metal)
+		end,
+	},
 	Boss = {
 		hp = 2600,
 		speed = 8,

@@ -42,9 +42,10 @@ That is the whole game. Nothing to install, no plugins, no assets to upload.
 | Reload (Soldier) | `T` - or just empty the magazine |
 | Secret code | `;` opens a box, type the code, Enter |
 
-Dungeons unlock in order: beating **The Keep** unlocks the **Frozen Crypt**, and beating the Crypt
-unlocks **The Underworld** (saved per player). Locked dungeons show LOCKED and the server rejects the
-request until you clear the one before it.
+Dungeons unlock in order: beating **The Keep** unlocks the **Frozen Crypt**, beating the Crypt
+unlocks **The Underworld**, and beating the Underworld unlocks **The Storm Spire** (all saved per
+player). Locked dungeons show LOCKED and the server rejects the request until you clear the one
+before it.
 
 **The three dungeons are genuinely different places.** The Keep is warm stone with a green courtyard
 and the Castle Ogre. The Frozen Crypt is a night-time ice hall: blue marble walls, an ice floor,
@@ -167,6 +168,7 @@ click it - the choice is saved, and the server checks you actually earned it bef
 | KEEP BREAKER | clear The Keep |
 | CRYPT BREAKER | clear the Frozen Crypt |
 | DEATHLESS | clear The Underworld |
+| STORM BREAKER | clear The Storm Spire |
 | ABYSS WALKER | reach Abyss 8 |
 | UNBROKEN | reach Abyss 15 |
 | RUST TO GODLY | reach Abyss 25 |
@@ -189,6 +191,21 @@ no hints in game, on purpose.
   `Config.Secret.release`. After that the gate still opens, but it is empty - and the title can no
   longer be earned. Set `release` to the day you actually publish.
 - One per account: the title and coins are saved, and the gate won't pay twice.
+
+### The Storm Spire
+
+The bright one. After three dark dungeons, the Spire is white marble in daylight: blue sky above
+the battlements, gold trim, crystal spires with glowing tips, broken columns, blue banners, cloud
+wisps drifting at waist height - and **lightning**. Thin arcs blink on and off around the arena, and
+the whole sky flashes white every eleven seconds.
+
+- **Wind Stalker** - 120 HP, 14 studs/s, twin daggers. The fastest thing in the game.
+- **Storm Herald** - 110 HP, hovers with hidden legs, keeps its distance and throws blue bolts from a
+  staff. A halo and light-wings mark it out.
+- **Thunder Knight** - a 380 HP slab of plate: visor slit, great shield, lightning hammer. Slow, and
+  it does not care.
+- Plus the Keep's **Knight** and **Archer**, borrowed to fill the ranks.
+- Boss: **the Storm Sovereign** - crowned, caped, 2600 HP, carrying a spear taller than a player.
 
 ## The Class Chest (coins)
 

@@ -298,8 +298,7 @@ Config.Dungeons = {
 		name = "The Underworld",
 		desc = "Ten dead rooms, ending with the Bone Lord.",
 		requires = "crypt",
-		bossKind = "BoneLord",
-		bossName = "THE BONE LORD",
+		bossKind = "BoneLord",		bossName = "THE BONE LORD",
 		bossToast = "THE BONE LORD RISES FROM THE DEEP",
 		bossGuardToast = "THE DEAD ANSWER THEIR KING",
 		victoryToast = "THE UNDERWORLD IS SILENT - VICTORY!",
@@ -332,6 +331,48 @@ Config.Dungeons = {
 			haze = 1.9,
 			bloom = 1,
 			tint = Color3.fromRGB(232, 226, 255),
+		},
+	},
+	{
+		id = "storm",
+		name = "The Storm Spire",
+		desc = "Ten windswept rooms, ending with the Storm Sovereign.",
+		requires = "underworld",
+		bossKind = "StormSovereign",
+		bossName = "THE STORM SOVEREIGN",
+		bossToast = "THE STORM SOVEREIGN CALLS THE THUNDER",
+		bossGuardToast = "THE SPIRE ANSWERS ITS KING",
+		victoryToast = "THE STORM IS BROKEN - VICTORY!",
+		theme = {
+			storm = true,
+			half = 104,
+			stone = Color3.fromRGB(196, 202, 214),
+			stoneDark = Color3.fromRGB(120, 132, 152),
+			stoneLight = Color3.fromRGB(238, 242, 250),
+			fire = Color3.fromRGB(150, 215, 255),
+			accent = Color3.fromRGB(240, 214, 140),
+			floor = Color3.fromRGB(168, 176, 192),
+			seam = Color3.fromRGB(104, 116, 138),
+			roof = Color3.fromRGB(70, 120, 200),
+			gateGlow = Color3.fromRGB(120, 200, 255),
+			spawnPad = Color3.fromRGB(210, 224, 244),
+			floorMaterial = Enum.Material.Marble,
+			wallMaterial = Enum.Material.Marble,
+			ambient = Color3.fromRGB(150, 165, 190),
+			outdoorAmbient = Color3.fromRGB(170, 185, 210),
+			brightness = 3.2,
+			clockTime = 13.2,
+			fogColor = Color3.fromRGB(196, 210, 232),
+			bossFog = Color3.fromRGB(72, 96, 150),
+			bossAmbient = Color3.fromRGB(120, 140, 180),
+			fogStart = 220,
+			fogEnd = 720,
+			atmosphereDensity = 0.28,
+			atmosphereColor = Color3.fromRGB(226, 236, 250),
+			atmosphereDecay = Color3.fromRGB(120, 150, 200),
+			haze = 1.1,
+			bloom = 0.7,
+			tint = Color3.fromRGB(246, 250, 255),
 		},
 	},
 }
@@ -521,10 +562,63 @@ local function underworldMix(roomNumber, roll)
 	return "Reaper"
 end
 
+local function stormMix(roomNumber, roll)
+	if roomNumber <= 1 then
+		if roll < 0.6 then
+			return "WindStalker"
+		end
+		return "Archer"
+	end
+	if roomNumber == 2 then
+		if roll < 0.4 then
+			return "WindStalker"
+		end
+		if roll < 0.65 then
+			return "StormHerald"
+		end
+		if roll < 0.85 then
+			return "Archer"
+		end
+		return "ThunderKnight"
+	end
+	if roomNumber == 3 then
+		if roll < 0.28 then
+			return "WindStalker"
+		end
+		if roll < 0.5 then
+			return "StormHerald"
+		end
+		if roll < 0.7 then
+			return "ThunderKnight"
+		end
+		if roll < 0.85 then
+			return "Archer"
+		end
+		return "Knight"
+	end
+	if roll < 0.2 then
+		return "ThunderKnight"
+	end
+	if roll < 0.42 then
+		return "StormHerald"
+	end
+	if roll < 0.62 then
+		return "WindStalker"
+	end
+	if roll < 0.78 then
+		return "Knight"
+	end
+	if roll < 0.92 then
+		return "Archer"
+	end
+	return "ThunderKnight"
+end
+
 Config.DungeonMix = {
 	keep = keepMix,
 	crypt = cryptMix,
 	underworld = underworldMix,
+	storm = stormMix,
 }
 
 -- Returns the enemy kind a dungeon sends for a given room and roll.
@@ -564,15 +658,16 @@ Config.Titles = {
 	{ id = "keep", name = "KEEP BREAKER", rank = 2, clear = "keep", color = Color3.fromRGB(235, 190, 110) },
 	{ id = "crypt", name = "CRYPT BREAKER", rank = 3, clear = "crypt", color = Color3.fromRGB(160, 220, 255) },
 	{ id = "deathless", name = "DEATHLESS", rank = 4, clear = "underworld", color = Color3.fromRGB(150, 255, 200) },
-	{ id = "walker", name = "ABYSS WALKER", rank = 5, floor = 8, color = Color3.fromRGB(190, 150, 255) },
-	{ id = "unbroken", name = "UNBROKEN", rank = 6, floor = 15, color = Color3.fromRGB(255, 140, 90) },
-	{ id = "godly", name = "RUST TO GODLY", rank = 7, floor = 25, color = Color3.fromRGB(255, 215, 90) },
+	{ id = "storm", name = "STORM BREAKER", rank = 5, clear = "storm", color = Color3.fromRGB(170, 220, 255) },
+	{ id = "walker", name = "ABYSS WALKER", rank = 6, floor = 8, color = Color3.fromRGB(190, 150, 255) },
+	{ id = "unbroken", name = "UNBROKEN", rank = 7, floor = 15, color = Color3.fromRGB(255, 140, 90) },
+	{ id = "godly", name = "RUST TO GODLY", rank = 8, floor = 25, color = Color3.fromRGB(255, 215, 90) },
 	-- grind titles: 100 clears of a dungeon. Harder than most of the floor ladder,
 	-- so they sit at the top of it.
-	{ id = "odyssey", name = "THE ODYSSEY", rank = 8, clears = { id = "keep", times = 100 }, color = Color3.fromRGB(255, 200, 120) },
-	{ id = "frostgiant", name = "FROST GIANT", rank = 9, clears = { id = "crypt", times = 100 }, color = Color3.fromRGB(150, 230, 255) },
+	{ id = "odyssey", name = "THE ODYSSEY", rank = 9, clears = { id = "keep", times = 100 }, color = Color3.fromRGB(255, 200, 120) },
+	{ id = "frostgiant", name = "FROST GIANT", rank = 10, clears = { id = "crypt", times = 100 }, color = Color3.fromRGB(150, 230, 255) },
 	-- secret: find the key hidden in the lobby, open the castle gate, escape.
-	{ id = "matrix", name = "THE MATRIX", rank = 10, item = "matrix", color = Color3.fromRGB(130, 255, 160) },
+	{ id = "matrix", name = "THE MATRIX", rank = 11, item = "matrix", color = Color3.fromRGB(130, 255, 160) },
 }
 
 -- The secret behind the lobby notice board: a hidden key and the castle gate.
@@ -2541,6 +2636,7 @@ local HALF = 90
 
 local torches = {}
 local souls = {}
+local arcs = {}
 local gateLights = {}
 local arena = nil
 local bossMode = false
@@ -3337,6 +3433,100 @@ local function buildUnderworldDecor(folder)
 	end
 end
 
+-- The Storm Spire's furniture: white marble buttresses, crystal spires, banners,
+-- broken columns, drifting cloud wisps, and lightning that arcs and flickers.
+local function buildStormDecor(folder)
+	local GOLD = Color3.fromRGB(240, 214, 140)
+	local SKY = Color3.fromRGB(150, 215, 255)
+	local MARBLE = Color3.fromRGB(238, 242, 250)
+	local SHADOW = Color3.fromRGB(150, 164, 190)
+	local rng = Random.new(5150)
+	local half = HALF
+
+	local function put(name, size, cframe, color, material, collide)
+		local p = newPart({
+			Name = name,
+			Size = size,
+			Color = color,
+			Material = material or Enum.Material.Marble,
+			CanCollide = collide ~= false,
+		})
+		p.CFrame = cframe
+		p.Parent = folder
+		return p
+	end
+
+	-- tall crystal spires around the walls, each with a glowing tip
+	for i = 1, 10 do
+		local side = i % 4
+		local along = rng:NextNumber(-half + 18, half - 18)
+		local x, z
+		if side == 0 then
+			x, z = along, -half + 10
+		elseif side == 1 then
+			x, z = along, half - 10
+		elseif side == 2 then
+			x, z = -half + 10, along
+		else
+			x, z = half - 10, along
+		end
+		local height = rng:NextNumber(10, 22)
+		local spire = put("Spire", Vector3.new(rng:NextNumber(2.2, 3.6), height, rng:NextNumber(2.2, 3.6)),
+			CFrame.new(x, height / 2, z) * CFrame.Angles(rng:NextNumber(-0.08, 0.08), rng:NextNumber(0, 6.2), rng:NextNumber(-0.08, 0.08)),
+			MARBLE, Enum.Material.Marble, false)
+		put("SpireTip", Vector3.new(1.1, 1.6, 1.1), spire.CFrame * CFrame.new(0, height / 2, 0), SKY, Enum.Material.Neon, false).CanQuery = false
+		put("SpireCollar", Vector3.new(3.0, 0.5, 3.0), spire.CFrame * CFrame.new(0, -height / 2 + 1, 0), GOLD, Enum.Material.Metal, false).CanQuery = false
+	end
+
+	-- broken columns: a stack of drums with a gap, so it reads as ruined
+	for i = 1, 8 do
+		local a = (i / 8) * math.pi * 2 + rng:NextNumber(-0.15, 0.15)
+		local dist = half - 24 - rng:NextNumber(0, 6)
+		local x, z = math.cos(a) * dist, math.sin(a) * dist
+		local drums = rng:NextInteger(2, 4)
+		for d = 1, drums do
+			local y = 1.5 + (d - 1) * 3
+			put("ColumnDrum", Vector3.new(3.2, 3.0, 3.2), CFrame.new(x, y, z), MARBLE, Enum.Material.Marble)
+			put("ColumnBand", Vector3.new(3.5, 0.3, 3.5), CFrame.new(x, y - 1.6, z), GOLD, Enum.Material.Metal, false).CanQuery = false
+		end
+		if drums < 4 then
+			put("ColumnRubble", Vector3.new(2.4, 2.2, 2.4),
+				CFrame.new(x + rng:NextNumber(-2, 2), 1.1, z + rng:NextNumber(-2, 2)) * CFrame.Angles(0, rng:NextNumber(0, 6), rng:NextNumber(-0.2, 0.2)),
+				SHADOW, Enum.Material.Marble, false)
+		end
+	end
+
+	-- banners on the walls: blue cloth with a gold hem
+	for _, side in ipairs({ -1, 1 }) do
+		for _, along in ipairs({ -half * 0.45, 0, half * 0.45 }) do
+			put("Banner", Vector3.new(0.3, 12, 7), CFrame.new(side * (half - 1), 13, along), Color3.fromRGB(64, 110, 186), Enum.Material.Fabric, false).CanQuery = false
+			put("BannerHem", Vector3.new(0.4, 0.9, 7.2), CFrame.new(side * (half - 1), 6.6, along), GOLD, Enum.Material.Metal, false).CanQuery = false
+		end
+	end
+
+	-- drifting cloud wisps, low and slow
+	for i = 1, 10 do
+		local a = (i / 10) * math.pi * 2
+		local dist = rng:NextNumber(30, half - 20)
+		local wisp = put("CloudWisp", Vector3.new(rng:NextNumber(6, 11), 2.4, rng:NextNumber(6, 11)),
+			CFrame.new(math.cos(a) * dist, rng:NextNumber(3, 9), math.sin(a) * dist), MARBLE, Enum.Material.Neon, false)
+		wisp.Transparency = 0.82
+		wisp.CanQuery = false
+		souls[#souls + 1] = { part = wisp, seed = i * 11, base = 0.82, bob = wisp.CFrame }
+	end
+
+	-- lightning arcs strung between the spires: they blink on and off
+	for i = 1, 8 do
+		local a = (i / 8) * math.pi * 2 + 0.3
+		local dist = half - 30 - rng:NextNumber(0, 8)
+		local x, z = math.cos(a) * dist, math.sin(a) * dist
+		local height = rng:NextNumber(12, 20)
+		local arc = put("LightningArc", Vector3.new(0.28, height, 0.28), CFrame.new(x, height / 2 + 2, z), SKY, Enum.Material.Neon, false)
+		arc.CanQuery = false
+		arcs[#arcs + 1] = { part = arc, seed = i * 3.7 }
+	end
+end
+
 -- The Frozen Crypt's own furniture: icicles off the battlements, ice shards along the
 -- ground, drifts against the walls and frost crystals on the pillars.
 local function buildIceDecor(folder)
@@ -3661,6 +3851,7 @@ function World.build(dungeonId)
 	end
 	torches = {}
 	souls = {}
+	arcs = {}
 	gateLights = {}
 
 	arena = Instance.new("Folder")
@@ -3681,6 +3872,9 @@ function World.build(dungeonId)
 	end
 	if theme.underworld then
 		buildUnderworldDecor(arena)
+	end
+	if theme.storm then
+		buildStormDecor(arena)
 	end
 	buildProps(arena)
 
@@ -3737,6 +3931,25 @@ function World.update(dt)
 			elseif soul.base then
 				soul.part.Transparency = soul.base + pulse * 0.14
 			end
+		end
+	end
+
+	-- lightning: arcs blink, and the whole sky flashes now and then
+	for _, arc in ipairs(arcs) do
+		if arc.part and arc.part.Parent then
+			local blink = math.noise(t * 2.4, arc.seed)
+			arc.part.Transparency = blink > 0.05 and 0.25 or 1
+		end
+	end
+	if theme and theme.storm then
+		local cycle = t % 11
+		local base = theme.brightness or 3
+		if cycle < 0.16 then
+			Lighting.Brightness = base + 3.5
+		elseif cycle < 0.3 then
+			Lighting.Brightness = base + 1.2
+		else
+			Lighting.Brightness = base
 		end
 	end
 
@@ -4951,6 +5164,158 @@ local KINDS = {
 			attach(body.upperArmR, "ArmBandR", Vector3.new(1.25, 0.4, 1.25), Vector3.new(0, 0.45, 0), DEEP, Enum.Material.Ice)
 			attach(body.footL, "FrostClawL", Vector3.new(0.9, 0.5, 0.6), Vector3.new(0, -0.1, -0.75), ICE, Enum.Material.Ice)
 			attach(body.footR, "FrostClawR", Vector3.new(0.9, 0.5, 0.6), Vector3.new(0, -0.1, -0.75), ICE, Enum.Material.Ice)
+		end,
+	},
+	WindStalker = {
+		hp = 120,
+		speed = 14,
+		damage = 30,
+		reward = 14,
+		reach = 5,
+		scale = 1.0,
+		skin = Color3.fromRGB(176, 194, 214),
+		torsoColor = Color3.fromRGB(196, 210, 228),
+		legColor = Color3.fromRGB(128, 146, 170),
+		material = Enum.Material.Slate,
+		barHeight = 4.4,
+		dress = function(body)
+			local attach = body.attach
+			local CLOTH = Color3.fromRGB(104, 126, 152)
+			local TRIM = Color3.fromRGB(238, 244, 255)
+			local SKY = Color3.fromRGB(150, 215, 255)
+			attach(body.upperTorso, "Tunic", Vector3.new(2.1, 2.2, 1.3), Vector3.new(0, -0.3, 0), CLOTH, Enum.Material.Fabric)
+			attach(body.upperTorso, "Sash", Vector3.new(2.2, 0.24, 1.36), Vector3.new(0, -0.35, 0), TRIM, Enum.Material.Fabric)
+			attach(body.lowerTorso, "Skirt", Vector3.new(1.7, 1.6, 1.2), Vector3.new(0, -0.8, 0), CLOTH, Enum.Material.Fabric)
+			attach(body.head, "Hood", Vector3.new(1.65, 1.7, 1.65), Vector3.new(0, 0.1, 0.05), CLOTH, Enum.Material.Fabric)
+			attach(body.head, "EyeL", Vector3.new(0.26, 0.22, 0.12), Vector3.new(-0.3, 0.08, -0.8), SKY, Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.26, 0.22, 0.12), Vector3.new(0.3, 0.08, -0.8), SKY, Enum.Material.Neon)
+			attach(body.upperTorso, "Cape", Vector3.new(2.1, 3.0, 0.22), Vector3.new(0, -0.9, 0.72), CLOTH, Enum.Material.Fabric)
+			attach(body.upperTorso, "CapeTrim", Vector3.new(2.16, 0.2, 0.28), Vector3.new(0, -2.3, 0.74), TRIM, Enum.Material.Fabric)
+			attach(body.handR, "Dagger", Vector3.new(0.16, 2.0, 0.4), Vector3.new(0, -1.0, -0.25), TRIM, Enum.Material.Metal)
+			attach(body.handR, "DaggerHilt", Vector3.new(0.7, 0.18, 0.4), Vector3.new(0, -0.05, -0.25), Color3.fromRGB(232, 196, 100), Enum.Material.Metal)
+			attach(body.handL, "Dagger2", Vector3.new(0.16, 1.8, 0.4), Vector3.new(0, -0.9, -0.25), TRIM, Enum.Material.Metal)
+			attach(body.footL, "WingL", Vector3.new(0.16, 0.9, 0.5), Vector3.new(-0.3, -0.2, 0.4), SKY, Enum.Material.Neon)
+			attach(body.footR, "WingR", Vector3.new(0.16, 0.9, 0.5), Vector3.new(0.3, -0.2, 0.4), SKY, Enum.Material.Neon)
+		end,
+	},
+	StormHerald = {
+		hp = 110,
+		speed = 7,
+		damage = 40,
+		reward = 16,
+		reach = 5.5,
+		scale = 1.0,
+		skin = Color3.fromRGB(214, 226, 244),
+		torsoColor = Color3.fromRGB(238, 244, 255),
+		legColor = Color3.fromRGB(170, 186, 208),
+		ranged = true,
+		boltColor = Color3.fromRGB(150, 215, 255),
+		material = Enum.Material.Fabric,
+		barHeight = 4.6,
+		float = 0.85,
+		dress = function(body)
+			local attach = body.attach
+			local ROBE = Color3.fromRGB(232, 238, 250)
+			local GOLD = Color3.fromRGB(232, 196, 100)
+			local SKY = Color3.fromRGB(150, 215, 255)
+			attach(body.upperTorso, "Robe", Vector3.new(2.2, 2.4, 1.4), Vector3.new(0, -0.4, 0), ROBE, Enum.Material.Fabric)
+			attach(body.upperTorso, "RobeTrim", Vector3.new(2.26, 0.24, 1.46), Vector3.new(0, -1.4, 0), GOLD, Enum.Material.Fabric)
+			attach(body.lowerTorso, "Skirt", Vector3.new(1.8, 2.0, 1.25), Vector3.new(0, -1.0, 0), ROBE, Enum.Material.Fabric)
+			attach(body.head, "Halo", Vector3.new(1.5, 0.16, 1.5), Vector3.new(0, 1.2, 0), SKY, Enum.Material.Neon)
+			attach(body.head, "Hood", Vector3.new(1.6, 1.6, 1.6), Vector3.new(0, 0.1, 0.05), ROBE, Enum.Material.Fabric)
+			attach(body.head, "EyeL", Vector3.new(0.24, 0.22, 0.12), Vector3.new(-0.28, 0.08, -0.78), SKY, Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.24, 0.22, 0.12), Vector3.new(0.28, 0.08, -0.78), SKY, Enum.Material.Neon)
+			attach(body.upperTorso, "Sigil", Vector3.new(0.5, 0.5, 0.2), Vector3.new(0, 0.2, -0.72), GOLD, Enum.Material.Metal)
+			attach(body.upperTorso, "SigilGem", Vector3.new(0.26, 0.26, 0.14), Vector3.new(0, 0.2, -0.84), SKY, Enum.Material.Neon)
+			local haft = attach(body.handR, "Staff", Vector3.new(0.22, 4.6, 0.22), Vector3.new(0, -1.0, -0.2), Color3.fromRGB(198, 186, 168), Enum.Material.Wood)
+			attach(haft, "Orb", Vector3.new(0.82, 0.82, 0.82), Vector3.new(0, 2.4, 0), SKY, Enum.Material.Neon)
+			attach(haft, "OrbRing", Vector3.new(1.2, 0.14, 1.2), Vector3.new(0, 2.4, 0), GOLD, Enum.Material.Metal)
+			attach(body.upperTorso, "WingL", Vector3.new(1.5, 0.2, 1.0), Vector3.new(-1.3, 0.9, 0.3), SKY, Enum.Material.Neon, 0, 0, math.rad(24))
+			attach(body.upperTorso, "WingR", Vector3.new(1.5, 0.2, 1.0), Vector3.new(1.3, 0.9, 0.3), SKY, Enum.Material.Neon, 0, 0, math.rad(-24))
+			for _, part in ipairs({ body.upperLegL, body.upperLegR, body.lowerLegL, body.lowerLegR, body.footL, body.footR }) do
+				part.Transparency = 1
+			end
+		end,
+	},
+	ThunderKnight = {
+		hp = 380,
+		speed = 6.5,
+		damage = 80,
+		reward = 34,
+		reach = 6,
+		scale = 1.35,
+		skin = Color3.fromRGB(168, 180, 198),
+		torsoColor = Color3.fromRGB(198, 208, 224),
+		legColor = Color3.fromRGB(120, 134, 156),
+		material = Enum.Material.Metal,
+		barHeight = 4.8,
+		dress = function(body)
+			local attach = body.attach
+			local STEEL = Color3.fromRGB(202, 212, 228)
+			local DARKSTEEL = Color3.fromRGB(120, 134, 156)
+			local SKY = Color3.fromRGB(150, 215, 255)
+			local GOLD = Color3.fromRGB(232, 196, 100)
+			attach(body.upperTorso, "Plate", Vector3.new(2.3, 2.2, 1.2), Vector3.new(0, 0.1, -0.05), STEEL, Enum.Material.Metal)
+			attach(body.upperTorso, "PlateBand", Vector3.new(2.36, 0.26, 1.26), Vector3.new(0, -0.5, -0.05), GOLD, Enum.Material.Metal)
+			attach(body.upperTorso, "Core", Vector3.new(0.5, 0.5, 0.22), Vector3.new(0, 0.3, -0.68), SKY, Enum.Material.Neon)
+			for _, side in ipairs({ -1, 1 }) do
+				attach(body.upperTorso, "Pauldron", Vector3.new(1.2, 0.8, 1.2), Vector3.new(1.35 * side, 1.0, 0), STEEL, Enum.Material.Metal, 0, 0, math.rad(-10 * side))
+			end
+			attach(body.head, "Helm", Vector3.new(1.7, 1.7, 1.7), Vector3.new(0, 0.1, 0.05), STEEL, Enum.Material.Metal)
+			attach(body.head, "Visor", Vector3.new(1.2, 0.3, 0.2), Vector3.new(0, 0.06, -0.82), Color3.fromRGB(30, 34, 44), Enum.Material.Metal)
+			attach(body.head, "VisorGlow", Vector3.new(0.9, 0.14, 0.12), Vector3.new(0, 0.06, -0.9), SKY, Enum.Material.Neon)
+			attach(body.head, "Crest", Vector3.new(0.2, 1.3, 1.0), Vector3.new(0, 1.15, 0.1), Color3.fromRGB(70, 120, 200), Enum.Material.Fabric)
+			attach(body.upperArmL, "Shield", Vector3.new(0.36, 3.0, 2.4), Vector3.new(-0.75, 0, -0.2), DARKSTEEL, Enum.Material.Metal)
+			attach(body.upperArmL, "ShieldBoss", Vector3.new(0.3, 0.8, 0.8), Vector3.new(-0.95, 0, -0.2), SKY, Enum.Material.Neon)
+			local haft = attach(body.handR, "Haft", Vector3.new(0.32, 4.4, 0.32), Vector3.new(0, -1.4, -0.25), Color3.fromRGB(96, 74, 52), Enum.Material.Wood)
+			attach(haft, "Head", Vector3.new(1.6, 1.4, 1.6), Vector3.new(0, 2.2, 0), DARKSTEEL, Enum.Material.Metal)
+			attach(haft, "HeadCore", Vector3.new(1.7, 0.4, 0.6), Vector3.new(0, 2.2, 0), SKY, Enum.Material.Neon)
+		end,
+	},
+	StormSovereign = {
+		hp = 2600,
+		speed = 8,
+		damage = 120,
+		reward = 260,
+		reach = 6,
+		scale = 2.2,
+		skin = Color3.fromRGB(206, 216, 234),
+		torsoColor = Color3.fromRGB(232, 238, 252),
+		legColor = Color3.fromRGB(150, 164, 190),
+		material = Enum.Material.Metal,
+		barHeight = 4.8,
+		boss = true,
+		bossType = "storm",
+		displayName = "Storm Sovereign",
+		dress = function(body)
+			local attach = body.attach
+			local STEEL = Color3.fromRGB(224, 232, 248)
+			local GOLD = Color3.fromRGB(240, 214, 140)
+			local SKY = Color3.fromRGB(150, 215, 255)
+			local CAPE = Color3.fromRGB(64, 110, 186)
+			attach(body.upperTorso, "Plate", Vector3.new(2.3, 2.2, 1.25), Vector3.new(0, 0.1, -0.05), STEEL, Enum.Material.Metal)
+			attach(body.upperTorso, "PlateTrim", Vector3.new(2.36, 0.28, 1.3), Vector3.new(0, -0.55, -0.05), GOLD, Enum.Material.Metal)
+			attach(body.upperTorso, "StormCore", Vector3.new(0.7, 0.7, 0.26), Vector3.new(0, 0.35, -0.7), SKY, Enum.Material.Neon)
+			attach(body.upperTorso, "CoreHalo", Vector3.new(1.1, 1.1, 0.16), Vector3.new(0, 0.35, -0.64), Color3.fromRGB(90, 140, 210), Enum.Material.Neon)
+			for _, side in ipairs({ -1, 1 }) do
+				local pad = attach(body.upperTorso, "Pauldron", Vector3.new(1.5, 1.0, 1.5), Vector3.new(1.4 * side, 1.05, 0), STEEL, Enum.Material.Metal, 0, 0, math.rad(-12 * side))
+				attach(pad, "Spike", Vector3.new(0.3, 1.1, 0.3), Vector3.new(0.2 * side, 0.75, 0), GOLD, Enum.Material.Metal, 0, 0, math.rad(16 * side))
+			end
+			attach(body.head, "Helm", Vector3.new(1.75, 1.7, 1.75), Vector3.new(0, 0.12, 0.05), STEEL, Enum.Material.Metal)
+			attach(body.head, "CrownRing", Vector3.new(1.5, 0.26, 1.5), Vector3.new(0, 0.98, 0.05), GOLD, Enum.Material.Metal)
+			for i = 1, 5 do
+				local t = (i - 3) / 2
+				attach(body.head, "CrownSpike", Vector3.new(0.18, 0.8, 0.18), Vector3.new(t * 0.5, 1.45, 0.05), GOLD, Enum.Material.Metal, math.rad(-6), 0, math.rad(-t * 12))
+			end
+			attach(body.head, "Visor", Vector3.new(1.25, 0.32, 0.2), Vector3.new(0, 0.08, -0.84), Color3.fromRGB(30, 34, 44), Enum.Material.Metal)
+			attach(body.head, "VisorGlow", Vector3.new(0.96, 0.16, 0.12), Vector3.new(0, 0.08, -0.92), SKY, Enum.Material.Neon)
+			attach(body.upperTorso, "Cape", Vector3.new(2.5, 4.0, 0.25), Vector3.new(0, -1.1, 0.8), CAPE, Enum.Material.Fabric)
+			attach(body.upperTorso, "CapeTrim", Vector3.new(2.56, 0.24, 0.3), Vector3.new(0, -3.0, 0.82), GOLD, Enum.Material.Fabric)
+			local haft = attach(body.handR, "SpearHaft", Vector3.new(0.34, 6.6, 0.34), Vector3.new(0, -1.2, -0.3), Color3.fromRGB(214, 202, 182), Enum.Material.Wood)
+			local head = attach(haft, "SpearHead", Vector3.new(0.3, 2.0, 0.9), Vector3.new(0, 3.9, 0), STEEL, Enum.Material.Metal)
+			attach(head, "SpearEdge", Vector3.new(0.34, 1.8, 0.3), Vector3.new(0, 0, -0.42), SKY, Enum.Material.Neon)
+			attach(haft, "SpearGuard", Vector3.new(1.3, 0.24, 0.4), Vector3.new(0, 2.9, 0), GOLD, Enum.Material.Metal)
+			attach(haft, "SpearSpike", Vector3.new(0.26, 0.9, 0.26), Vector3.new(0, -4.0, 0), GOLD, Enum.Material.Metal)
 		end,
 	},
 	Boss = {
@@ -10697,6 +11062,16 @@ local DUNGEON_ICONS = {
 		tower = Color3.fromRGB(96, 82, 114),
 		roof = Color3.fromRGB(126, 44, 96),
 		accent = Color3.fromRGB(140, 255, 190),
+	},
+	storm = {
+		ground = Color3.fromRGB(70, 96, 138),
+		court = Color3.fromRGB(196, 226, 252),
+		stone = Color3.fromRGB(206, 214, 228),
+		stoneDark = Color3.fromRGB(140, 152, 174),
+		stoneLight = Color3.fromRGB(244, 248, 255),
+		tower = Color3.fromRGB(224, 232, 246),
+		roof = Color3.fromRGB(64, 110, 186),
+		accent = Color3.fromRGB(240, 214, 140),
 	},
 }
 local DEFAULT_ICON = DUNGEON_ICONS.keep

@@ -629,6 +629,8 @@ function textWidth(text, scale) {
 }
 
 function drawText(text, x, y, scale, rgb) {
+  x = Math.floor(x);
+  y = Math.floor(y);
   let cursor = x;
   for (const ch of text.toUpperCase()) {
     const glyph = FONT[ch] || FONT[" "];
@@ -647,16 +649,39 @@ function drawText(text, x, y, scale, rgb) {
   }
 }
 
-// who lives in the crypt, in the order they show up
-const ROSTER = [
-  { kind: "FrostStalker", label: "FROST STALKER" },
-  { kind: "Skeleton", label: "SKELETON" },
-  { kind: "FrostArcher", label: "FROST ARCHER" },
-  { kind: "FrostWraith", label: "FROST WRAITH" },
-  { kind: "FrostKnight", label: "FROST KNIGHT" },
-  { kind: "IceGolem", label: "ICE GOLEM" },
-  { kind: "IceWarden", label: "ICE WARDEN  -  BOSS" },
-];
+// who lives where. Run with a dungeon name to pick one: storm, crypt, underworld.
+const DUNGEONS = {
+  crypt: [
+    { kind: "FrostStalker", label: "FROST STALKER" },
+    { kind: "Skeleton", label: "SKELETON" },
+    { kind: "FrostArcher", label: "FROST ARCHER" },
+    { kind: "FrostWraith", label: "FROST WRAITH" },
+    { kind: "FrostKnight", label: "FROST KNIGHT" },
+    { kind: "IceGolem", label: "ICE GOLEM" },
+    { kind: "IceWarden", label: "ICE WARDEN  -  BOSS" },
+  ],
+  underworld: [
+    { kind: "Skeleton", label: "SKELETON" },
+    { kind: "HellHound", label: "HELL HOUND" },
+    { kind: "SoulWisp", label: "SOUL WISP" },
+    { kind: "GraveChanter", label: "GRAVE CHANTER" },
+    { kind: "BoneLegionnaire", label: "BONE LEGIONNAIRE" },
+    { kind: "Reaper", label: "REAPER" },
+    { kind: "BoneLord", label: "BONE LORD  -  BOSS" },
+  ],
+  storm: [
+    { kind: "WindStalker", label: "WIND STALKER" },
+    { kind: "Archer", label: "ARCHER" },
+    { kind: "StormHerald", label: "STORM HERALD" },
+    { kind: "Knight", label: "KNIGHT" },
+    { kind: "ThunderKnight", label: "THUNDER KNIGHT" },
+    { kind: "StormSovereign", label: "STORM SOVEREIGN  -  BOSS" },
+  ],
+};
+
+const which = process.argv[2] || "crypt";
+const ROSTER = DUNGEONS[which];
+if (!ROSTER) throw new Error("unknown dungeon: " + which);
 
 const kinds = buildBodies();
 const COLS = 2;
@@ -709,12 +734,12 @@ ROSTER.forEach((entry, index) => {
   }
 
   renderCell(parts, x, y, CELL_W - 20, CELL_H - 10, VIEW);
-  const scale = 4;
+  const scale = entry.label.length > 14 ? 3 : 4;
   const tw = textWidth(entry.label, scale);
   drawText(entry.label, x + Math.max(10, (CELL_W - 20 - tw) / 2), y + CELL_H + 8, scale, [232, 224, 196]);
 });
 
-const out = path.join(ROOT, "preview/crypt-roster.png");
+const out = path.join(ROOT, "preview/" + which + "-roster.png");
 fs.mkdirSync(path.join(ROOT, "preview"), { recursive: true });
 writePng(out, W, H, buffer);
 console.log("wrote " + out + " (" + W + "x" + H + ", " + ROSTER.length + " enemies)");

@@ -1190,3 +1190,21 @@ feels empty. Plus the difficulty was a bit too hard.
   pack does not turn into a machine gun.
 - README sound table and the "known limits" note updated - combat audio is no longer silent.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+
+## 2026-12-11 - fourth dungeon: The Storm Spire
+
+- Chain is now Keep -> Crypt -> Underworld -> Storm (`requires = "underworld"`). Brightest theme
+  in the game on purpose: white marble, daylight (clockTime 13.2, brightness 3.2), blue fog.
+- `buildStormDecor`: crystal spires with glowing tips and gold collars, ruined columns (random
+  number of drums so each looks broken differently), blue banners with gold hems, drifting cloud
+  wisps, plus **lightning arcs** that blink via `arcs` in World.update and a whole-sky brightness
+  flash every 11 seconds.
+- Cast: **Wind Stalker** (120 HP, 14 speed - fastest enemy in the game), **Storm Herald** (hovering
+  ranged caster with hidden legs, halo and light wings), **Thunder Knight** (380 HP plate tank with
+  visor slit, shield and hammer), borrowing the Keep's Knight and Archer, and the
+  **Storm Sovereign** boss (2600 HP, crown, cape, spear).
+- HUD map icon palette added; new **STORM BREAKER** title (rank 5), floor ladder shifted up.
+- Roster tool can now render any dungeon: `preview-roster.js <crypt|underworld|storm>`. Added a
+  5x7 font path for long labels (scale 3 above 14 chars) - which exposed a real bug: text centred on
+  a half pixel wrote nothing, because the buffer index was fractional. Fixed by flooring x/y.
+- Verified: 12/12 files parse, no undefined identifiers, three roster sheets rendered, place rebuilt.
