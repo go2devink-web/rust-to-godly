@@ -68,12 +68,12 @@ Upgrades.list = {
 		end,
 	},
 	{
-		id = "armor",
-		name = "Blessed Armor",
-		desc = "+250 max HP, heals you",
+		id = "vigor",
+		name = "Blessed Vigor",
+		desc = "+400 max HP, heals you",
 		color = Color3.fromRGB(140, 255, 160),
 		apply = function(stats)
-			stats.maxHp = stats.maxHp + 250
+			stats.maxHp = stats.maxHp + 400
 		end,
 	},
 	{

@@ -349,8 +349,6 @@ local function rebuildClassList(state)
 		end
 	end
 end
-local BuyArmorRemote = remotes:WaitForChild("BuyArmor")
-
 local gearPanel = makeFrame(gui, UDim2.fromOffset(740, 430), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
 gearPanel.AnchorPoint = Vector2.new(0.5, 0.5)
 stroke(gearPanel, GOLD, 1.6)
@@ -382,20 +380,12 @@ local function makeGearRow(parent, x, y, width, height, title, color, onBuy)
 end
 
 makeLabel(gearPanel, "WEAPONS", UDim2.fromOffset(330, 18), UDim2.fromOffset(24, 66), 13, GOLD)
-makeLabel(gearPanel, "ARMOR", UDim2.fromOffset(330, 18), UDim2.fromOffset(386, 66), 13, GOLD)
 
 local weaponRows = {}
 for index, tier in ipairs({ 2, 3, 4 }) do
 	local swordDef = GameConfig.Swords[tier]
-	weaponRows[tier] = makeGearRow(gearPanel, 24, 92 + (index - 1) * 88, 330, 84, swordDef.name, swordDef.color, function()
+	weaponRows[tier] = makeGearRow(gearPanel, 24, 92 + (index - 1) * 96, 692, 88, swordDef.name, swordDef.color, function()
 		BuySword:FireServer(tier)
-	end)
-end
-
-local armorRows = {}
-for tier, armorDef in ipairs(GameConfig.Armor) do
-	armorRows[tier] = makeGearRow(gearPanel, 386, 92 + (tier - 1) * 64, 330, 60, armorDef.name, armorDef.color, function()
-		BuyArmorRemote:FireServer(tier)
 	end)
 end
 
@@ -1518,26 +1508,6 @@ StateRemote.OnClientEvent:Connect(function(state)
 		end
 	end
 
-	for tier, entry in pairs(armorRows) do
-		local armorDef = GameConfig.Armor[tier]
-		if armorDef then
-			local owned = (state.armorTier or 0) >= tier
-			if owned then
-				entry.sub.Text = "+" .. armorDef.hp .. " max HP   -   OWNED"
-				entry.row.BackgroundTransparency = 0.45
-				entry.border.Color = GREEN
-			elseif armorDef.robux then
-				entry.sub.Text = "+" .. armorDef.hp .. " max HP   -   GODLY PASS (banner on the left)"
-				entry.row.BackgroundTransparency = 0.55
-				entry.border.Color = MUTED
-			else
-				local affordable = (state.scrap or 0) >= armorDef.price
-				entry.sub.Text = "+" .. armorDef.hp .. " max HP   -   " .. armorDef.price .. " monster coins"
-				entry.row.BackgroundTransparency = affordable and 0.1 or 0.45
-				entry.border.Color = affordable and armorDef.color or MUTED
-			end
-		end
-	end
 	if #state.upgrades > 0 then
 		boonsLabel.Text = table.concat(state.upgrades, "  -  ")
 	else

@@ -45,7 +45,6 @@ local ShopRoll = makeRemote("ShopRoll")
 local ShopResult = makeRemote("ShopResult")
 local ShopEquip = makeRemote("ShopEquip")
 local BuySword = makeRemote("BuySword")
-local BuyArmor = makeRemote("BuyArmor")
 local SelectDungeon = makeRemote("SelectDungeon")
 local BuyPass = makeRemote("BuyPass")
 local Sfx = makeRemote("Sfx")
@@ -155,7 +154,6 @@ local function stateFor(player)
 		classId = fighter and fighter.classId or "Knight",
 		scrap = fighter and (fighter.scrap or 0) or 0,
 		tier = Fighters.tierFor(player),
-		armorTier = fighter and (fighter.armorTier or 0) or 0,
 		combo = Fighters.combo(player),
 		godly = fighter and fighter.godly or false,
 		doubleCoins = fighter and fighter.doubleCoins or false,
@@ -785,38 +783,6 @@ MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passI
 	PlayerData.save(player)
 end)
 
-BuyArmor.OnServerEvent:Connect(function(player, tier)
-	if typeof(tier) ~= "number" then
-		return
-	end
-	tier = math.floor(tier)
-
-	local fighter = Fighters.get(player)
-	local def = Config.Armor[tier]
-	if not fighter or not def then
-		return
-	end
-	if def.robux then
-		-- Godly Armor is part of the Godly Bundle pass, so the row opens the Robux shop
-		if fighter.godly then
-			Toast:FireClient(player, "Godly Armor is already included in your Godly Bundle")
-		else
-			requestPass(player, "godly")
-		end
-		return
-	end
-	if (fighter.armorTier or 0) >= tier then
-		return
-	end
-	if (fighter.scrap or 0) < def.price then
-		Toast:FireClient(player, "You need " .. def.price .. " monster coins")
-		return
-	end
-
-	fighter.scrap = fighter.scrap - def.price
-	Fighters.setArmor(player, tier)
-	Toast:FireClient(player, def.name .. " equipped!  +" .. def.hp .. " max HP")
-end)
 
 -- ------------------------------------------------------------ secret code
 -- Type the code in game (press ; in the HUD) to unlock every class on the account.

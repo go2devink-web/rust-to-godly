@@ -14,6 +14,9 @@ local Shots = require(script.Parent.Shots)
 local Fighters = {}
 
 local fighters = {}
+-- Forward declaration: grantGodly (below) needs this, but the body lives further
+-- down next to setClass where the stats are worked out.
+local maxHpFor
 local spinEffects = {}
 -- Declared up front: revive() below clears the effect, which is defined further down.
 local destroySpinEffect
@@ -221,7 +224,6 @@ function Fighters.setup(player)
 	local f = {
 		stats = newStats(),
 		tier = 1,
-		armorTier = 0,
 		godly = false,
 		doubleCoins = false,
 		doubleDamage = false,
@@ -310,8 +312,15 @@ function Fighters.grantGodly(player)
 		return false
 	end
 	f.godly = true
+	f.stats.maxHp = maxHpFor(f, Classes.get(f.classId or "Knight"))
+
 	if player.Character then
 		refreshWeapon(player)
+		local humanoid = getHumanoid(player)
+		if humanoid then
+			humanoid.MaxHealth = f.stats.maxHp
+			humanoid.Health = humanoid.MaxHealth
+		end
 	end
 	return true
 end
@@ -336,16 +345,10 @@ function Fighters.grantDamagePass(player)
 	return true
 end
 
-local function armorTierFor(f)
-	if f.godly then
-		return #Config.Armor
-	end
-	return f.armorTier or 0
-end
-
-local function maxHpFor(f, classDef)
+maxHpFor = function(f, classDef)
 	local classBonus = classDef and (classDef.hpBonus or 0) or 0
-	return Config.PlayerMaxHP + Config.armorBonus(armorTierFor(f)) + classBonus
+	local bundleBonus = f.godly and (Config.GodlyBonusHP or 0) or 0
+	return Config.PlayerMaxHP + classBonus + bundleBonus
 end
 
 function Fighters.setClass(player, classDef)
@@ -381,26 +384,6 @@ function Fighters.addScrap(player, amount)
 	end
 	f.scrap = math.max(0, (f.scrap or 0) + amount)
 	return f.scrap
-end
-
-function Fighters.setArmor(player, tier)
-	local f = fighters[player]
-	if not f then
-		return
-	end
-	local oldTier = armorTierFor(f)
-	if tier <= oldTier then
-		return
-	end
-	local delta = Config.armorBonus(tier) - Config.armorBonus(oldTier)
-	f.armorTier = tier
-	f.stats.maxHp = f.stats.maxHp + delta
-
-	local humanoid = getHumanoid(player)
-	if humanoid then
-		humanoid.MaxHealth = f.stats.maxHp
-		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + delta)
-	end
 end
 
 function Fighters.setTier(player, tier)	local f = fighters[player]
@@ -1924,7 +1907,6 @@ end
 function Fighters.resetAll()
 	for player, f in pairs(fighters) do
 		f.stats = newStats()
-		f.armorTier = 0
 		f.tier = 1
 		f.scrap = 0
 		f.killCount = 0

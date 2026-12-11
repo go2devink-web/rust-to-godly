@@ -83,7 +83,7 @@ use your abilities, and tapping the world also swings.
   until you stop hitting things for 3 seconds.
 - **If you die, the current room restarts.** Enemies respawn, the boss resets, everyone is
   teleported back to the start and healed, and you lose the combo you had built. Your sword,
-  armor, boons and monster coins stay with you.
+  boons and monster coins stay with you.
 
 ## The Class Chest (coins)
 
@@ -95,14 +95,14 @@ walk to; the old chest prop was removed on 11 Dec. The button is hidden while a 
 - Odds are shown in the panel: Archer 42%, Mage 32%, Paladin 22%, Necromancer 1%, Soldier 3%.
 - A class you already own pays back **25 coins**, so repeats are not a total loss.
 
-| Class | Rarity | HP bonus (500 base) | Speed | Damage | Swing |
+| Class | Rarity | HP bonus (1000 base) | Speed | Damage | Swing |
 |---|---|---|---|---|---|
-| Knight | Starter (free) | +0 (500 HP) | 20 | 1.0x | 1.0x |
-| Archer | Uncommon | -50 (450 HP) | 24 | 0.9x | 1.25x faster |
-| Mage | Rare | +100 (600 HP) | 16 | 1.3x | 0.85x slower |
-| Paladin | Epic | +200 (700 HP) | 18 | 1.05x | 0.95x |
-| Necromancer | Legendary | +50 (550 HP) | 21 | 1.45x | 1.05x |
-| Soldier | Epic | -100 (400 HP) | 22 | 1.0x | 1.0x |
+| Knight | Starter (free) | +0 (1000 HP) | 20 | 1.0x | 1.0x |
+| Archer | Uncommon | -100 (900 HP) | 24 | 0.9x | 1.25x faster |
+| Mage | Rare | +200 (1200 HP) | 16 | 1.3x | 0.85x slower |
+| Paladin | Epic | +400 (1400 HP) | 18 | 1.05x | 0.95x |
+| Necromancer | Legendary | +100 (1100 HP) | 21 | 1.45x | 1.05x |
+| Soldier | Epic | -200 (800 HP) | 22 | 1.0x | 1.0x |
 
 - Press **C** at any time to open the class switcher and swap between classes you own.
   Your choice saves and applies immediately (health, walk speed, damage and weapon).
@@ -113,21 +113,17 @@ Coins persist through a DataStore. In Studio that needs
 **Game Settings -> Security -> Enable Studio Access to API Services**; without it the
 wallet still works but forgets between sessions.
 
-## Armor (monster coins)
+## Health (armor shop removed)
 
-Health comes from armor, bought with monster coins during a run. You start at **500 HP** with
-no armor; press **B** and pick up the next tier:
+Base health is **1000 HP**, flat, for every class. There is no armor shop any more - it was
+scrapped on 11 Dec so health is one number you can reason about instead of a second upgrade ladder
+competing with swords for monster coins.
 
-| Armor | Cost | Max HP gained |
-|---|---|---|
-| Rusty | 50 | +75 (575 total) |
-| Silver | 100 | +125 (625 total) |
-| Diamond | 200 | +250 (750 total) |
-| Radioactive | 500 | +400 (900 total) |
-| Godly | game pass | +600 (1000+ total) |
-
-Armor, like swords, is **per run only** - it resets when a new run starts. Your class adds its
-own HP bonus on top (see the class table above).
+- Your **class** adds its HP bonus on top (table above).
+- **Boon cards** can add max HP between rooms - *Blessed Vigor* is +400.
+- Between rooms you get **600 HP** back.
+- Owning the **Godly Bundle** adds **+600 max HP** on every run, which is what the old "Godly
+  Armor" tier used to do.
 
 ## The Paladin (greatsword class)
 
@@ -152,7 +148,7 @@ The joke class: a modern operator in a medieval keep. Olive gear, rifle, grenade
 - **Q - Reinforcements** (30s): two paratroopers drop from the sky and fight for **4 seconds**.
   While they are out **your gun is disabled** - you call them in, they do the shooting.
 - **R - Airstrike** (40s): five bombs fall in a line ahead of you, 9-stud blast each, 3x damage.
-- Passive: fastest class (speed 22), weakest health (-100 HP), so 400 base before armor.
+- Passive: fastest class (speed 22), weakest health (-200 HP), so 800 base.
 
 ## The Necromancer (scythe class)
 
@@ -223,7 +219,7 @@ pass by itself, so there are two one-time steps:
 1. Go to https://create.roblox.com â†’ your experience (create it first, see below) â†’
    **Monetization â†’ Passes â†’ Create a Pass**.
 2. Name it `Godly Bundle`, price it **300 Robux**, description
-   "Godly Sword and max armor, every run."
+   "Godly Sword and +600 max HP, every run."
 3. Save it, then copy the **Pass ID** (a number in the pass's URL).
 
 ### 2. Paste the ID
@@ -235,15 +231,14 @@ Config.GodlyGamePassID = 123456789   -- your pass id
 ```
 
 One pass grants two things: the **Godly Sword** (70 damage, fastest swing, longest reach) and
-**Godly Armor** (+600 max HP), on every run. Everyone else climbs the normal sword and armor
-ladders instead.
+**+600 max HP**, on every run. Everyone else climbs the normal sword ladder instead.
 
 In game it is a rainbow bar at the top of a three-row column on the left edge - **Godly Bundle**
 above **2x Money** and **2x Damage**, all the same width so they read as one group. Clicking it
 opens Roblox's own purchase window; buying is applied immediately, no rejoin, and the bar then
 reads OWNED. The price is
 never printed in game - Roblox's own window shows it - so the banner cannot drift out of date
-when you change the price. The Godly Armor row in the gear shop opens the same window. Until the
+when you change the price. Until the
 pass id is set, clicking answers "The Godly Bundle is not on sale yet" instead of failing silently.
 
 **Want to try the Godly Sword before you have a pass?** Set
@@ -281,7 +276,7 @@ Every gameplay event already fires a named sound through `Config.Sounds`:
 | `hurt` | the player takes damage |
 | `coin` | monster coins are awarded |
 | `reload` | the Soldier reloads |
-| `purchase` | a sword, armor or class is bought |
+| `purchase` | a sword or class is bought |
 | `ui` | a button is clicked |
 | `boss` | the boss room starts |
 | `victory` / `defeat` | run ends |
@@ -319,6 +314,8 @@ Everything worth changing lives in `src/shared/Config.lua` (or `ReplicatedStorag
 | `SwordPrices` | Monster-coin price of each sword tier |
 | `Abilities` | Cooldowns, damage, radius of dash/spin/slam/rally |
 | `PlayerMaxHP`, `PlayerWalkSpeed` | How tough and fast you are |
+| `HealBetweenRooms` | Health restored between rooms (600) |
+| `GodlyBonusHP` | Extra max HP from the Godly Bundle (600) |
 | `roomEnemyCount(room)` | How many enemies spawn per room |
 | `enemyHPGrowth(room)` | How much enemy HP grows per room |
 | `EnemyDamageMultiplier` | Scales every hit a monster lands on you (0.85 = 15% gentler) |
@@ -375,7 +372,7 @@ Studio plugin using `default.project.json`.
 **Waiting on you (Roblox website, cannot be done from code):**
 
 - **The Godly Bundle is not on sale yet.** The whole flow is built: gold banner down the left edge,
-  Roblox's own purchase window, immediate grant of Godly Sword + Godly Armor. It stays inert because
+  Roblox's own purchase window, immediate grant of Godly Sword + 600 max HP. It stays inert because
   `Config.GodlyGamePassID = 0`. Two steps fix it: publish the experience, then
   **Monetization -> Passes -> Create a Pass** (`Godly Bundle`, 300 Robux), and paste the pass ID
   into `Config.lua`. Same story for the **Angelic** class pass (`Config.GamePassClassID`) and the

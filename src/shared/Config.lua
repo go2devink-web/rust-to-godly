@@ -258,7 +258,7 @@ Config.DamagePassPrice = 200
 Config.DamagePassFreeForTesting = false
 
 -- player
-Config.PlayerMaxHP = 500 -- base health before armor and class bonuses
+Config.PlayerMaxHP = 1000 -- base health, before class bonuses and boons
 Config.PlayerWalkSpeed = 20
 Config.PlayerJumpPower = 52
 
@@ -307,32 +307,16 @@ Config.Music = {
 	bossPattern = { 0, 0, 0, 12, 0, 0, 10, 0, 0, 0, 0, 12, 7, 5, 3, 2 },
 }
 Config.PlayerDoubleJumpPower = 58
-Config.HealBetweenRooms = 400 -- was 300; a bit more health back between rooms
+Config.HealBetweenRooms = 600 -- scaled with the 1000 base health
 
 -- Every hit a monster lands on you is scaled by this. 1 = exactly the numbers in
 -- the enemy list above. 0.85 makes the whole game 15% gentler.
 Config.EnemyDamageMultiplier = 0.85
 
--- Armor tiers, bought with monster coins during a run. hp is the bonus it adds.
-Config.Armor = {
-	{ tier = 1, name = "Rusty Armor", price = 50, hp = 75, color = Color3.fromRGB(150, 120, 90) },
-	{ tier = 2, name = "Silver Armor", price = 100, hp = 125, color = Color3.fromRGB(215, 220, 235) },
-	{ tier = 3, name = "Diamond Armor", price = 200, hp = 250, color = Color3.fromRGB(120, 235, 255) },
-	{ tier = 4, name = "Radioactive Armor", price = 500, hp = 400, color = Color3.fromRGB(150, 255, 90) },
-	{ tier = 5, name = "Godly Armor", price = 0, hp = 600, color = Color3.fromRGB(255, 215, 90), robux = true },
-}
-
-function Config.armorForTier(tier)
-	if not tier or tier < 1 then
-		return nil
-	end
-	return Config.Armor[tier]
-end
-
-function Config.armorBonus(tier)
-	local def = Config.armorForTier(tier)
-	return def and def.hp or 0
-end
+-- The armor shop was removed. Health is just the flat base above, plus a class
+-- bonus, plus boon cards. The Godly Bundle still has to be worth 300 Robux, so
+-- owning it adds this much max health on every run.
+Config.GodlyBonusHP = 600
 
 -- Sword tiers, weakest first. Buy them with monster coins during a run.
 Config.SwordPrices = {

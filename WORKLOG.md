@@ -871,3 +871,24 @@ feels empty. Plus the difficulty was a bit too hard.
   offset had been tuned for the greatsword.
 - Verified: 12/12 files parse, place rebuilt, preview/sword-hold.png re-rendered (tools/
   make-sword-preview.js mirrors the same numbers so both sizes can be eyeballed off-line).
+
+## 2026-12-11 - armor shop scrapped, base health is 1000
+
+- `Config.PlayerMaxHP` 500 -> 1000. Health is now one flat number plus a class bonus plus boons;
+  there is no second upgrade ladder competing with swords for monster coins.
+- Deleted `Config.Armor`, `Config.armorForTier`, `Config.armorBonus`, `Fighters.setArmor`,
+  the `armorTier` bookkeeping, the `BuyArmor` remote and its server handler, the ARMOR column
+  in the gear shop, and the client row that rendered it. The gear shop is now three full-width
+  weapon rows instead of two columns.
+- Class HP bonuses doubled so the percentages stay where they were against a 1000 base:
+  Archer -100, Mage +200, Paladin +400, Necromancer +100, Soldier -200, Angelic +500.
+- Heal between rooms 400 -> 600 to keep the same share of a bigger bar.
+- The Godly Bundle used to include "Godly Armor" as tier 5. That tier is gone, so owning the pass
+  now adds `Config.GodlyBonusHP = 600` max HP directly (Fighters.grantGodly recomputes and tops
+  the player up).
+- Boon "Blessed Armor +250" renamed "Blessed Vigor +400" - same card, scaled, no longer named
+  after a shop that does not exist.
+- Bug caught by tools/check-globals.js on the way: grantGodly called maxHpFor before its local
+  declaration, which would have been a nil call at runtime. Fixed with a forward declaration.
+- README: class table, Health section, Godly Bundle text and tuning table all updated.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
