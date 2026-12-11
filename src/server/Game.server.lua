@@ -40,6 +40,7 @@ local Toast = makeRemote("Toast")
 local Flash = makeRemote("Flash")
 local Cards = makeRemote("Cards")
 local ShopState = makeRemote("ShopState")
+local ShopOpen = makeRemote("ShopOpen")
 local ShopRoll = makeRemote("ShopRoll")
 local ShopResult = makeRemote("ShopResult")
 local ShopEquip = makeRemote("ShopEquip")
@@ -595,15 +596,15 @@ local function shopPayload(player)
 	}
 end
 
-local function hookChestPrompt()
-	if arena.chestPrompt then
-		arena.chestPrompt.Triggered:Connect(function(player)
-			ShopState:FireClient(player, shopPayload(player))
-		end)
+-- There is no chest in the world any more: the HUD's CLASSES button asks the
+-- server to open the panel, and the server decides whether it is allowed.
+ShopOpen.OnServerEvent:Connect(function(player)
+	if phase == "Fight" then
+		Toast:FireClient(player, "The class chest is sealed during a fight")
+		return
 	end
-end
-
-hookChestPrompt()
+	ShopState:FireClient(player, shopPayload(player))
+end)
 
 ShopRoll.OnServerEvent:Connect(function(player)
 	local data = PlayerData.get(player)
@@ -871,7 +872,6 @@ SelectDungeon.OnServerEvent:Connect(function(player, id)
 			end
 			currentDungeon = id
 			arena = World.build(currentDungeon)
-			hookChestPrompt()
 			for _, other in ipairs(Players:GetPlayers()) do
 				teleportPlayer(other)
 			end

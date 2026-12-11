@@ -22,6 +22,7 @@ local ToastRemote = remotes:WaitForChild("Toast")
 local FlashRemote = remotes:WaitForChild("Flash")
 local BuySword = remotes:WaitForChild("BuySword")
 local ShopEquipRemote = remotes:WaitForChild("ShopEquip")
+local ShopOpenRemote = remotes:WaitForChild("ShopOpen")
 local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
 local BuyPassRemote = remotes:WaitForChild("BuyPass")
 local SfxRemote = remotes:WaitForChild("Sfx")
@@ -648,6 +649,28 @@ dungeonButton.BorderSizePixel = 0
 dungeonButton.Parent = gui
 corner(dungeonButton, 10)
 stroke(dungeonButton, GOLD, 1.3)
+
+-- CLASS: opens the class panel. The physical chest in the lobby is gone; this button
+-- asks the server to open the panel, and the server refuses during a fight.
+local classesButton = Instance.new("TextButton")
+classesButton.Size = UDim2.fromOffset(46, 46)
+classesButton.AnchorPoint = Vector2.new(1, 0)
+classesButton.Position = UDim2.new(1, -126, 0, 16)
+classesButton.BackgroundColor3 = STONE
+classesButton.BackgroundTransparency = 0.15
+classesButton.Text = "CLASS"
+classesButton.TextColor3 = GOLD
+classesButton.Font = Enum.Font.GothamBold
+classesButton.TextSize = 11
+classesButton.BorderSizePixel = 0
+classesButton.Parent = gui
+corner(classesButton, 10)
+stroke(classesButton, GOLD, 1.3)
+
+classesButton.Activated:Connect(function()
+	playSfx("ui")
+	ShopOpenRemote:FireServer()
+end)
 
 -- game pass banner: long bar on the left edge (the right edge is the ability column),
 -- game pass banner: long bar on the left edge (the right edge is the ability column),
@@ -1392,6 +1415,8 @@ StateRemote.OnClientEvent:Connect(function(state)
 	elseif state.phase == "Defeat" then
 		phaseLabel.Text = "THE KEEP HAS FALLEN"
 	end
+
+	classesButton.Visible = state.phase ~= "Fight"
 
 	local hp = math.max(0, math.floor(state.hp))
 	local maxHp = state.maxHp > 0 and state.maxHp or 1

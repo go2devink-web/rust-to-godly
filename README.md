@@ -87,8 +87,9 @@ use your abilities, and tapping the world also swings.
 
 ## The Class Chest (coins)
 
-Beating the boss awards **120 coins**, saved to your account. There is a chest near the spawn
-pad - walk up to it and press **E** (or tap the prompt) to open the class reel.
+Beating the boss awards **120 coins**, saved to your account. The class panel opens from the
+**CLASS** button in the top-right corner (next to **MAP**) - it is a screen now, not a chest you
+walk to; the old chest prop was removed on 11 Dec. The button is hidden while a fight is running.
 
 - A roll costs **75 coins** and spins a left-to-right reel that lands on a class.
 - Odds are shown in the panel: Archer 42%, Mage 32%, Paladin 22%, Necromancer 1%, Soldier 3%.

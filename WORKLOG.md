@@ -792,3 +792,16 @@ feels empty. Plus the difficulty was a bit too hard.
   0.26 per room, enemy damage x0.85 via EnemyDamageMultiplier, melee cooldown 0.95 -> 1.1s,
   heal between rooms 300 -> 400.
 - Verified: 12/12 files parse, place rebuilt (323 KB).
+
+## 2026-12-11 - class chest is a screen now, not a prop
+
+- Decision: the class panel should be UI, not something you walk up to in the lobby.
+- Removed the physical chest (mesh, gold lock, glow, ProximityPrompt) and `World.buildChest`.
+  `World.build` no longer returns a `chestPrompt` and Game.server no longer hooks it.
+- New `ShopOpen` RemoteEvent: the client asks, the server decides. The server refuses during
+  `phase == "Fight"` with the same "sealed during a fight" toast the prompt used to give, so the
+  rule still lives server side and cannot be bypassed by editing the HUD.
+- HUD: a **CLASS** button sits left of **MAP** in the top-right, hidden while a fight is running,
+  and fires `ShopOpen`. Same panel, same roll/equip logic as before.
+- README updated (it used to say "walk up to the chest and press E").
+- Verified: 12/12 files parse, place rebuilt.

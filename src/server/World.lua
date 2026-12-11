@@ -449,62 +449,6 @@ local function buildSpawnPad(folder)
 	spawn.Parent = folder
 end
 
-local function buildChest(folder)
-	local base = newPart({
-		Name = "ChestBase",
-		Size = Vector3.new(4, 2.2, 3),
-		Position = Vector3.new(18, 1.5, 66),
-		Color = Color3.fromRGB(92, 64, 42),
-		Material = Enum.Material.Wood,
-	})
-	base.Parent = folder
-
-	local lid = newPart({
-		Name = "ChestLid",
-		Size = Vector3.new(4.2, 0.9, 3.2),
-		Position = Vector3.new(18, 3.05, 66),
-		Color = Color3.fromRGB(104, 72, 46),
-		Material = Enum.Material.Wood,
-	})
-	lid.Parent = folder
-
-	for _, offset in ipairs({ -0.9, 0.9 }) do
-		local band = newPart({
-			Name = "ChestBand",
-			Size = Vector3.new(0.25, 2.3, 3.15),
-			Position = Vector3.new(18 + offset, 1.65, 66),
-			Color = Color3.fromRGB(232, 190, 96),
-			Material = Enum.Material.Metal,
-		})
-		band.Parent = folder
-	end
-
-	local lock = newPart({
-		Name = "ChestLock",
-		Size = Vector3.new(0.9, 0.9, 0.3),
-		Position = Vector3.new(18, 2.3, 64.45),
-		Color = Color3.fromRGB(255, 215, 120),
-		Material = Enum.Material.Neon,
-		Transparency = 0.15,
-	})
-	lock.Parent = folder
-
-	local light = Instance.new("PointLight")
-	light.Color = Color3.fromRGB(255, 215, 120)
-	light.Range = 26
-	light.Brightness = 1.8
-	light.Parent = lock
-
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Open"
-	prompt.ObjectText = "Class Chest"
-	prompt.HoldDuration = 0
-	prompt.MaxActivationDistance = 9
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = base
-
-	return prompt
-end
 
 -- The Frozen Crypt's own furniture: icicles off the battlements, ice shards along the
 -- ground, drifts against the walls and frost crystals on the pillars.
@@ -848,11 +792,9 @@ function World.build(dungeonId)
 		buildCryptBones(arena)
 	end
 	buildProps(arena)
-	local chestPrompt = buildChest(arena)
 
 	return {
 		folder = arena,
-		chestPrompt = chestPrompt,
 		spawnCFrame = CFrame.new(Config.PlayerSpawn),
 	}
 end
