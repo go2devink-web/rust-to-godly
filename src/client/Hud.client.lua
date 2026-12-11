@@ -5,6 +5,7 @@ local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
+local SoundService = game:GetService("SoundService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -23,9 +24,61 @@ local BuySword = remotes:WaitForChild("BuySword")
 local ShopEquipRemote = remotes:WaitForChild("ShopEquip")
 local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
 local BuyPassRemote = remotes:WaitForChild("BuyPass")
+local SfxRemote = remotes:WaitForChild("Sfx")
 
 local GOLD = Color3.fromRGB(232, 190, 96)
 local PARCHMENT = Color3.fromRGB(236, 224, 196)
+
+-- Sound: the config maps an event name to an asset id plus volume/pitch. Bundled
+-- rbxasset:// sounds are used for the ones Roblox ships with, so this is audible before
+-- any upload. Drop a real id in Config.Sounds to replace one.
+local function playSfx(eventName, position)
+	local def = GameConfig.Sounds and GameConfig.Sounds[eventName]
+	if not def or not def.id or def.id == "" or GameConfig.SoundEnabled == false then
+		return
+	end
+	local sound = Instance.new("Sound")
+	sound.SoundId = def.id
+	sound.Volume = def.volume or 0.4
+	local pitch = def.pitch or 1
+	if def.jitter then
+		pitch = pitch + (math.random() - 0.5) * def.jitter
+	end
+	sound.PlaybackSpeed = math.max(0.2, pitch)
+
+	if position then
+		local part = Instance.new("Part")
+		part.Name = "SfxAnchor"
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.Transparency = 1
+		part.Size = Vector3.new(1, 1, 1)
+		part.CFrame = CFrame.new(position)
+		part.Parent = Workspace
+		sound.Parent = part
+		sound:Play()
+		sound.Ended:Connect(function()
+			part:Destroy()
+		end)
+		task.delay(5, function()
+			if part.Parent then
+				part:Destroy()
+			end
+		end)
+	else
+		sound.Parent = SoundService
+		sound:Play()
+		sound.Ended:Connect(function()
+			sound:Destroy()
+		end)
+	end
+end
+
+SfxRemote.OnClientEvent:Connect(function(eventName, position)
+	playSfx(eventName, position)
+end)
 local MUTED = Color3.fromRGB(176, 164, 148)
 local STONE = Color3.fromRGB(24, 21, 19)
 local RED = Color3.fromRGB(206, 62, 62)
@@ -625,6 +678,7 @@ corner(passTag, 5)
 stroke(passTag, Color3.fromRGB(255, 255, 255), 1)
 
 passButton.Activated:Connect(function()
+	playSfx("ui")
 	BuyPassRemote:FireServer("godly")
 end)
 
@@ -658,6 +712,7 @@ local function boostPill(text, yOffset, key)
 	gradient.Parent = pill
 
 	pill.Activated:Connect(function()
+		playSfx("ui")
 		BuyPassRemote:FireServer(key)
 	end)
 	return pill, gradient
@@ -996,6 +1051,7 @@ local function refreshDungeonPanel()
 end
 
 leftArrow.Activated:Connect(function()
+	playSfx("ui")
 	if dungeonIndex > 1 then
 		dungeonIndex = dungeonIndex - 1
 		refreshDungeonPanel()
@@ -1003,6 +1059,7 @@ leftArrow.Activated:Connect(function()
 end)
 
 rightArrow.Activated:Connect(function()
+	playSfx("ui")
 	if dungeonIndex < #GameConfig.Dungeons then
 		dungeonIndex = dungeonIndex + 1
 		refreshDungeonPanel()
@@ -1010,6 +1067,7 @@ rightArrow.Activated:Connect(function()
 end)
 
 enterButton.Activated:Connect(function()
+	playSfx("ui")
 	local dungeon = dungeonSelected()
 	if dungeon then
 		-- the server re-checks the unlock chain and answers with a toast if it refuses

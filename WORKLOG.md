@@ -722,3 +722,18 @@ oAttackUntil.
 - Verified: 12/12 files parse, no undefined identifiers, mocked at 2x in preview/map-icons.png
   before shipping.
 - Frame count: ~150 frames per icon, built once per dungeon switch, cached by dungeon id.
+
+## 2026-12-11 - sound system
+
+- New `Sfx` remote + `Config.Sounds` table: every gameplay event now has a named sound slot with
+  its own id, volume, pitch and pitch jitter.
+- Client plays it through a small `playSfx(event, position)` helper: positional events get a
+  temporary anchored part in the world so co-op players hear the hit where it happened, personal
+  events play on the local SoundService.
+- Wired: sword swing / rifle shot, enemy death, player hurt, Soldier reload, sword + armor
+  purchase, dungeon and pass button clicks, boss room start, victory, defeat.
+- Uses Roblox's bundled `rbxasset://sounds/...` files for the events they suit (death, coin,
+  reload, purchase, click, victory). Combat sounds are left silent on purpose rather than faked
+  with an unrelated ping; pasting a real id into Config.Sounds turns them on with no code change.
+- Verified: 12/12 files parse, no undefined identifiers, Sfx remote exists on both sides, place
+  rebuilt.

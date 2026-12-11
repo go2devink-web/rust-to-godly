@@ -256,6 +256,35 @@ an Atmosphere layer, Bloom, and a subtle ColorCorrection. That is why torches, n
 glowing swords throw light onto the stone. All of it is set up in World.lua (setupLighting)
 and the technology flag lives on the Lighting service in the place file.
 
+## Sound
+
+Roblox will only play audio that has been uploaded by someone, and since 2022 only audio whose
+owner has allowed it — so a place file cannot carry its own sounds. The game therefore ships with
+a small set of **bundled engine sounds** (`rbxasset://sounds/...`, files that already exist inside
+the Roblox client, no upload and no permission needed) and a table you can point at real ones.
+
+Every gameplay event already fires a named sound through `Config.Sounds`:
+
+| event | when |
+|-------|------|
+| `swing` | a sword swing or rifle shot |
+| `hit` | a hit lands |
+| `enemyDie` | an enemy dies |
+| `hurt` | the player takes damage |
+| `coin` | monster coins are awarded |
+| `reload` | the Soldier reloads |
+| `purchase` | a sword, armor or class is bought |
+| `ui` | a button is clicked |
+| `boss` | the boss room starts |
+| `victory` / `defeat` | run ends |
+
+To use a real sound: **Creator Store** → filter Audio → free → copy the asset id → paste it into
+that event's `id` in `Config.Sounds`. `volume`, `pitch` and `jitter` (random pitch spread) are
+per-event. `Config.SoundEnabled = false` mutes everything in one line.
+
+Currently audible from the bundled set: enemy deaths, coins, reloads, purchases, button clicks and
+victory. Sword hits, hurt and boss roars are deliberately left silent rather than faked with an
+unrelated ping — drop an id in and they start working with no code change.
 ## Tuning (all in one file)
 
 Everything worth changing lives in `src/shared/Config.lua` (or `ReplicatedStorage â†’ Config`):

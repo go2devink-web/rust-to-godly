@@ -472,6 +472,26 @@ Config.PlayerJumpPower = 52
 -- Soldier rifle: rounds per magazine, and how long a reload takes (seconds).
 Config.SoldierMagSize = 30
 Config.SoldierReloadTime = 1.7
+
+-- Sound effects. Roblox only plays audio that was uploaded (and, since 2022, only audio whose
+-- owner allowed it), so a place file cannot ship its own sounds. The rbxasset:// entries below
+-- are files that already live in the Roblox client, which is why they work with no upload.
+-- To use a real sound: Creator Store -> find a free effect -> copy its id -> paste it here.
+-- Leave id as "" to keep an event silent.
+Config.SoundEnabled = true
+Config.Sounds = {
+	swing     = { id = "", volume = 0.35, pitch = 1, jitter = 0.2 },
+	hit       = { id = "", volume = 0.30, pitch = 1, jitter = 0.25 },
+	enemyDie  = { id = "rbxasset://sounds/uuhhh.mp3", volume = 0.45, pitch = 1.12, jitter = 0.25 },
+	hurt      = { id = "", volume = 0.55, pitch = 1 },
+	coin      = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.35, pitch = 1.3 },
+	reload    = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.45, pitch = 0.55 },
+	purchase  = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.40, pitch = 0.9 },
+	ui        = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.22, pitch = 1.7 },
+	boss      = { id = "", volume = 0.9, pitch = 0.85 },
+	victory   = { id = "rbxasset://sounds/bass.wav", volume = 0.5, pitch = 1 },
+	defeat    = { id = "", volume = 0.8, pitch = 0.7 },
+}
 Config.PlayerDoubleJumpPower = 58
 Config.HealBetweenRooms = 300
 
@@ -1054,8 +1074,30 @@ local BuySword = makeRemote("BuySword")
 local BuyArmor = makeRemote("BuyArmor")
 local SelectDungeon = makeRemote("SelectDungeon")
 local BuyPass = makeRemote("BuyPass")
+local Sfx = makeRemote("Sfx")
 
-Fighters.init({ Flash = Flash, Toast = Toast })
+Fighters.init({ Flash = Flash, Toast = Toast, Sfx = Sfx })
+
+-- one place to fire a sound: everyone, one player, or a point in the world
+local function sfx(eventName, position, player)
+	if player then
+		if position then
+			Sfx:FireClient(player, eventName, position)
+		else
+			Sfx:FireClient(player, eventName)
+		end
+	elseif position then
+		Sfx:FireAllClients(eventName, position)
+	else
+		Sfx:FireAllClients(eventName)
+	end
+end
+
+local function playerPos(player)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return root and root.Position or nil
+end
 
 local rng = Random.new(9001)
 
@@ -1215,6 +1257,8 @@ local function startRoom()
 	end
 
 	if room >= Config.MaxRooms then
+		sfx("boss")
+		sfx("boss")
 		Toast:FireAllClients(Config.dungeon(currentDungeon).bossToast or "THE BOSS AWAKENS")
 	else
 		Toast:FireAllClients("ROOM " .. room .. " - FIGHT!")
@@ -1285,6 +1329,7 @@ Fighters.onDeath = function(player)
 		return
 	end
 	restartQueued = true
+	sfx("defeat", nil, player)
 	Toast:FireAllClients("YOU FELL - RESTARTING ROOM " .. room)
 	task.delay(2.5, function()
 		restartQueued = false
@@ -1299,6 +1344,8 @@ local function roomCleared()	if room >= Config.MaxRooms then
 		timeLeft = Config.EndTime
 		World.setBossMode(false)
 		Enemies.clear()
+		sfx("victory")
+		sfx("victory")
 		Toast:FireAllClients(Config.dungeon(currentDungeon).victoryToast or "VICTORY!")
 		for _, player in ipairs(Players:GetPlayers()) do
 			if PlayerData.markCleared(player, currentDungeon) then
@@ -1340,6 +1387,7 @@ local function finishUpgrades()
 end
 
 Enemies.onKill = function(enemy, killer)
+	sfx("enemyDie", enemy.deathPosition)
 	if killer then
 		local fighter = Fighters.get(killer)
 		if fighter then
@@ -1369,6 +1417,7 @@ Enemies.onKill = function(enemy, killer)
 end
 
 Enemies.onHitPlayer = function(player, amount, source)
+	sfx("hurt", nil, player)
 	Fighters.damage(player, amount, source)
 end
 
@@ -1471,12 +1520,14 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 	end
 
 	if action == "swing" then
+		sfx("swing", playerPos(player))
 		if fighter.classId == "Soldier" then
 			Fighters.rifle(player, dir)
 		elseif not isArcher and not isMage then
 			Fighters.swing(player, dir)
 		end
 	elseif action == "shoot" then
+		sfx("swing", playerPos(player))
 		if isArcher then
 			Fighters.shoot(player, dir, math.clamp(charge, 0, 1))
 		elseif isMage then
@@ -1665,6 +1716,7 @@ BuySword.OnServerEvent:Connect(function(player, tier)
 
 	fighter.scrap = fighter.scrap - price
 	Fighters.setTier(player, tier)
+	sfx("purchase", nil, player)
 	Toast:FireClient(player, Config.swordForTier(tier).name .. " bought!")
 end)
 
@@ -3707,6 +3759,9 @@ function Enemies.damage(enemy, amount, killer)
 		Enemies.registerCombo(killer)
 	end
 	if enemy.hp <= 0 then
+		if enemy.part then
+			enemy.deathPosition = enemy.part.Position
+		end
 		removeEnemy(enemy)
 		if Enemies.onKill then
 			Enemies.onKill(enemy, killer)
@@ -5004,6 +5059,7 @@ end
 function Fighters.init(remotes)
 	Fighters.flashRemote = remotes.Flash
 	Fighters.toastRemote = remotes.Toast
+	Fighters.sfxRemote = remotes.Sfx
 
 	-- combo hooks: enemies ask us for the damage multiplier, then report the hit back
 	Enemies.applyCombo = function(killer, amount)
@@ -6023,6 +6079,9 @@ function Fighters.reload(player)
 		return false
 	end
 	f.reloadEnds = os.clock() + (f.reloadTime or 1.7)
+	if Fighters.sfxRemote then
+		Fighters.sfxRemote:FireClient(player, "reload")
+	end
 	return true
 end
 
@@ -7622,6 +7681,7 @@ local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
+local SoundService = game:GetService("SoundService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -7640,9 +7700,61 @@ local BuySword = remotes:WaitForChild("BuySword")
 local ShopEquipRemote = remotes:WaitForChild("ShopEquip")
 local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
 local BuyPassRemote = remotes:WaitForChild("BuyPass")
+local SfxRemote = remotes:WaitForChild("Sfx")
 
 local GOLD = Color3.fromRGB(232, 190, 96)
 local PARCHMENT = Color3.fromRGB(236, 224, 196)
+
+-- Sound: the config maps an event name to an asset id plus volume/pitch. Bundled
+-- rbxasset:// sounds are used for the ones Roblox ships with, so this is audible before
+-- any upload. Drop a real id in Config.Sounds to replace one.
+local function playSfx(eventName, position)
+	local def = GameConfig.Sounds and GameConfig.Sounds[eventName]
+	if not def or not def.id or def.id == "" or GameConfig.SoundEnabled == false then
+		return
+	end
+	local sound = Instance.new("Sound")
+	sound.SoundId = def.id
+	sound.Volume = def.volume or 0.4
+	local pitch = def.pitch or 1
+	if def.jitter then
+		pitch = pitch + (math.random() - 0.5) * def.jitter
+	end
+	sound.PlaybackSpeed = math.max(0.2, pitch)
+
+	if position then
+		local part = Instance.new("Part")
+		part.Name = "SfxAnchor"
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.Transparency = 1
+		part.Size = Vector3.new(1, 1, 1)
+		part.CFrame = CFrame.new(position)
+		part.Parent = Workspace
+		sound.Parent = part
+		sound:Play()
+		sound.Ended:Connect(function()
+			part:Destroy()
+		end)
+		task.delay(5, function()
+			if part.Parent then
+				part:Destroy()
+			end
+		end)
+	else
+		sound.Parent = SoundService
+		sound:Play()
+		sound.Ended:Connect(function()
+			sound:Destroy()
+		end)
+	end
+end
+
+SfxRemote.OnClientEvent:Connect(function(eventName, position)
+	playSfx(eventName, position)
+end)
 local MUTED = Color3.fromRGB(176, 164, 148)
 local STONE = Color3.fromRGB(24, 21, 19)
 local RED = Color3.fromRGB(206, 62, 62)
@@ -8242,6 +8354,7 @@ corner(passTag, 5)
 stroke(passTag, Color3.fromRGB(255, 255, 255), 1)
 
 passButton.Activated:Connect(function()
+	playSfx("ui")
 	BuyPassRemote:FireServer("godly")
 end)
 
@@ -8275,6 +8388,7 @@ local function boostPill(text, yOffset, key)
 	gradient.Parent = pill
 
 	pill.Activated:Connect(function()
+		playSfx("ui")
 		BuyPassRemote:FireServer(key)
 	end)
 	return pill, gradient
@@ -8613,6 +8727,7 @@ local function refreshDungeonPanel()
 end
 
 leftArrow.Activated:Connect(function()
+	playSfx("ui")
 	if dungeonIndex > 1 then
 		dungeonIndex = dungeonIndex - 1
 		refreshDungeonPanel()
@@ -8620,6 +8735,7 @@ leftArrow.Activated:Connect(function()
 end)
 
 rightArrow.Activated:Connect(function()
+	playSfx("ui")
 	if dungeonIndex < #GameConfig.Dungeons then
 		dungeonIndex = dungeonIndex + 1
 		refreshDungeonPanel()
@@ -8627,6 +8743,7 @@ rightArrow.Activated:Connect(function()
 end)
 
 enterButton.Activated:Connect(function()
+	playSfx("ui")
 	local dungeon = dungeonSelected()
 	if dungeon then
 		-- the server re-checks the unlock chain and answers with a toast if it refuses

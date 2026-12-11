@@ -265,6 +265,26 @@ Config.PlayerJumpPower = 52
 -- Soldier rifle: rounds per magazine, and how long a reload takes (seconds).
 Config.SoldierMagSize = 30
 Config.SoldierReloadTime = 1.7
+
+-- Sound effects. Roblox only plays audio that was uploaded (and, since 2022, only audio whose
+-- owner allowed it), so a place file cannot ship its own sounds. The rbxasset:// entries below
+-- are files that already live in the Roblox client, which is why they work with no upload.
+-- To use a real sound: Creator Store -> find a free effect -> copy its id -> paste it here.
+-- Leave id as "" to keep an event silent.
+Config.SoundEnabled = true
+Config.Sounds = {
+	swing     = { id = "", volume = 0.35, pitch = 1, jitter = 0.2 },
+	hit       = { id = "", volume = 0.30, pitch = 1, jitter = 0.25 },
+	enemyDie  = { id = "rbxasset://sounds/uuhhh.mp3", volume = 0.45, pitch = 1.12, jitter = 0.25 },
+	hurt      = { id = "", volume = 0.55, pitch = 1 },
+	coin      = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.35, pitch = 1.3 },
+	reload    = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.45, pitch = 0.55 },
+	purchase  = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.40, pitch = 0.9 },
+	ui        = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.22, pitch = 1.7 },
+	boss      = { id = "", volume = 0.9, pitch = 0.85 },
+	victory   = { id = "rbxasset://sounds/bass.wav", volume = 0.5, pitch = 1 },
+	defeat    = { id = "", volume = 0.8, pitch = 0.7 },
+}
 Config.PlayerDoubleJumpPower = 58
 Config.HealBetweenRooms = 300
 

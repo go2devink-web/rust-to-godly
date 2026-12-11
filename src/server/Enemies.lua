@@ -1057,6 +1057,9 @@ function Enemies.damage(enemy, amount, killer)
 		Enemies.registerCombo(killer)
 	end
 	if enemy.hp <= 0 then
+		if enemy.part then
+			enemy.deathPosition = enemy.part.Position
+		end
 		removeEnemy(enemy)
 		if Enemies.onKill then
 			Enemies.onKill(enemy, killer)

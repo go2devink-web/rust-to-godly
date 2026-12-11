@@ -47,8 +47,30 @@ local BuySword = makeRemote("BuySword")
 local BuyArmor = makeRemote("BuyArmor")
 local SelectDungeon = makeRemote("SelectDungeon")
 local BuyPass = makeRemote("BuyPass")
+local Sfx = makeRemote("Sfx")
 
-Fighters.init({ Flash = Flash, Toast = Toast })
+Fighters.init({ Flash = Flash, Toast = Toast, Sfx = Sfx })
+
+-- one place to fire a sound: everyone, one player, or a point in the world
+local function sfx(eventName, position, player)
+	if player then
+		if position then
+			Sfx:FireClient(player, eventName, position)
+		else
+			Sfx:FireClient(player, eventName)
+		end
+	elseif position then
+		Sfx:FireAllClients(eventName, position)
+	else
+		Sfx:FireAllClients(eventName)
+	end
+end
+
+local function playerPos(player)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return root and root.Position or nil
+end
 
 local rng = Random.new(9001)
 
@@ -208,6 +230,8 @@ local function startRoom()
 	end
 
 	if room >= Config.MaxRooms then
+		sfx("boss")
+		sfx("boss")
 		Toast:FireAllClients(Config.dungeon(currentDungeon).bossToast or "THE BOSS AWAKENS")
 	else
 		Toast:FireAllClients("ROOM " .. room .. " - FIGHT!")
@@ -278,6 +302,7 @@ Fighters.onDeath = function(player)
 		return
 	end
 	restartQueued = true
+	sfx("defeat", nil, player)
 	Toast:FireAllClients("YOU FELL - RESTARTING ROOM " .. room)
 	task.delay(2.5, function()
 		restartQueued = false
@@ -292,6 +317,8 @@ local function roomCleared()	if room >= Config.MaxRooms then
 		timeLeft = Config.EndTime
 		World.setBossMode(false)
 		Enemies.clear()
+		sfx("victory")
+		sfx("victory")
 		Toast:FireAllClients(Config.dungeon(currentDungeon).victoryToast or "VICTORY!")
 		for _, player in ipairs(Players:GetPlayers()) do
 			if PlayerData.markCleared(player, currentDungeon) then
@@ -333,6 +360,7 @@ local function finishUpgrades()
 end
 
 Enemies.onKill = function(enemy, killer)
+	sfx("enemyDie", enemy.deathPosition)
 	if killer then
 		local fighter = Fighters.get(killer)
 		if fighter then
@@ -362,6 +390,7 @@ Enemies.onKill = function(enemy, killer)
 end
 
 Enemies.onHitPlayer = function(player, amount, source)
+	sfx("hurt", nil, player)
 	Fighters.damage(player, amount, source)
 end
 
@@ -464,12 +493,14 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 	end
 
 	if action == "swing" then
+		sfx("swing", playerPos(player))
 		if fighter.classId == "Soldier" then
 			Fighters.rifle(player, dir)
 		elseif not isArcher and not isMage then
 			Fighters.swing(player, dir)
 		end
 	elseif action == "shoot" then
+		sfx("swing", playerPos(player))
 		if isArcher then
 			Fighters.shoot(player, dir, math.clamp(charge, 0, 1))
 		elseif isMage then
@@ -658,6 +689,7 @@ BuySword.OnServerEvent:Connect(function(player, tier)
 
 	fighter.scrap = fighter.scrap - price
 	Fighters.setTier(player, tier)
+	sfx("purchase", nil, player)
 	Toast:FireClient(player, Config.swordForTier(tier).name .. " bought!")
 end)
 

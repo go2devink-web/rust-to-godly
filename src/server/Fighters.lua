@@ -97,6 +97,7 @@ end
 function Fighters.init(remotes)
 	Fighters.flashRemote = remotes.Flash
 	Fighters.toastRemote = remotes.Toast
+	Fighters.sfxRemote = remotes.Sfx
 
 	-- combo hooks: enemies ask us for the damage multiplier, then report the hit back
 	Enemies.applyCombo = function(killer, amount)
@@ -1116,6 +1117,9 @@ function Fighters.reload(player)
 		return false
 	end
 	f.reloadEnds = os.clock() + (f.reloadTime or 1.7)
+	if Fighters.sfxRemote then
+		Fighters.sfxRemote:FireClient(player, "reload")
+	end
 	return true
 end
 
