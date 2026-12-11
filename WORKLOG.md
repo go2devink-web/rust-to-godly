@@ -1130,3 +1130,13 @@ feels empty. Plus the difficulty was a bit too hard.
 - Mixed into the Underworld rooms 2+ at 10-14% so it appears often enough to matter but never
   floods a room.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt, preview rendered.
+
+## 2026-12-11 - the Chanter's skull is visible now
+
+- The mitre was a tall box that swallowed the head, and the face was two green dots on a blank cube.
+- Mitre lowered and narrowed (1.1 wide, 1.0 tall) so the skull shows under it, with the gold band
+  sitting on the brow instead of over the eyes.
+- Real skull detail: recessed dark sockets with green pupils inside, a nasal cavity, cheekbones,
+  a brow ridge, a jaw and five teeth.
+- Robe darkened slightly (206, 202, 194) so bone and vestment are two different creams.
+- Verified: 12/12 files parse, preview rendered, place rebuilt.

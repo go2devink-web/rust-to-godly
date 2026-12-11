@@ -4662,7 +4662,7 @@ local KINDS = {
 		healShare = 0.2, -- fraction of the target's max HP restored per cast
 		dress = function(body)
 			local attach = body.attach
-			local ROBE = Color3.fromRGB(226, 224, 216)
+			local ROBE = Color3.fromRGB(206, 202, 194)
 			local GOLD = Color3.fromRGB(232, 196, 100)
 			local SOUL = Color3.fromRGB(130, 255, 180)
 			-- bones under the vestments
@@ -4678,15 +4678,26 @@ local KINDS = {
 			attach(body.upperTorso, "PectoralGem", Vector3.new(0.26, 0.26, 0.14), Vector3.new(0, 0.55, -0.8), SOUL, Enum.Material.Neon)
 			attach(body.lowerTorso, "Skirt", Vector3.new(1.9, 2.1, 1.3), Vector3.new(0, -1.05, 0), ROBE, Enum.Material.Fabric)
 			attach(body.lowerTorso, "SkirtHem", Vector3.new(1.96, 0.2, 1.36), Vector3.new(0, -2.05, 0), GOLD, Enum.Material.Fabric)
-			-- mitre: a tall split hat, the classic priest silhouette
-			attach(body.head, "MitreBase", Vector3.new(1.5, 0.35, 1.5), Vector3.new(0, 0.82, 0), GOLD, Enum.Material.Fabric)
-			attach(body.head, "Mitre", Vector3.new(1.25, 1.5, 1.25), Vector3.new(0, 1.65, 0), ROBE, Enum.Material.Fabric)
-			attach(body.head, "MitreFinial", Vector3.new(0.28, 0.4, 0.28), Vector3.new(0, 2.55, 0), GOLD, Enum.Material.Metal)
-			attach(body.head, "MitreCross", Vector3.new(0.7, 0.16, 0.16), Vector3.new(0, 2.1, -0.64), GOLD, Enum.Material.Metal)
-			attach(body.head, "MitreCrossV", Vector3.new(0.16, 0.6, 0.16), Vector3.new(0, 2.1, -0.64), GOLD, Enum.Material.Metal)
-			attach(body.head, "Jaw", Vector3.new(0.95, 0.32, 0.7), Vector3.new(0, -0.62, -0.4), BONE, Enum.Material.Slate)
-			attach(body.head, "EyeL", Vector3.new(0.26, 0.22, 0.12), Vector3.new(-0.3, 0.1, -0.78), SOUL, Enum.Material.Neon)
-			attach(body.head, "EyeR", Vector3.new(0.26, 0.22, 0.12), Vector3.new(0.3, 0.1, -0.78), SOUL, Enum.Material.Neon)
+			-- mitre: lower and narrower, so the skull underneath stays visible
+			attach(body.head, "MitreBand", Vector3.new(1.55, 0.28, 1.55), Vector3.new(0, 0.8, 0), GOLD, Enum.Material.Fabric)
+			attach(body.head, "Mitre", Vector3.new(1.1, 1.0, 1.1), Vector3.new(0, 1.45, 0), ROBE, Enum.Material.Fabric)
+			attach(body.head, "MitreFinial", Vector3.new(0.26, 0.36, 0.26), Vector3.new(0, 2.05, 0), GOLD, Enum.Material.Metal)
+			attach(body.head, "MitreCross", Vector3.new(0.6, 0.15, 0.15), Vector3.new(0, 1.62, -0.6), GOLD, Enum.Material.Metal)
+			attach(body.head, "MitreCrossV", Vector3.new(0.15, 0.52, 0.15), Vector3.new(0, 1.62, -0.6), GOLD, Enum.Material.Metal)
+
+			-- an actual skull: recessed sockets, nasal cavity, cheekbones, teeth
+			local SOCKET = Color3.fromRGB(24, 22, 20)
+			for _, side in ipairs({ -1, 1 }) do
+				attach(body.head, "Socket", Vector3.new(0.44, 0.38, 0.14), Vector3.new(0.32 * side, 0.14, -0.75), SOCKET, Enum.Material.Slate)
+				attach(body.head, "Pupil", Vector3.new(0.18, 0.15, 0.1), Vector3.new(0.32 * side, 0.13, -0.84), SOUL, Enum.Material.Neon)
+				attach(body.head, "Cheek", Vector3.new(0.2, 0.34, 0.18), Vector3.new(0.52 * side, -0.28, -0.66), BONE_DARK, Enum.Material.Slate)
+			end
+			attach(body.head, "Nasal", Vector3.new(0.22, 0.3, 0.12), Vector3.new(0, -0.18, -0.78), SOCKET, Enum.Material.Slate)
+			attach(body.head, "Brow", Vector3.new(1.2, 0.12, 0.16), Vector3.new(0, 0.45, -0.76), BONE_DARK, Enum.Material.Slate)
+			attach(body.head, "Jaw", Vector3.new(0.95, 0.3, 0.7), Vector3.new(0, -0.72, -0.35), BONE, Enum.Material.Slate)
+			for i = 1, 5 do
+				attach(body.head, "Tooth", Vector3.new(0.15, 0.22, 0.12), Vector3.new(-0.34 + (i - 1) * 0.17, -0.66, -0.72), Color3.fromRGB(240, 238, 228), Enum.Material.Slate)
+			end
 			-- staff with a soul orb
 			local haft = attach(body.handR, "StaffHaft", Vector3.new(0.24, 5.6, 0.24), Vector3.new(0, -1.2, -0.2), Color3.fromRGB(96, 74, 52), Enum.Material.Wood)
 			local orb = attach(haft, "StaffOrb", Vector3.new(0.9, 0.9, 0.9), Vector3.new(0, 3.0, 0), SOUL, Enum.Material.Neon)
