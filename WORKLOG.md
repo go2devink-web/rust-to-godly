@@ -1284,3 +1284,18 @@ update sits above the specials - check-globals caught it.
   45ms so a spin through a pack does not machine-gun.
 - README: new Combat depth section.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt (499 KB).
+
+## 2026-12-11 - sword shake fixed, arms actually swing
+
+- **Shake**: `Swords.update` rebuilt the sword weld every frame from `hand.CFrame`, and the client
+  animates that hand a frame ahead of the server - so the blade jittered whenever you moved. The
+  rebuild loop is gone; the weld is set once on equip, with a single re-aim 0.45s later (after the
+  arm animation settles) so the blade still sits right in the fist.
+- **Arm swing**: Roblox's default `Animate` script owns the joints, so any server-side arm
+  movement was overwritten every frame. `Fighters` now takes the rig over per character: disable
+  Animate, destroy the Animator, and drive shoulders/hips procedurally - walk swing scaled by speed,
+  idle sway at rest, and a real overhead arm arc for the duration of each swing (synced to
+  `Config.SwingDuration`). The sword follows the hand, so the blade and the arm move together.
+- Trade-off, stated plainly: the character no longer uses Roblox's default walk/idle animations, it
+  uses ours. It matches the game's blocky enemies, but it is a different look.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.

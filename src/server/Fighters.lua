@@ -1,4 +1,5 @@
 -- One "fighter" per player: stats, sword, swing, dash, spin, slam, rally.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -14,6 +15,8 @@ local Shots = require(script.Parent.Shots)
 local Fighters = {}
 
 local fighters = {}
+-- character -> procedural rig state (see the animation block further down)
+local playerRigs = {}
 -- Forward declaration: grantGodly (below) needs this, but the body lives further
 -- down next to setClass where the stats are worked out.
 local maxHpFor
@@ -600,6 +603,13 @@ function Fighters.swing(player, dir)
 	local root = getRoot(player)
 	if not humanoid or humanoid.Health <= 0 or not root then
 		return
+	end
+
+	-- start the arm animation that matches the sword swing
+	local rig = playerRigs[character]
+	if rig then
+		rig.attackDuration = Config.SwingDuration or 0.22
+		rig.attackUntil = os.clock() + rig.attackDuration
 	end
 
 	local sword = Fighters.swordFor(player)
@@ -1992,8 +2002,103 @@ function Fighters.resetAll()
 	end
 end
 
+-- ---------------------------- player animation ----------------------------
+-- Roblox's default Animate script owns the joints, so a server-side arm swing gets
+-- overwritten every frame. We take the rig over and drive it procedurally: walk,
+-- idle sway and a real overhead swing that moves the arm with the sword.
+local function rigFor(character)
+	local existing = playerRigs[character]
+	if existing then
+		return existing
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	if not humanoid or not torso then
+		return nil
+	end
+
+	local animate = character:FindFirstChild("Animate")
+	if animate and animate:IsA("BaseScript") then
+		animate.Disabled = true
+	end
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	if animator then
+		-- destroying it is the only reliable way to stop the default idle, which
+		-- would otherwise keep writing over the arm every frame
+		animator:Destroy()
+	end
+
+	local rig = {
+		humanoid = humanoid,
+		root = character:FindFirstChild("HumanoidRootPart"),
+		phase = math.random() * 6,
+		rest = {},
+	}
+	local joints = {
+		rs = torso:FindFirstChild("RightShoulder"),
+		ls = torso:FindFirstChild("LeftShoulder"),
+		rh = torso:FindFirstChild("RightHip"),
+		lh = torso:FindFirstChild("LeftHip"),
+	}
+	for key, joint in pairs(joints) do
+		rig[key] = joint
+		rig.rest[key] = joint and joint.C0
+	end
+	playerRigs[character] = rig
+	return rig
+end
+
+local function animatePlayerRig(character, dt)
+	local rig = rigFor(character)
+	if not rig or not rig.root or not rig.humanoid or rig.humanoid.Health <= 0 then
+		return
+	end
+
+	local velocity = rig.root.AssemblyLinearVelocity
+	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+	local moving = speed > 2
+	rig.phase = rig.phase + dt * (moving and math.clamp(speed * 0.45, 4, 15) or 1.6)
+	local swing = math.sin(rig.phase)
+	local factor = moving and 1 or 0.06
+	local armSwing = swing * 0.55 * factor
+	local now = os.clock()
+
+	if rig.attackUntil and now < rig.attackUntil then
+		local duration = rig.attackDuration or 0.22
+		local t = math.clamp(1 - (rig.attackUntil - now) / duration, 0, 1)
+		local arc = math.sin(t * math.pi)
+		if rig.rs then
+			rig.rs.C0 = rig.rest.rs * CFrame.Angles(-2.3 * arc, 0, -0.55 * arc)
+		end
+		if rig.ls then
+			rig.ls.C0 = rig.rest.ls * CFrame.Angles(-0.5 * arc, 0, 0.2 * arc)
+		end
+	else
+		if rig.rs then
+			rig.rs.C0 = rig.rest.rs * CFrame.Angles(-armSwing, 0, 0)
+		end
+		if rig.ls then
+			rig.ls.C0 = rig.rest.ls * CFrame.Angles(armSwing, 0, 0)
+		end
+	end
+
+	if rig.rh then
+		rig.rh.C0 = rig.rest.rh * CFrame.Angles(swing * 0.6 * factor, 0, 0)
+	end
+	if rig.lh then
+		rig.lh.C0 = rig.rest.lh * CFrame.Angles(-swing * 0.6 * factor, 0, 0)
+	end
+end
+
 function Fighters.update(dt)
 	local now = os.clock()
+	for _, player in ipairs(Players:GetPlayers()) do
+		local character = player.Character
+		if character then
+			animatePlayerRig(character, dt)
+		end
+	end
+
 	for player, f in pairs(fighters) do
 		local root = getRoot(player)
 		if root and root.Position.Y < -80 then

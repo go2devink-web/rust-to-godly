@@ -394,6 +394,16 @@ function Swords.equipGreatsword(character, tier)
 	motor.C1 = CFrame.new()
 	motor.Parent = mount
 
+	-- The arm animation loads a moment after the character spawns. Re-aim the weld
+	-- once, after it settles, instead of every frame (which shook the blade).
+	if hand then
+		task.delay(0.45, function()
+			if hand.Parent and motor.Parent then
+				motor.C0 = hand.CFrame:Inverse() * heldBase(character, hand, spec.hold)
+			end
+		end)
+	end
+
 	return model
 end
 function Swords.equipAngelicArmor(character)
@@ -788,6 +798,16 @@ function Swords.equip(character, tier)
 	motor.C1 = CFrame.new()
 	motor.Parent = mount
 
+	-- The arm animation loads a moment after the character spawns. Re-aim the weld
+	-- once, after it settles, instead of every frame (which shook the blade).
+	if hand then
+		task.delay(0.45, function()
+			if hand.Parent and motor.Parent then
+				motor.C0 = hand.CFrame:Inverse() * heldBase(character, hand, spec.hold)
+			end
+		end)
+	end
+
 	return model
 end
 -- Re-point the sword forward. Cheap safety net after a respawn.
@@ -831,21 +851,9 @@ function Swords.swing(character, swingDuration, style)
 end
 
 function Swords.update(dt)
-	-- Keep the carried sword upright in the fist. Rebuilt from the hand's live
-	-- position instead of baked in at equip time, so arm animation cannot leave it
-	-- pointing sideways, and so the old torso weld cannot creep back.
-	for character, entry in pairs(holds) do
-		local hand = entry.hand
-		if not character.Parent or not hand.Parent then
-			holds[character] = nil
-		elseif not swings[hand] then
-			local motor = hand:FindFirstChild("SwordMotor")
-			if motor then
-				motor.C0 = hand.CFrame:Inverse() * heldBase(character, hand, entry.hold)
-			end
-		end
-	end
-
+	-- The sword's weld is set once when equipped (and re-set on tier change).
+	-- Rebuilding it every frame from the hand's CFrame shook the blade, because the
+	-- client animates the arm a frame ahead of the server.
 	for mount, state in pairs(swings) do
 		if not mount.Parent or not state.motor.Parent then
 			swings[mount] = nil
