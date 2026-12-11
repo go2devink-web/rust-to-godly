@@ -22,6 +22,7 @@ Enemies.onKill = nil
 Enemies.onHitPlayer = nil
 Enemies.onBossSummon = nil
 Enemies.onWardenAlert = nil
+Enemies.onHit = nil
 
 local GOBLIN = Color3.fromRGB(112, 190, 108)
 local GOBLIN_DARK = Color3.fromRGB(84, 150, 82)
@@ -1581,6 +1582,9 @@ function Enemies.damage(enemy, amount, killer)
 	enemy.hp = enemy.hp - amount
 	-- A short flinch: the body leans away from the hit for a fifth of a second.
 	enemy.hitAnim = 0.22
+	if Enemies.onHit then
+		Enemies.onHit(enemy, killer)
+	end
 	if enemy.fill then
 		enemy.fill.Size = UDim2.fromScale(math.clamp(enemy.hp / enemy.maxHp, 0, 1), 1)
 	end

@@ -536,9 +536,11 @@ are eaten by walls. Melee reach also dropped by 1 stud on every enemy.
 
 **Known limits:**
 
-- Combat sound effects are silent on purpose: Roblox only plays uploaded audio, and the four combat
-  slots (`swing`, `hit`, `hurt`, `boss`) need real IDs. Enemy death, coins, reload, purchase, UI,
-  victory and the theme music all work today using sounds bundled inside the Roblox client.
+- **Combat audio is bundled, not uploaded.** `swing` and `hit` use Roblox's own classic sword
+  sounds (`rbxasset://sounds/swordslash.wav` and `swordlunge.wav`), which ship inside the client, so
+  they need no upload or permission. Swapping in your own recorded sounds is just pasting an id into
+  `Config.Sounds`. If a client ever drops one of those files the slot simply plays nothing - it does
+  not error.
 - Enemy and sword models are built from parts, not meshes. Enemies are full R15-style humanoid rigs
   (torso, arms, legs, hands, feet, Motor6D joints) with a procedural walk cycle, so mesh swaps or
   Roblox's own animations can be layered on later.

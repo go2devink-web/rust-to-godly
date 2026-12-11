@@ -1178,3 +1178,15 @@ feels empty. Plus the difficulty was a bit too hard.
   states, rebuilt from the state payload (`state.titles` with id, name, unlocked) so the client
   never has to know the rules.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+
+## 2026-12-11 - combat sounds are on
+
+- Filled the four empty slots with Roblox's own bundled audio: `swordslash.wav` for swing,
+  `swordlunge.wav` for a landed hit, `uuhhh.mp3` pitched up for taking damage, and `bass.wav`
+  at 0.42 pitch for the boss room. They ship inside the client, so no upload or permission needed -
+  and if a client ever lacks one, the slot plays silence instead of erroring.
+- `hit` was never fired before: added `Enemies.onHit` (called from `Enemies.damage`) and wired
+  it in Game.server to `sfx("hit", position)`, throttled to one sound per 45ms so a spin through a
+  pack does not turn into a machine gun.
+- README sound table and the "known limits" note updated - combat audio is no longer silent.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.

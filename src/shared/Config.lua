@@ -443,17 +443,20 @@ Config.SoldierReloadTime = 1.7
 Config.SecretCode = "K33P-0F-TH3-D34D"
 Config.SoundEnabled = true
 Config.Sounds = {
-	swing     = { id = "", volume = 0.35, pitch = 1, jitter = 0.2 },
-	hit       = { id = "", volume = 0.30, pitch = 1, jitter = 0.25 },
+	-- The swing/hit/hurt sounds below are Roblox's own bundled sword sounds
+	-- (the ones the classic Sword tool used). They ship inside the client, so they
+	-- need no upload and no permission - which is why combat can make noise today.
+	swing     = { id = "rbxasset://sounds/swordslash.wav", volume = 0.42, pitch = 1, jitter = 0.18 },
+	hit       = { id = "rbxasset://sounds/swordlunge.wav", volume = 0.5, pitch = 1.05, jitter = 0.22 },
 	enemyDie  = { id = "rbxasset://sounds/uuhhh.mp3", volume = 0.45, pitch = 1.12, jitter = 0.25 },
-	hurt      = { id = "", volume = 0.55, pitch = 1 },
+	hurt      = { id = "rbxasset://sounds/uuhhh.mp3", volume = 0.6, pitch = 1.28, jitter = 0.1 },
 	coin      = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.35, pitch = 1.3 },
 	reload    = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.45, pitch = 0.55 },
 	purchase  = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.40, pitch = 0.9 },
 	ui        = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.22, pitch = 1.7 },
-	boss      = { id = "", volume = 0.9, pitch = 0.85 },
+	boss      = { id = "rbxasset://sounds/bass.wav", volume = 1, pitch = 0.42, jitter = 0.02 },
 	victory   = { id = "rbxasset://sounds/bass.wav", volume = 0.5, pitch = 1 },
-	defeat    = { id = "", volume = 0.8, pitch = 0.7 },
+	defeat    = { id = "rbxasset://sounds/bass.wav", volume = 0.85, pitch = 0.35 },
 }
 
 -- Theme music. There is no bundled music track in the Roblox client, but there IS a short bass

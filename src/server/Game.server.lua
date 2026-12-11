@@ -664,6 +664,20 @@ local function finishUpgrades()
 	startRoom()
 end
 
+-- Every landed hit makes a noise: sword on bone, axe on plate.
+local lastHitSound = 0
+Enemies.onHit = function(enemy, killer)
+	if not killer or not enemy.part then
+		return
+	end
+	local now = os.clock()
+	if now - lastHitSound < 0.045 then
+		return
+	end
+	lastHitSound = now
+	sfx("hit", enemy.part.Position)
+end
+
 Enemies.onKill = function(enemy, killer)
 	sfx("enemyDie", enemy.deathPosition)
 	if killer then
