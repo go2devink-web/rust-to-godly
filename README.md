@@ -486,6 +486,7 @@ tools/check-globals.js     <- finds identifiers that do not exist (the bug class
 tools/preview-enemies.js   <- renders preview/enemies-*.png from the real part data
 tools/preview-sword.js     <- renders a character holding the sword (grip placement check)
 tools/preview-hound.js     <- renders the three-headed Hell Hound (quadruped)
+tools/preview-roster.js    <- labelled roster of a dungeon's enemies (preview/crypt-roster.png)
 preview/enemies-1..4.png   <- front and side view of every enemy (two per image)
 ```
 
