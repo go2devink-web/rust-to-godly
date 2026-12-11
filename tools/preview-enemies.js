@@ -563,6 +563,7 @@ const groups = [
   ["GoblinBrute", "Skeleton"],
   ["Knight", "Archer"],
   ["Boss", "BoneLord"],
+  ["FrostWraith"],
 ];
 const VIEW_FRONT = vec(0.62, 0.3, -0.78);
 const VIEW_SIDE = vec(-0.95, 0.2, -0.3);

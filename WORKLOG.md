@@ -581,3 +581,28 @@ oAttackUntil.
 - The shake, shine and BEST VALUE tag still only run while the bundle is unowned.
 - Removed the old start/stop shake machinery: a single passOwned flag gates it now, which is
   fewer states to get wrong.
+
+## 2026-12-11 - the Frozen Crypt is a real dungeon
+
+- Finished the half-started theme work: `World.build(dungeonId)` now applies the dungeon's
+  palette and lighting before building, so the same arena code produces two different places.
+- Keep: warm stone, green courtyard, red gate glow, dusk. Crypt: blue marble walls, ice floor
+  (Material.Ice), night sky, cyan gate glow, heavier haze, colder colour correction, and a
+  separate boss-mode fog/ambient so the boss room darkens to deep blue instead of red.
+- New ice dressing for the crypt, built only when `theme.ice` is set: 26 icicles hanging off the
+  battlement tops, seven clusters of glowing ice shards (each with a point light), and snow
+  drifts along the walls.
+- Enemy rosters moved into Config: `Config.DungeonMix` holds one function per dungeon, so room
+  composition is data rather than an if-chain in Game.server. The crypt fields frost wraiths,
+  frozen knights, archers and skeletons - no goblins.
+- New enemy `FrostWraith`: hooded ice mage, 72 HP, fires slow frost bolts (blue, thicker and
+  33% slower than arrows) instead of arrows. Ranged enemies can now declare `boltColor`.
+- Boss is per dungeon: The Keep spawns the Castle Ogre, the Frozen Crypt spawns the **Bone Lord**
+  (2,400 HP, appears at room 10), with its own boss toast and guard-summon line. The HUD boss bar
+  reads the name from the server instead of a hardcoded "CASTLE OGRE".
+- Switching dungeon in the MAP panel now rebuilds the arena and re-hooks the class chest, and is
+  refused mid-run ("Finish the run before changing dungeon") because the room layout is shared.
+- Fixed the wraith's shoulder shards rendering as antennae above the hood, and gave it robe
+  coloured arms instead of bare ice skin.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt, enemy preview sheet 5
+  added for the wraith.

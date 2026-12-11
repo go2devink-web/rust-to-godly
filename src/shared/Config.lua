@@ -2,12 +2,201 @@
 -- Change a number, press Play again, and the game plays differently.
 local Config = {}
 
--- Dungeons. Only the keep is open today; the selector in the HUD is wired for future ones.
+-- Dungeons. Each one carries its own look (theme), enemy mix and boss.
+-- Add another entry here and the MAP panel picks it up automatically.
 Config.Dungeons = {
-	{ id = "keep", name = "The Keep", desc = "Ten rooms, ending with the Castle Ogre." },
-	{ id = "crypt", name = "Frozen Crypt", desc = "Beat The Keep to unlock. Coming later.", requires = "keep" },
+	{
+		id = "keep",
+		name = "The Keep",
+		desc = "Ten rooms, ending with the Castle Ogre.",
+		bossKind = "Boss",
+		bossName = "CASTLE OGRE",
+		bossToast = "THE CASTLE OGRE AWAKENS",
+		bossGuardToast = "THE OGRE SUMMONS ITS GUARD",
+		victoryToast = "THE KEEP IS CLEARED - VICTORY!",
+		theme = {
+			stone = Color3.fromRGB(108, 104, 96),
+			stoneDark = Color3.fromRGB(62, 59, 55),
+			stoneLight = Color3.fromRGB(140, 135, 125),
+			fire = Color3.fromRGB(255, 150, 60),
+			accent = Color3.fromRGB(232, 190, 96),
+			floor = Color3.fromRGB(92, 88, 82),
+			seam = Color3.fromRGB(62, 59, 55),
+			roof = Color3.fromRGB(92, 52, 58),
+			gateGlow = Color3.fromRGB(255, 90, 90),
+			spawnPad = Color3.fromRGB(196, 168, 110),
+			floorMaterial = Enum.Material.Slate,
+			wallMaterial = Enum.Material.Brick,
+			ambient = Color3.fromRGB(70, 62, 66),
+			outdoorAmbient = Color3.fromRGB(86, 76, 84),
+			brightness = 2,
+			clockTime = 17.4,
+			fogColor = Color3.fromRGB(70, 58, 62),
+			bossFog = Color3.fromRGB(70, 30, 34),
+			bossAmbient = Color3.fromRGB(80, 50, 50),
+			fogStart = 180,
+			fogEnd = 620,
+			atmosphereDensity = 0.32,
+			atmosphereColor = Color3.fromRGB(199, 190, 178),
+			atmosphereDecay = Color3.fromRGB(104, 110, 124),
+			haze = 1.4,
+			bloom = 0.75,
+			tint = Color3.fromRGB(255, 246, 232),
+		},
+	},
+	{
+		id = "crypt",
+		name = "Frozen Crypt",
+		desc = "Ten frozen rooms, ending with the Bone Lord.",
+		requires = "keep",
+		bossKind = "BoneLord",
+		bossName = "THE BONE LORD",
+		bossToast = "THE BONE LORD RISES FROM THE ICE",
+		bossGuardToast = "THE BONE LORD RAISES ITS GUARD",
+		victoryToast = "THE CRYPT IS CLEARED - VICTORY!",
+		theme = {
+			ice = true,
+			stone = Color3.fromRGB(78, 88, 108),
+			stoneDark = Color3.fromRGB(40, 48, 64),
+			stoneLight = Color3.fromRGB(148, 166, 192),
+			fire = Color3.fromRGB(140, 220, 255),
+			accent = Color3.fromRGB(190, 230, 255),
+			floor = Color3.fromRGB(52, 62, 80),
+			seam = Color3.fromRGB(32, 38, 52),
+			roof = Color3.fromRGB(58, 70, 96),
+			gateGlow = Color3.fromRGB(120, 200, 255),
+			spawnPad = Color3.fromRGB(150, 190, 220),
+			floorMaterial = Enum.Material.Ice,
+			wallMaterial = Enum.Material.Marble,
+			ambient = Color3.fromRGB(40, 52, 74),
+			outdoorAmbient = Color3.fromRGB(54, 68, 92),
+			brightness = 1.4,
+			clockTime = 0.6,
+			fogColor = Color3.fromRGB(26, 36, 54),
+			bossFog = Color3.fromRGB(14, 24, 44),
+			bossAmbient = Color3.fromRGB(28, 44, 70),
+			fogStart = 120,
+			fogEnd = 420,
+			atmosphereDensity = 0.55,
+			atmosphereColor = Color3.fromRGB(176, 198, 222),
+			atmosphereDecay = Color3.fromRGB(70, 86, 110),
+			haze = 2,
+			bloom = 0.9,
+			tint = Color3.fromRGB(226, 238, 255),
+		},
+	},
 }
 Config.DefaultDungeon = "keep"
+
+function Config.dungeon(id)
+	for _, dungeon in ipairs(Config.Dungeons) do
+		if dungeon.id == (id or Config.DefaultDungeon) then
+			return dungeon
+		end
+	end
+	return Config.Dungeons[1]
+end
+
+-- Enemy mix per dungeon: room number + a random roll from 0 to 1 in, an enemy kind out.
+local function keepMix(roomNumber, roll)
+	if roomNumber <= 1 then
+		return "Goblin"
+	end
+	if roomNumber == 2 then
+		if roll < 0.22 then
+			return "GoblinWarrior"
+		end
+		if roll < 0.5 then
+			return "Skeleton"
+		end
+		return "Goblin"
+	end
+	if roomNumber == 3 then
+		if roll < 0.16 then
+			return "GoblinBrute"
+		end
+		if roll < 0.38 then
+			return "GoblinWarrior"
+		end
+		if roll < 0.6 then
+			return "Skeleton"
+		end
+		if roll < 0.76 then
+			return "Archer"
+		end
+		return "Goblin"
+	end
+	if roll < 0.16 then
+		return "GoblinBrute"
+	end
+	if roll < 0.32 then
+		return "Knight"
+	end
+	if roll < 0.52 then
+		return "GoblinWarrior"
+	end
+	if roll < 0.74 then
+		return "Skeleton"
+	end
+	if roll < 0.88 then
+		return "Archer"
+	end
+	return "Goblin"
+end
+
+local function cryptMix(roomNumber, roll)
+	if roomNumber <= 1 then
+		if roll < 0.45 then
+			return "FrostWraith"
+		end
+		return "Skeleton"
+	end
+	if roomNumber == 2 then
+		if roll < 0.4 then
+			return "Skeleton"
+		end
+		if roll < 0.62 then
+			return "Knight"
+		end
+		return "FrostWraith"
+	end
+	if roomNumber == 3 then
+		if roll < 0.28 then
+			return "FrostWraith"
+		end
+		if roll < 0.48 then
+			return "Archer"
+		end
+		if roll < 0.72 then
+			return "Knight"
+		end
+		return "Skeleton"
+	end
+	if roll < 0.12 then
+		return "GoblinBrute"
+	end
+	if roll < 0.34 then
+		return "Knight"
+	end
+	if roll < 0.58 then
+		return "FrostWraith"
+	end
+	if roll < 0.78 then
+		return "Archer"
+	end
+	return "Skeleton"
+end
+
+Config.DungeonMix = {
+	keep = keepMix,
+	crypt = cryptMix,
+}
+
+-- Returns the enemy kind a dungeon sends for a given room and roll.
+function Config.enemyKind(dungeonId, roomNumber, roll)
+	local mix = Config.DungeonMix[dungeonId] or keepMix
+	return mix(roomNumber, roll)
+end
 
 Config.MaxRooms = 10
 Config.LobbyTime = 9
@@ -15,8 +204,11 @@ Config.UpgradeTime = 18
 Config.EndTime = 9
 Config.ReviveTime = 4
 
--- Put the id of your "Godly Sword" game pass here (README explains how to make one).
+-- Put the id of your "Godly Bundle" game pass here (README explains how to make one).
+-- While the id is 0 the in-game GODLY button explains that the pass is not published yet.
 Config.GodlyGamePassID = 0
+Config.GodlyPassName = "Godly Bundle"
+Config.GodlyPassPrice = 300 -- Robux. Recorded here for the button label; Roblox charges the real price.
 
 -- Game-pass class: Angelic. 0 = pass not created yet. While the id is 0 and the
 -- testing flag below is true, every player gets the class so it can be tried.
@@ -27,6 +219,18 @@ Config.GamePassClassFreeForTesting = true
 -- Testing switch: set this to true to hand the Godly Sword to everyone (before you
 -- have a game pass id), or leave false to keep it exclusive to pass owners.
 Config.GodlyFreeForTesting = false
+
+-- Two smaller boosts sold next to the Godly Bundle. Same rules: create the pass on
+-- Roblox, paste its id here, and it works. 0 means "not on sale yet".
+Config.CoinPassID = 0
+Config.CoinPassName = "2x Money"
+Config.CoinPassPrice = 150
+Config.CoinPassFreeForTesting = false
+
+Config.DamagePassID = 0
+Config.DamagePassName = "2x Damage"
+Config.DamagePassPrice = 200
+Config.DamagePassFreeForTesting = false
 
 -- player
 Config.PlayerMaxHP = 500 -- base health before armor and class bonuses

@@ -17,7 +17,7 @@ local Classes = require(ReplicatedStorage:WaitForChild("Classes"))
 
 Players.CharacterAutoLoads = false
 
-local arena = World.build()
+local arena = World.build(Config.DefaultDungeon)
 Enemies.init(workspace)
 Shots.init(workspace)
 Servants.init(workspace)
@@ -64,55 +64,15 @@ local upgradePicked = {}
 local actionLog = {}
 
 local function pickKind(roomNumber, roll)
-	if roomNumber <= 1 then
-		return "Goblin"
-	end
-	if roomNumber == 2 then
-		if roll < 0.22 then
-			return "GoblinWarrior"
-		end
-		if roll < 0.5 then
-			return "Skeleton"
-		end
-		return "Goblin"
-	end
-	if roomNumber == 3 then
-		if roll < 0.16 then
-			return "GoblinBrute"
-		end
-		if roll < 0.38 then
-			return "GoblinWarrior"
-		end
-		if roll < 0.6 then
-			return "Skeleton"
-		end
-		if roll < 0.76 then
-			return "Archer"
-		end
-		return "Goblin"
-	end
-	if roll < 0.16 then
-		return "GoblinBrute"
-	end
-	if roll < 0.32 then
-		return "Knight"
-	end
-	if roll < 0.52 then
-		return "GoblinWarrior"
-	end
-	if roll < 0.74 then
-		return "Skeleton"
-	end
-	if roll < 0.88 then
-		return "Archer"
-	end
-	return "Goblin"
+	-- the dungeon owns the roster: see Config.DungeonMix
+	return Config.enemyKind(currentDungeon, roomNumber, roll)
 end
 
 local function buildQueue(roomNumber)
 	local list = {}
 	if roomNumber >= Config.MaxRooms then
-		list[#list + 1] = { kind = "Boss", delay = 2.5 }
+		local dungeon = Config.dungeon(currentDungeon)
+		list[#list + 1] = { kind = dungeon.bossKind or "Boss", delay = 2.5 }
 		return list
 	end
 	local count = Config.roomEnemyCount(roomNumber)
@@ -166,6 +126,7 @@ local function stateFor(player)
 		cool = Fighters.cooldowns(player),
 		bossHP = boss and boss.hp or 0,
 		bossMax = boss and boss.maxHp or 0,
+		bossName = Config.dungeon(currentDungeon).bossName or "BOSS",
 		upgrades = upgradeList,
 		classId = fighter and fighter.classId or "Knight",
 		scrap = fighter and (fighter.scrap or 0) or 0,
@@ -244,7 +205,7 @@ local function startRoom()
 	end
 
 	if room >= Config.MaxRooms then
-		Toast:FireAllClients("THE CASTLE OGRE AWAKENS")
+		Toast:FireAllClients(Config.dungeon(currentDungeon).bossToast or "THE BOSS AWAKENS")
 	else
 		Toast:FireAllClients("ROOM " .. room .. " - FIGHT!")
 	end
@@ -328,7 +289,7 @@ local function roomCleared()	if room >= Config.MaxRooms then
 		timeLeft = Config.EndTime
 		World.setBossMode(false)
 		Enemies.clear()
-		Toast:FireAllClients("THE KEEP IS CLEARED - VICTORY!")
+		Toast:FireAllClients(Config.dungeon(currentDungeon).victoryToast or "VICTORY!")
 		for _, player in ipairs(Players:GetPlayers()) do
 			if PlayerData.markCleared(player, currentDungeon) then
 				PlayerData.save(player)
@@ -402,7 +363,7 @@ Enemies.onHitPlayer = function(player, amount, source)
 end
 
 Enemies.onBossSummon = function()
-	Toast:FireAllClients("THE OGRE SUMMONS ITS GUARD")
+	Toast:FireAllClients(Config.dungeon(currentDungeon).bossGuardToast or "THE BOSS SUMMONS ITS GUARD")
 end
 
 local function joinPlayer(player)	PlayerData.load(player)
@@ -595,11 +556,15 @@ local function shopPayload(player)
 	}
 end
 
-if arena.chestPrompt then
-	arena.chestPrompt.Triggered:Connect(function(player)
-		ShopState:FireClient(player, shopPayload(player))
-	end)
+local function hookChestPrompt()
+	if arena.chestPrompt then
+		arena.chestPrompt.Triggered:Connect(function(player)
+			ShopState:FireClient(player, shopPayload(player))
+		end)
+	end
 end
+
+hookChestPrompt()
 
 ShopRoll.OnServerEvent:Connect(function(player)
 	local data = PlayerData.get(player)
@@ -828,7 +793,16 @@ SelectDungeon.OnServerEvent:Connect(function(player, id)
 				Toast:FireClient(player, "Clear " .. requiredName .. " first")
 				return
 			end
+			if phase ~= "Lobby" then
+				Toast:FireClient(player, "Finish the run before changing dungeon")
+				return
+			end
 			currentDungeon = id
+			arena = World.build(currentDungeon)
+			hookChestPrompt()
+			for _, other in ipairs(Players:GetPlayers()) do
+				teleportPlayer(other)
+			end
 			Toast:FireAllClients("Dungeon set to " .. dungeon.name)
 			broadcast()
 			return

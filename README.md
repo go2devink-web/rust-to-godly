@@ -36,6 +36,12 @@ That is the whole game. Nothing to install, no plugins, no assets to upload.
 
 Dungeons unlock in order: beating **The Keep** unlocks the **Frozen Crypt** (saved per player). Locked dungeons show LOCKED and the server rejects the request until you clear the one before it.
 
+**The two dungeons are now genuinely different.** The Keep is warm stone with green courtyard and
+the Castle Ogre. The Frozen Crypt is a night-time ice hall: blue marble walls, an ice floor,
+icicles hanging off the battlements, glowing ice shards, snow drifts, and a roster of frost
+wraiths, frozen knights and skeletons, ending with the **Bone Lord**. Picking a dungeon in the
+MAP panel rebuilds the arena and lights on the spot (lobby only), so the change is instant.
+
 The **MAP** panel shows one dungeon at a time as a small birds-eye castle. The `<` and `>` arrows walk the chain - left is an easier dungeon, right is a harder one - and the button under it enters the one you are looking at. The Frozen Crypt already has its own ice-blue icon, so when its rooms exist it will slot straight in.
 
 On phones/tablets: the on-screen **SLASH** button attacks, the four buttons on the right

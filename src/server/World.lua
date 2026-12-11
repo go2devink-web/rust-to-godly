@@ -7,16 +7,25 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
 local World = {}
 
+-- These are filled in from the active dungeon's theme by applyTheme().
 local STONE = Color3.fromRGB(108, 104, 96)
 local STONE_DARK = Color3.fromRGB(62, 59, 55)
 local STONE_LIGHT = Color3.fromRGB(140, 135, 125)
 local GOLD = Color3.fromRGB(232, 190, 96)
 local FIRE = Color3.fromRGB(255, 150, 60)
+local FLOOR_COLOR = Color3.fromRGB(92, 88, 82)
+local ROOF_COLOR = Color3.fromRGB(92, 52, 58)
+local GATE_GLOW_COLOR = Color3.fromRGB(255, 90, 90)
+local SPAWN_PAD_COLOR = Color3.fromRGB(196, 168, 110)
+local FLOOR_MATERIAL = Enum.Material.Slate
+local WALL_MATERIAL = Enum.Material.Brick
 
 local torches = {}
 local gateLights = {}
 local arena = nil
 local bossMode = false
+local theme = nil
+local dungeonId = nil
 
 local function newPart(props)
 	local p = Instance.new("Part")
@@ -32,20 +41,35 @@ local function newPart(props)
 	return p
 end
 
+local function applyTheme(dungeon)
+	theme = dungeon.theme or Config.dungeon("keep").theme
+	STONE = theme.stone
+	STONE_DARK = theme.stoneDark
+	STONE_LIGHT = theme.stoneLight
+	GOLD = theme.accent
+	FIRE = theme.fire
+	FLOOR_COLOR = theme.floor
+	ROOF_COLOR = theme.roof
+	GATE_GLOW_COLOR = theme.gateGlow
+	SPAWN_PAD_COLOR = theme.spawnPad
+	FLOOR_MATERIAL = theme.floorMaterial or Enum.Material.Slate
+	WALL_MATERIAL = theme.wallMaterial or Enum.Material.Brick
+end
+
 local function setupLighting()
 	pcall(function()
 		Lighting.Technology = Enum.Technology.Future
 	end)
 
-	Lighting.Ambient = Color3.fromRGB(70, 62, 66)
-	Lighting.OutdoorAmbient = Color3.fromRGB(86, 76, 84)
-	Lighting.Brightness = 2
-	Lighting.ClockTime = 17.4
+	Lighting.Ambient = theme.ambient
+	Lighting.OutdoorAmbient = theme.outdoorAmbient
+	Lighting.Brightness = theme.brightness or 2
+	Lighting.ClockTime = theme.clockTime or 17.4
 	Lighting.GlobalShadows = true
 	Lighting.ShadowSoftness = 0.35
-	Lighting.FogColor = Color3.fromRGB(70, 58, 62)
-	Lighting.FogEnd = 620
-	Lighting.FogStart = 180
+	Lighting.FogColor = theme.fogColor
+	Lighting.FogEnd = theme.fogEnd or 620
+	Lighting.FogStart = theme.fogStart or 180
 	Lighting.EnvironmentDiffuseScale = 0.7
 	Lighting.EnvironmentSpecularScale = 0.6
 	Lighting.ExposureCompensation = 0.1
@@ -54,19 +78,19 @@ local function setupLighting()
 	if not atmosphere then
 		atmosphere = Instance.new("Atmosphere")
 	end
-	atmosphere.Density = 0.32
+	atmosphere.Density = theme.atmosphereDensity or 0.32
 	atmosphere.Offset = 0.15
-	atmosphere.Color = Color3.fromRGB(199, 190, 178)
-	atmosphere.Decay = Color3.fromRGB(104, 110, 124)
+	atmosphere.Color = theme.atmosphereColor
+	atmosphere.Decay = theme.atmosphereDecay
 	atmosphere.Glare = 0.25
-	atmosphere.Haze = 1.4
+	atmosphere.Haze = theme.haze or 1.4
 	atmosphere.Parent = Lighting
 
 	local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
 	if not bloom then
 		bloom = Instance.new("BloomEffect")
 	end
-	bloom.Intensity = 0.75
+	bloom.Intensity = theme.bloom or 0.75
 	bloom.Size = 26
 	bloom.Threshold = 0.9
 	bloom.Parent = Lighting
@@ -78,7 +102,7 @@ local function setupLighting()
 	color.Brightness = 0.02
 	color.Contrast = 0.12
 	color.Saturation = 0.08
-	color.TintColor = Color3.fromRGB(255, 246, 232)
+	color.TintColor = theme.tint or Color3.fromRGB(255, 246, 232)
 	color.Parent = Lighting
 
 	bossMode = false
@@ -89,8 +113,8 @@ local function buildFloor(folder)
 		Name = "Courtyard",
 		Size = Vector3.new(184, 4, 184),
 		Position = Vector3.new(0, -2, 0),
-		Color = Color3.fromRGB(92, 88, 82),
-		Material = Enum.Material.Slate,
+		Color = FLOOR_COLOR,
+		Material = FLOOR_MATERIAL,
 	})
 	ground.Parent = folder
 
@@ -126,7 +150,7 @@ local function buildWalls(folder)
 			Size = Vector3.new(184, 24, 6),
 			Position = Vector3.new(0, 12, half * side),
 			Color = STONE,
-			Material = Enum.Material.Brick,
+			Material = WALL_MATERIAL,
 		})
 		wallX.Parent = folder
 
@@ -135,7 +159,7 @@ local function buildWalls(folder)
 			Size = Vector3.new(6, 24, 184),
 			Position = Vector3.new(half * side, 12, 0),
 			Color = STONE,
-			Material = Enum.Material.Brick,
+			Material = WALL_MATERIAL,
 		})
 		wallZ.Parent = folder
 
@@ -179,7 +203,7 @@ local function buildCornerTowers(folder)
 				Size = Vector3.new(4, 20, 20),
 				CFrame = CFrame.new(x, 42, z) * CFrame.Angles(0, 0, math.rad(90)),
 				Shape = Enum.PartType.Cylinder,
-				Color = Color3.fromRGB(92, 52, 58),
+				Color = ROOF_COLOR,
 				Material = Enum.Material.Metal,
 			})
 			roof.Parent = folder
@@ -213,7 +237,7 @@ local function buildGates(folder)
 			Name = "GateGlow",
 			Size = onZ and Vector3.new(15, 11, 1) or Vector3.new(1, 11, 15),
 			Position = Vector3.new(x * 0.96, 6.5, z * 0.96),
-			Color = Color3.fromRGB(255, 90, 90),
+			Color = GATE_GLOW_COLOR,
 			Material = Enum.Material.Neon,
 			Transparency = 0.45,
 			CanCollide = false,
@@ -222,7 +246,7 @@ local function buildGates(folder)
 		glow.Parent = folder
 
 		local light = Instance.new("PointLight")
-		light.Color = Color3.fromRGB(255, 90, 90)
+		light.Color = GATE_GLOW_COLOR
 		light.Range = 40
 		light.Brightness = 2
 		light.Parent = glow
@@ -346,7 +370,7 @@ local function buildSpawnPad(folder)
 		Name = "SpawnPad",
 		Size = Vector3.new(28, 1, 28),
 		Position = Vector3.new(0, 0.5, 58),
-		Color = Color3.fromRGB(196, 168, 110),
+		Color = SPAWN_PAD_COLOR,
 		Material = Enum.Material.Cobblestone,
 	})
 	pad.Parent = folder
@@ -421,7 +445,87 @@ local function buildChest(folder)
 	return prompt
 end
 
-function World.build()
+-- The Frozen Crypt's own furniture: icicles off the battlements, ice shards along the
+-- ground, drifts against the walls and frost crystals on the pillars.
+local function buildIceDecor(folder)
+	local ICE = Color3.fromRGB(196, 232, 255)
+	local ICE_DEEP = Color3.fromRGB(126, 186, 224)
+
+	for _, side in ipairs({ -1, 1 }) do
+		for i = -78, 78, 13 do
+			local length = 4 + (math.abs(i) % 13) * 0.5
+			-- icicles under the north/south walls
+			local icicleA = newPart({
+				Name = "Icicle",
+				Size = Vector3.new(0.9, length, 0.9),
+				Position = Vector3.new(i, 24 - length / 2, side * 86),
+				Color = ICE,
+				Material = Enum.Material.Ice,
+				Transparency = 0.18,
+				CanCollide = false,
+				CanQuery = false,
+			})
+			icicleA.Parent = folder
+
+			-- and under the east/west walls (the Saturation trick keeps them varied)
+			local icicleB = newPart({
+				Name = "Icicle",
+				Size = Vector3.new(0.9, length * 0.8, 0.9),
+				Position = Vector3.new(side * 86, 24 - length * 0.4, i),
+				Color = ICE,
+				Material = Enum.Material.Ice,
+				Transparency = 0.22,
+				CanCollide = false,
+				CanQuery = false,
+			})
+			icicleB.Parent = folder
+		end
+	end
+
+	for _, spot in ipairs({
+		{ -62, 62 }, { 62, 62 }, { -62, -62 }, { 62, -62 },
+		{ -30, 8 }, { 30, 8 }, { 0, -48 },
+	}) do
+		for i = 1, 3 do
+			local height = 4 + i * 2
+			local shard = newPart({
+				Name = "IceShard",
+				Size = Vector3.new(1.3, height, 1.3),
+				CFrame = CFrame.new(spot[1] + (i - 2) * 2.4, height / 2, spot[2] + (i - 2) * 1.6)
+					* CFrame.Angles(0, 0, math.rad((i - 2) * 14)),
+				Color = (i == 2) and ICE or ICE_DEEP,
+				Material = Enum.Material.Ice,
+				Transparency = 0.1,
+			})
+			shard.Parent = folder
+
+			local glow = Instance.new("PointLight")
+			glow.Color = Color3.fromRGB(150, 220, 255)
+			glow.Range = 14
+			glow.Brightness = 0.9
+			glow.Parent = shard
+		end
+	end
+
+	for i = -80, 80, 32 do
+		for _, side in ipairs({ -1, 1 }) do
+			local drift = newPart({
+				Name = "SnowDrift",
+				Size = Vector3.new(24, 1.1, 9),
+				Position = Vector3.new(i, 0.35, side * 79),
+				Color = Color3.fromRGB(238, 246, 255),
+				Material = Enum.Material.Snow,
+				CanCollide = false,
+			})
+			drift.Parent = folder
+		end
+	end
+end
+
+function World.build(dungeonId)
+	local dungeon = Config.dungeon(dungeonId)
+	applyTheme(dungeon)
+
 	local preview = workspace:FindFirstChild("ArenaPreview")
 	if preview then
 		preview:Destroy()
@@ -433,7 +537,7 @@ function World.build()
 	gateLights = {}
 
 	arena = Instance.new("Folder")
-	arena.Name = "Keep"
+	arena.Name = dungeon.name
 	arena.Parent = workspace
 
 	setupLighting()
@@ -444,6 +548,9 @@ function World.build()
 	buildTorches(arena)
 	buildDais(arena)
 	buildSpawnPad(arena)
+	if theme.ice then
+		buildIceDecor(arena)
+	end
 	local chestPrompt = buildChest(arena)
 
 	return {
@@ -468,11 +575,11 @@ end
 function World.setBossMode(on)
 	bossMode = on
 	if on then
-		Lighting.FogColor = Color3.fromRGB(70, 30, 34)
-		Lighting.Ambient = Color3.fromRGB(80, 50, 50)
+		Lighting.FogColor = theme.bossFog or theme.fogColor
+		Lighting.Ambient = theme.bossAmbient or theme.ambient
 	else
-		Lighting.FogColor = Color3.fromRGB(70, 58, 62)
-		Lighting.Ambient = Color3.fromRGB(70, 62, 66)
+		Lighting.FogColor = theme.fogColor
+		Lighting.Ambient = theme.ambient
 	end
 end
 

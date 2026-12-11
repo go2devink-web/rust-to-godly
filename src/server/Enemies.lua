@@ -431,6 +431,44 @@ local KINDS = {
 			attach(body.handL, "BowGrip", Vector3.new(0.28, 0.7, 0.28), Vector3.new(0, -0.35, -0.35), Color3.fromRGB(60, 44, 30), Enum.Material.Fabric)
 		end,
 	},
+	FrostWraith = {
+		hp = 72,
+		speed = 8.6,
+		damage = 42,
+		reward = 12,
+		reach = 6,
+		scale = 1.05,
+		skin = Color3.fromRGB(150, 200, 235),
+		torsoColor = Color3.fromRGB(62, 88, 122),
+		legColor = Color3.fromRGB(48, 66, 94),
+		headColor = Color3.fromRGB(198, 228, 250),
+		armColor = Color3.fromRGB(66, 94, 130),
+		handColor = Color3.fromRGB(150, 200, 235),
+		material = Enum.Material.SmoothPlastic,
+		barHeight = 4.6,
+		ranged = true,
+		boltColor = Color3.fromRGB(150, 225, 255),
+		glowColor = Color3.fromRGB(150, 220, 255),
+		dress = function(body)
+			local attach = body.attach
+			local FROST = Color3.fromRGB(214, 244, 255)
+			local ROBE = Color3.fromRGB(58, 82, 116)
+			attach(body.upperTorso, "Robe", Vector3.new(2.3, 2.3, 1.25), Vector3.new(0, -0.15, 0), ROBE, Enum.Material.Fabric)
+			attach(body.upperTorso, "RobeCollar", Vector3.new(1.9, 0.35, 1.15), Vector3.new(0, 0.95, 0), Color3.fromRGB(96, 126, 168), Enum.Material.Fabric)
+			attach(body.lowerTorso, "RobeHem", Vector3.new(2.2, 1.5, 1.3), Vector3.new(0, -0.55, 0), ROBE, Enum.Material.Fabric)
+			attach(body.head, "Hood", Vector3.new(1.7, 1.1, 1.7), Vector3.new(0, 0.35, 0.02), Color3.fromRGB(38, 58, 88), Enum.Material.Fabric)
+			attach(body.head, "Face", Vector3.new(1.3, 0.8, 0.3), Vector3.new(0, -0.1, -0.66), Color3.fromRGB(228, 246, 255), Enum.Material.SmoothPlastic)
+			attach(body.head, "EyeL", Vector3.new(0.34, 0.34, 0.12), Vector3.new(-0.3, 0.05, -0.82), FROST, Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.34, 0.34, 0.12), Vector3.new(0.3, 0.05, -0.82), FROST, Enum.Material.Neon)
+			attach(body.upperTorso, "ShardL", Vector3.new(0.22, 0.62, 0.22), Vector3.new(-1.15, 1.2, 0), FROST, Enum.Material.Ice, 0, 0, math.rad(28))
+			attach(body.upperTorso, "ShardR", Vector3.new(0.22, 0.62, 0.22), Vector3.new(1.15, 1.2, 0), FROST, Enum.Material.Ice, 0, 0, math.rad(-28))
+			attach(body.upperArmL, "SpikeL", Vector3.new(0.5, 0.7, 0.5), Vector3.new(-0.4, 0.7, 0), FROST, Enum.Material.Ice, 0, 0, math.rad(18))
+			attach(body.upperArmR, "SpikeR", Vector3.new(0.5, 0.7, 0.5), Vector3.new(0.4, 0.7, 0), FROST, Enum.Material.Ice, 0, 0, math.rad(-18))
+			local staff = attach(body.handR, "Staff", Vector3.new(0.24, 3.0, 0.24), Vector3.new(0, -0.9, -0.1), Color3.fromRGB(120, 150, 190), Enum.Material.Wood)
+			attach(staff, "Orb", Vector3.new(0.7, 0.7, 0.7), Vector3.new(0, 1.5, 0), FROST, Enum.Material.Neon)
+			attach(body.upperTorso, "FrostTrim", Vector3.new(0.9, 0.12, 0.12), Vector3.new(0, -0.5, -0.62), FROST, Enum.Material.Neon)
+		end,
+	},
 	Boss = {
 		hp = 2600,
 		speed = 8,
@@ -695,8 +733,9 @@ function Enemies.spawn(kind, position, room)
 		end
 	end
 
+	local glowColor = def.glowColor or (def.boss and Color3.fromRGB(255, 90, 60)) or def.headColor or def.skin
 	local light = Instance.new("PointLight")
-	light.Color = def.boss and Color3.fromRGB(255, 90, 60) or (def.headColor or def.skin)
+	light.Color = glowColor
 	light.Range = def.boss and 55 or 12
 	light.Brightness = def.boss and 2.2 or 0.35
 	light.Parent = body.upperTorso
@@ -715,6 +754,7 @@ function Enemies.spawn(kind, position, room)
 		reward = def.reward,
 		reach = def.reach or 5.5,
 		ranged = def.ranged or false,
+		rangedBoltColor = def.boltColor,
 		isBoss = def.boss or false,
 		hitRadius = 2.0 * scale,
 		alive = true,
@@ -837,16 +877,17 @@ local function spawnArrow(enemy, target)
 	local origin = enemy.part.Position + Vector3.new(0, 1.5, 0)
 	local aim = target.hrp.Position + Vector3.new(0, 1, 0)
 	local dir = (aim - origin).Unit
+	local bolt = enemy.rangedBoltColor
 	arrows[#arrows + 1] = {
 		part = effectPart({
-			Name = "Arrow",
-			Size = Vector3.new(0.3, 0.3, 2.6),
+			Name = bolt and "FrostBolt" or "Arrow",
+			Size = bolt and Vector3.new(0.55, 0.55, 2.2) or Vector3.new(0.3, 0.3, 2.6),
 			CFrame = CFrame.lookAt(origin, aim),
-			Color = Color3.fromRGB(240, 200, 120),
+			Color = bolt or Color3.fromRGB(240, 200, 120),
 			Material = Enum.Material.Neon,
 		}),
 		dir = dir,
-		speed = 58,
+		speed = bolt and 48 or 58,
 		damage = enemy.damage,
 		source = enemy,
 		life = 3.5,

@@ -1253,6 +1253,7 @@ StateRemote.OnClientEvent:Connect(function(state)
 
 	if state.bossMax > 0 then
 		bossPanel.Visible = true
+		bossName.Text = state.bossName or "BOSS"
 		bossBar.Size = UDim2.fromScale(math.clamp(state.bossHP / state.bossMax, 0, 1), 1)
 	else
 		bossPanel.Visible = false
