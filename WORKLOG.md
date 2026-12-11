@@ -1436,3 +1436,10 @@ update sits above the specials - check-globals caught it.
   applied on join for returning owners.
 - Remaining unset: `CoinPassID` (2x Money) and `GamePassClassID` (Angelic class).
 - Verified: 12/12 files parse, place rebuilt.
+
+## 2026-12-11 - 2x Money pass wired
+
+- `Config.CoinPassID = 2116460115`. Doubles monster coins on kills and at the end of a run;
+  ownership checked on click and applied on join.
+- Remaining unset: `GamePassClassID` (standalone Angelic class, optional - the bundle includes it).
+- Verified: 12/12 files parse, place rebuilt.

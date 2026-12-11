@@ -1179,7 +1179,7 @@ Config.GodlyFreeForTesting = false
 
 -- Two smaller boosts sold next to the Godly Bundle. Same rules: create the pass on
 -- Roblox, paste its id here, and it works. 0 means "not on sale yet".
-Config.CoinPassID = 0
+Config.CoinPassID = 2116460115
 Config.CoinPassName = "2x Money"
 Config.CoinPassPrice = 150
 Config.CoinPassFreeForTesting = false
