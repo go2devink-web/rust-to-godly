@@ -175,8 +175,10 @@ Heaven-forged knight: gold halo, glowing white wings, radiant greatsword.
 - **R - Divine Realm** (50s): the arena turns angelic for **12 seconds** - white marble pillars
   with gold caps appear, and **every enemy freezes in place** and cannot move. The trade-off
   is that **your damage drops to 25%** for those 12 seconds.
-- Sold as a **500 Robux** game pass: set `Config.GamePassClassID` after creating it.
-  While the id is 0 and `GamePassClassFreeForTesting` is true, every player has it.
+- **Included in the Godly Bundle** as of 11 Dec: owning the 300-Robux bundle grants the Angelic
+  class automatically, on purchase and on every later join.
+- It can still be sold on its own: set `Config.GamePassClassID` to a 500-Robux pass and both routes
+  work. While that id is 0 and `GamePassClassFreeForTesting` is true, every player has it.
 
 ## The Archer (bow class)
 
@@ -230,8 +232,9 @@ Open `src/shared/Config.lua` (or, inside Studio, `ReplicatedStorage â†’ Con
 Config.GodlyGamePassID = 123456789   -- your pass id
 ```
 
-One pass grants two things: the **Godly Sword** (70 damage, fastest swing, longest reach) and
-**+600 max HP**, on every run. Everyone else climbs the normal sword ladder instead.
+One pass grants three things: the **Godly Sword** (70 damage, fastest swing, longest reach),
+**+600 max HP**, and the **Angelic class**, on every run. Everyone else climbs the normal sword
+ladder instead.
 
 In game it is a rainbow bar at the top of a three-row column on the left edge - **Godly Bundle**
 above **2x Money** and **2x Damage**, all the same width so they read as one group. Clicking it
@@ -380,6 +383,11 @@ Studio plugin using `default.project.json`.
   "The Godly Bundle is not on sale yet".
 - **The game is not published.** Everything runs in Studio; there is no public experience yet.
   Publishing is what gives you a game page, a link to share, and somewhere to attach passes.
+
+**Fixed on 11 Dec:** enemies and their bolts used to pass straight through pillars and walls,
+because enemy movement is done by setting CFrame, which ignores collision. Enemies now raycast
+ahead and slide along whatever is in the way, the boss's charge stops on impact, and enemy bolts
+are eaten by walls. Melee reach also dropped by 1 stud on every enemy.
 
 **Known limits:**
 

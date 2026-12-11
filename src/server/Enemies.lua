@@ -177,7 +177,7 @@ local KINDS = {
 		speed = 11,
 		damage = 28,
 		reward = 4,
-		reach = 5.2,
+		reach = 4.2,
 		scale = 0.8,
 		skin = GOBLIN,
 		torsoColor = GOBLIN,
@@ -215,7 +215,7 @@ local KINDS = {
 		speed = 9,
 		damage = 50,
 		reward = 16,
-		reach = 6,
+		reach = 5,
 		scale = 0.95,
 		skin = GOBLIN,
 		torsoColor = GOBLIN,
@@ -259,7 +259,7 @@ local KINDS = {
 		speed = 6.5,
 		damage = 100,
 		reward = 30,
-		reach = 7,
+		reach = 6,
 		scale = 1.35,
 		skin = GOBLIN_DARK,
 		torsoColor = GOBLIN_DARK,
@@ -302,7 +302,7 @@ local KINDS = {
 		speed = 9,
 		damage = 40,
 		reward = 7,
-		reach = 5.6,
+		reach = 4.6,
 		scale = 0.98,
 		skin = BONE,
 		torsoColor = BONE,
@@ -351,7 +351,7 @@ local KINDS = {
 		speed = 6.2,
 		damage = 65,
 		reward = 14,
-		reach = 6.6,
+		reach = 5.6,
 		scale = 1.1,
 		skin = Color3.fromRGB(132, 62, 72),
 		torsoColor = Color3.fromRGB(132, 62, 72),
@@ -443,7 +443,7 @@ local KINDS = {
 		speed = 8.5,
 		damage = 26,
 		reward = 10,
-		reach = 5.5,
+		reach = 4.5,
 		scale = 0.9,
 		skin = GOBLIN,
 		torsoColor = Color3.fromRGB(72, 96, 72),
@@ -480,7 +480,7 @@ local KINDS = {
 		speed = 7.4,
 		damage = 78,
 		reward = 22,
-		reach = 6.5,
+		reach = 5.5,
 		scale = 1.2,
 		skin = Color3.fromRGB(112, 128, 96),
 		torsoColor = Color3.fromRGB(112, 128, 96),
@@ -517,7 +517,7 @@ local KINDS = {
 		speed = 8.6,
 		damage = 42,
 		reward = 12,
-		reach = 6,
+		reach = 5,
 		scale = 1.05,
 		skin = Color3.fromRGB(150, 200, 235),
 		torsoColor = Color3.fromRGB(62, 88, 122),
@@ -555,7 +555,7 @@ local KINDS = {
 		speed = 12.5,
 		damage = 32,
 		reward = 8,
-		reach = 4.6,
+		reach = 3.6,
 		scale = 0.8,
 		skin = Color3.fromRGB(176, 206, 230),
 		torsoColor = Color3.fromRGB(150, 180, 208),
@@ -593,7 +593,7 @@ local KINDS = {
 		speed = 7.4,
 		damage = 40,
 		reward = 11,
-		reach = 5.6,
+		reach = 4.6,
 		scale = 1.0,
 		skin = BONE,
 		torsoColor = Color3.fromRGB(86, 112, 140),
@@ -632,7 +632,7 @@ local KINDS = {
 		speed = 6.0,
 		damage = 74,
 		reward = 20,
-		reach = 6.8,
+		reach = 5.8,
 		scale = 1.15,
 		skin = Color3.fromRGB(150, 178, 204),
 		torsoColor = Color3.fromRGB(122, 150, 178),
@@ -673,7 +673,7 @@ local KINDS = {
 		speed = 4.6,
 		damage = 125,
 		reward = 45,
-		reach = 8.0,
+		reach = 7.0,
 		scale = 1.85,
 		skin = Color3.fromRGB(150, 196, 226),
 		torsoColor = Color3.fromRGB(126, 172, 206),
@@ -720,7 +720,7 @@ local KINDS = {
 		speed = 8,
 		damage = 130,
 		reward = 200,
-		reach = 6,
+		reach = 5,
 		scale = 2.3,
 		skin = OGRE,
 		torsoColor = OGRE,
@@ -774,7 +774,7 @@ local KINDS = {
 		speed = 9,
 		damage = 90,
 		reward = 220,
-		reach = 7,
+		reach = 6,
 		scale = 2.2,
 		skin = BONE,
 		torsoColor = BONE,
@@ -1001,7 +1001,7 @@ function Enemies.spawn(kind, position, room)
 		speed = def.speed,
 		damage = def.damage,
 		reward = def.reward,
-		reach = def.reach or 5.5,
+		reach = def.reach or 4.5,
 		ranged = def.ranged or false,
 		rangedBoltColor = def.boltColor,
 		isBoss = def.boss or false,
@@ -1240,6 +1240,48 @@ local function faceAt(enemy, position, dir, dt)
 	return CFrame.new(position) * CFrame.Angles(0, enemy.yaw, 0)
 end
 
+-- Is there solid arena geometry (wall, pillar, crate) on this line? Enemies and
+-- players are excluded, so this only answers "is the world in the way".
+-- Enemies move by setting CFrame, which ignores collision entirely - that is why
+-- they used to stroll straight through pillars while the player could not.
+local function blockedBy(from, direction, distance)
+	if not folder then
+		return nil
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.IgnoreWater = true
+	local ignore = { folder }
+	for _, target in ipairs(Enemies.targets or {}) do
+		local character = target.player and target.player.Character
+		if character then
+			ignore[#ignore + 1] = character
+		end
+	end
+	params.FilterDescendantsInstances = ignore
+	return workspace:Raycast(from, direction * distance, params)
+end
+
+-- Step `distance` along `dir`, sliding along whatever is in the way instead of
+-- walking through it. If the slide is blocked too, the enemy just stays put.
+local function advance(pos, dir, distance)
+	local hit = blockedBy(pos + dir * 1.2, dir, distance + 1.2)
+	if not hit then
+		return pos + dir * distance
+	end
+	local slide = dir - hit.Normal * dir:Dot(hit.Normal)
+	slide = Vector3.new(slide.X, 0, slide.Z)
+	if slide.Magnitude < 0.05 then
+		slide = Vector3.new(-dir.Z, 0, dir.X)
+	end
+	slide = slide.Unit
+	local stepped = pos + slide * distance
+	if blockedBy(pos + slide * 0.8, slide, distance + 0.8) then
+		return pos
+	end
+	return stepped
+end
+
 local function updateBoss(enemy, dt, target)
 	local now = os.clock()
 	if enemy.frozenUntil and enemy.frozenUntil > now then
@@ -1340,7 +1382,14 @@ local function updateBoss(enemy, dt, target)
 		local step = enemy.chargeDir * 46 * dt
 		local newPos = enemy.part.Position + step
 		enemy.isMoving = true
-		enemy.part.CFrame = CFrame.lookAt(newPos, newPos + enemy.chargeDir)
+		if blockedBy(enemy.part.Position, enemy.chargeDir, step.Magnitude + 2) then
+			-- charged into a wall: stop the charge instead of passing through
+			enemy.restoreTint()
+			enemy.state = "chase"
+			enemy.stateTimer = 3
+		else
+			enemy.part.CFrame = CFrame.lookAt(newPos, newPos + enemy.chargeDir)
+		end
 		if now > enemy.nextMelee then
 			enemy.nextMelee = now + 0.45
 			enemy.attackAnim = 0.35
@@ -1368,23 +1417,31 @@ function Enemies.update(dt)
 		local arrow = arrows[index]
 		if arrow.part and arrow.part.Parent and arrow.life > 0 then
 			arrow.life = arrow.life - dt
-			local pos = arrow.part.Position + arrow.dir * arrow.speed * dt
-			arrow.part.CFrame = CFrame.lookAt(pos, pos + arrow.dir)
-			local hit = false
-			for _, target in ipairs(Enemies.targets) do
-				if target.hrp and target.hrp.Parent then
-					if (target.hrp.Position - pos).Magnitude < 3.4 then
-						hit = true
-						if Enemies.onHitPlayer then
-							Enemies.onHitPlayer(target.player, arrow.damage, arrow.source)
-						end
-						break
-					end
-				end
-			end
-			if hit or arrow.life <= 0 then
+			local travel = arrow.dir * arrow.speed * dt
+			local wall = blockedBy(arrow.part.Position, arrow.dir, travel.Magnitude + 0.8)
+			if wall then
+				-- a pillar or wall stops the bolt instead of letting it through
 				arrow.part:Destroy()
 				table.remove(arrows, index)
+			else
+				local pos = arrow.part.Position + travel
+				arrow.part.CFrame = CFrame.lookAt(pos, pos + arrow.dir)
+				local hit = false
+				for _, target in ipairs(Enemies.targets) do
+					if target.hrp and target.hrp.Parent then
+						if (target.hrp.Position - pos).Magnitude < 3.4 then
+							hit = true
+							if Enemies.onHitPlayer then
+								Enemies.onHitPlayer(target.player, arrow.damage, arrow.source)
+							end
+							break
+						end
+					end
+				end
+				if hit or arrow.life <= 0 then
+					arrow.part:Destroy()
+					table.remove(arrows, index)
+				end
 			end
 		else
 			if arrow.part and arrow.part.Parent then
@@ -1442,11 +1499,11 @@ function Enemies.update(dt)
 				if enemy.ranged then
 					if dist < 22 then
 						enemy.isMoving = true
-						local back = pos - dir * speed * dt
+						local back = advance(pos, -dir, speed * dt)
 						enemy.part.CFrame = faceAt(enemy, back, dir, dt)
 					elseif dist > 36 then
 						enemy.isMoving = true
-						local ahead = pos + dir * speed * dt
+						local ahead = advance(pos, dir, speed * dt)
 						enemy.part.CFrame = faceAt(enemy, ahead, dir, dt)
 					else
 						enemy.part.CFrame = faceAt(enemy, pos, dir, dt)
@@ -1459,7 +1516,7 @@ function Enemies.update(dt)
 				else
 					if dist > enemy.reach then
 						enemy.isMoving = true
-						local ahead = pos + dir * speed * dt
+						local ahead = advance(pos, dir, speed * dt)
 						enemy.part.CFrame = faceAt(enemy, ahead, dir, dt)
 					else
 						enemy.part.CFrame = faceAt(enemy, pos, dir, dt)

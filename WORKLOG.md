@@ -892,3 +892,22 @@ feels empty. Plus the difficulty was a bit too hard.
   declaration, which would have been a nil call at runtime. Fixed with a forward declaration.
 - README: class table, Health section, Godly Bundle text and tuning table all updated.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+
+## 2026-12-11 - bundle includes Angelic, shorter reach, enemies stop at pillars
+
+- Godly Bundle now also unlocks the **Angelic class**: `grantAngelic` runs on purchase and on
+  join for returning owners (silently, no toast every server). The standalone 500-Robux class pass
+  still works if its id is set, so either route ends in the same place.
+- Melee reach dropped by exactly 1 stud on all 14 enemy kinds (Goblin 5.2 -> 4.2, Ogre 8 -> 7, and
+  the default 5.5 -> 4.5).
+- Enemies no longer walk through pillars. Enemy movement sets CFrame directly, which ignores
+  collision completely, so the fix is a raycast: `blockedBy` tests arena geometry only (enemies
+  and players are excluded from the filter) and `advance` slides along the surface, or stays put
+  if the slide is blocked too.
+- Enemy bolts are eaten by walls: each arrow raycasts along its travel and is destroyed on contact
+  with arena geometry, instead of flying through pillars.
+- The boss charge also stops on impact instead of passing through the wall.
+- Guarded: `blockedBy` returns nil when the enemy folder does not exist yet, and iterates
+  `Enemies.targets or {}`, so the first frames of a server cannot crash on a nil.
+- README: Angelic section, bundle description, and a "fixed 11 Dec" note on enemy collision.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.

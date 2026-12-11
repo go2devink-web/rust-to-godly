@@ -398,6 +398,19 @@ Enemies.onBossSummon = function()
 	Toast:FireAllClients(Config.dungeon(currentDungeon).bossGuardToast or "THE BOSS SUMMONS ITS GUARD")
 end
 
+-- Gives the Angelic class to whoever owns the Godly Bundle. Also used by the old
+-- standalone class pass, so both routes end here.
+local function grantAngelic(player)
+	if PlayerData.owns(player, "Angelic") then
+		return false
+	end
+	PlayerData.grant(player, "Angelic")
+	PlayerData.save(player)
+	Toast:FireClient(player, "ANGELIC CLASS UNLOCKED")
+	State:FireClient(player, stateFor(player))
+	return true
+end
+
 local function joinPlayer(player)	PlayerData.load(player)
 	local fighter = Fighters.setup(player)
 
@@ -416,6 +429,18 @@ local function joinPlayer(player)	PlayerData.load(player)
 			PlayerData.grant(player, "Angelic")
 			PlayerData.save(player)
 			State:FireClient(player, stateFor(player))
+		end
+
+		-- Godly Bundle owners get the Angelic class too. Granted silently on join
+		-- so returning owners do not get a toast every time they connect.
+		if (Config.GodlyGamePassID or 0) > 0 then
+			local ok, result = pcall(function()
+				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, Config.GodlyGamePassID)
+			end)
+			if ok and result then
+				Fighters.grantGodly(player)
+				grantAngelic(player)
+			end
 		end
 	end)
 
@@ -721,6 +746,8 @@ local function grantPass(player, key)
 	local granted = false
 	if key == "godly" then
 		granted = Fighters.grantGodly(player)
+		-- One purchase, both rewards: the bundle now includes the Angelic class.
+		grantAngelic(player)
 	elseif key == "coins" then
 		granted = Fighters.grantCoinPass(player)
 	elseif key == "damage" then
