@@ -300,8 +300,15 @@ Two reasons to open the game again, both paid in class-roll coins:
 - **Daily reward** - first join of each UTC day. **150 coins**, plus **50 per consecutive day**,
   capped at a 7-day streak (day 7 pays 450). Miss a day and the streak resets to 1. Claimed
   automatically on join with a toast.
-- **Playtime rewards** - per session: **75** coins at 5 minutes, **150** at 15, **300** at 30,
-  **600** at 60. Reset when you leave, so they reward playing now rather than hoarding.
+- **Playtime rewards** - per session, and the later ones change a run rather than just paying:
+  - **5 min** - 75 coins
+  - **15 min** - 150 coins **and a free boon** (a random upgrade applied straight away)
+  - **30 min** - **50x damage for your next dungeon**. Armed when you claim it, spent on the next
+    run you start, gone after that run ends.
+  - **60 min** - **one free class roll**. The class chest shows `ROLL - FREE (1)` and spends that
+    before it touches your coins.
+
+  Reset when you leave, so they reward playing now rather than hoarding.
 
 The lobby panel shows the state: **DAILY REWARD READY**, or **NEXT BONUS IN 4:12**, or
 **ALL PLAYTIME BONUSES CLAIMED** once the hour is done. Both are knobs in `Config.Rewards`.

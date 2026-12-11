@@ -2152,8 +2152,13 @@ end
 local function updateShop(payload)
 	lastPayload = payload
 	coinText.Text = "COINS " .. tostring(payload.coins or 0)
-	rollButton.Text = spinning and "SPINNING..." or ("ROLL  -  " .. tostring(payload.cost) .. " coins")
-	rollButton.BackgroundTransparency = ((payload.coins or 0) >= (payload.cost or 0)) and 0.1 or 0.5
+	if (payload.freeRolls or 0) > 0 then
+		rollButton.Text = spinning and "SPINNING..." or ("ROLL  -  FREE (" .. payload.freeRolls .. ")")
+		rollButton.BackgroundTransparency = 0.1
+	else
+		rollButton.Text = spinning and "SPINNING..." or ("ROLL  -  " .. tostring(payload.cost) .. " coins")
+		rollButton.BackgroundTransparency = ((payload.coins or 0) >= (payload.cost or 0)) and 0.1 or 0.5
+	end
 	buildChips(payload)
 end
 

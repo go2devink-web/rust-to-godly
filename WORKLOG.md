@@ -1330,3 +1330,18 @@ update sits above the specials - check-globals caught it.
   shipped.
 - README: new Rewards section.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+
+## 2026-12-11 - playtime rewards that change a run
+
+- Coins alone were bland. The ladder now escalates in kind, not just in volume:
+  - 5 min: 75 coins.
+  - 15 min: 150 coins **and a free boon** - `Upgrades.roll(1)` applied immediately.
+  - 30 min: **50x damage for your next dungeon** - stored as `fighter.pendingBoost` and multiplied
+    into `stats.damageMul` at `startRoom`; `resetAll` wipes it when the run ends, so it lasts
+    exactly one dungeon.
+  - 60 min: **one free class roll** - `freeRolls[player]` is spent before coins in the ShopRoll
+    handler, and the chest button shows `ROLL - FREE (n)`.
+- `grantPlaytimeReward` had to be defined above `trackPlaytime` (check-globals caught it), and
+  the boost is applied in the room loop where `fighter` is already in scope.
+- README rewards section updated.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt (509 KB).

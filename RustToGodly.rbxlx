@@ -980,10 +980,10 @@ Config.Rewards = {
 	dailyStreakBonus = 50, -- added per consecutive day
 	dailyStreakMax = 7,
 	playtime = {
-		{ minutes = 5, coins = 75 },
-		{ minutes = 15, coins = 150 },
-		{ minutes = 30, coins = 300 },
-		{ minutes = 60, coins = 600 },
+		{ minutes = 5, coins = 75, text = "75 coins" },
+		{ minutes = 15, coins = 150, boon = true, text = "150 coins and a free boon" },
+		{ minutes = 30, damageBoost = 50, text = "50x damage for your next dungeon" },
+		{ minutes = 60, classRoll = 1, text = "a free class roll" },
 	},
 }
 
@@ -2029,6 +2029,8 @@ end
 -- a session. Playtime milestones are per session on purpose - they reward playing
 -- now, not hoarding.
 local session = {}
+-- free class rolls earned from playtime (consumed by the class chest)
+local freeRolls = {}
 
 local function dayNumber()
 	return math.floor(os.time() / 86400)
@@ -2058,6 +2060,41 @@ local function claimDaily(player)
 	Toast:FireClient(player, "DAILY REWARD: +" .. coins .. " coins   (day " .. streak .. ", you have " .. total .. ")")
 end
 
+local function grantPlaytimeReward(player, step)
+	local parts = {}
+	if step.coins then
+		PlayerData.addCoins(player, step.coins)
+		parts[#parts + 1] = step.coins .. " coins"
+	end
+
+	if step.boon then
+		local fighter = Fighters.get(player)
+		local options = Upgrades.roll(1, rng, fighter and fighter.upgradeIds or {})
+		local boon = options and options[1]
+		if boon then
+			Fighters.applyUpgrade(player, boon)
+			parts[#parts + 1] = "boon: " .. boon.name
+		end
+	end
+
+	if step.damageBoost then
+		local fighter = Fighters.get(player)
+		if fighter then
+			fighter.pendingBoost = math.max(fighter.pendingBoost or 1, step.damageBoost)
+		end
+		parts[#parts + 1] = step.damageBoost .. "x damage next dungeon"
+	end
+
+	if step.classRoll then
+		freeRolls[player] = (freeRolls[player] or 0) + step.classRoll
+		parts[#parts + 1] = step.classRoll .. " free class roll"
+	end
+
+	PlayerData.save(player)
+	local summary = #parts > 0 and table.concat(parts, ", ") or "reward"
+	Toast:FireClient(player, "PLAYTIME REWARD (" .. (step.minutes or 0) .. " min): " .. summary)
+end
+
 local function trackPlaytime(player, dt)
 	local entry = session[player]
 	if not entry then
@@ -2071,12 +2108,11 @@ local function trackPlaytime(player, dt)
 		local need = (step.minutes or 0) * 60
 		if not entry.claimed[index] and entry.seconds >= need then
 			entry.claimed[index] = true
-			local total = PlayerData.addCoins(player, step.coins or 0)
-			PlayerData.save(player)
-			Toast:FireClient(player, "PLAYTIME REWARD (" .. step.minutes .. " min): +" .. (step.coins or 0) .. " coins   (you have " .. total .. ")")
+			grantPlaytimeReward(player, step)
 		end
 	end
 end
+
 
 local function nextPlaytimeSeconds(player)
 	local entry = session[player]
@@ -2234,6 +2270,13 @@ local function startRoom()
 			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0, Judgement = 0, Ascend = 0, Realm = 0 }
 			Fighters.revive(player)
 			teleportPlayer(player)
+
+			-- a playtime boost armed earlier applies to this whole dungeon
+			if fighter.pendingBoost then
+				fighter.stats.damageMul = fighter.stats.damageMul * fighter.pendingBoost
+				Toast:FireClient(player, fighter.pendingBoost .. "x DAMAGE ARMED FOR THIS DUNGEON")
+				fighter.pendingBoost = nil
+			end
 		end
 	end
 
@@ -2727,6 +2770,7 @@ local function shopPayload(player)
 		equipped = data.class or "Knight",
 		cost = Classes.rollCost,
 		refund = Classes.duplicateRefund,
+		freeRolls = freeRolls[player] or 0,
 	}
 end
 
@@ -2749,12 +2793,16 @@ ShopRoll.OnServerEvent:Connect(function(player)
 		Toast:FireClient(player, "The chest is sealed during a fight")
 		return
 	end
-	if (data.coins or 0) < Classes.rollCost then
+
+	-- a free roll from playtime rewards is spent before coins
+	if (freeRolls[player] or 0) > 0 then
+		freeRolls[player] = freeRolls[player] - 1
+	elseif (data.coins or 0) < Classes.rollCost then
 		ShopResult:FireClient(player, { ok = false, reason = "Not enough coins" })
 		return
+	else
+		data.coins = data.coins - Classes.rollCost
 	end
-
-	data.coins = data.coins - Classes.rollCost
 	local picked = Classes.roll(rng)
 	local isNew = not PlayerData.owns(player, picked.id)
 	local refund = 0
@@ -14002,8 +14050,13 @@ end
 local function updateShop(payload)
 	lastPayload = payload
 	coinText.Text = "COINS " .. tostring(payload.coins or 0)
-	rollButton.Text = spinning and "SPINNING..." or ("ROLL  -  " .. tostring(payload.cost) .. " coins")
-	rollButton.BackgroundTransparency = ((payload.coins or 0) >= (payload.cost or 0)) and 0.1 or 0.5
+	if (payload.freeRolls or 0) > 0 then
+		rollButton.Text = spinning and "SPINNING..." or ("ROLL  -  FREE (" .. payload.freeRolls .. ")")
+		rollButton.BackgroundTransparency = 0.1
+	else
+		rollButton.Text = spinning and "SPINNING..." or ("ROLL  -  " .. tostring(payload.cost) .. " coins")
+		rollButton.BackgroundTransparency = ((payload.coins or 0) >= (payload.cost or 0)) and 0.1 or 0.5
+	end
 	buildChips(payload)
 end
 

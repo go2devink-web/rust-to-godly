@@ -773,10 +773,10 @@ Config.Rewards = {
 	dailyStreakBonus = 50, -- added per consecutive day
 	dailyStreakMax = 7,
 	playtime = {
-		{ minutes = 5, coins = 75 },
-		{ minutes = 15, coins = 150 },
-		{ minutes = 30, coins = 300 },
-		{ minutes = 60, coins = 600 },
+		{ minutes = 5, coins = 75, text = "75 coins" },
+		{ minutes = 15, coins = 150, boon = true, text = "150 coins and a free boon" },
+		{ minutes = 30, damageBoost = 50, text = "50x damage for your next dungeon" },
+		{ minutes = 60, classRoll = 1, text = "a free class roll" },
 	},
 }
 
