@@ -1306,3 +1306,12 @@ update sits above the specials - check-globals caught it.
   now **LeftControl** (right ctrl also works).
 - Updated every class hint line, the ability key label, and the README controls table.
 - Verified: 12/12 files parse, place rebuilt.
+
+## 2026-12-11 - chevron crosshair
+
+- Replaced the round dot with a **V** built from two rotated bars (40 degrees each), parchment with a
+  thin dark outline. No image asset, so it stays sharp at any resolution - the same approach the
+  big Roblox games use, they just ship a texture instead.
+- The holder is 20x16 and still follows the mouse exactly as the dot did; the touch-device hide and
+  the position update are unchanged.
+- Verified: 12/12 files parse, place rebuilt.

@@ -13160,15 +13160,30 @@ dungeonButton.Activated:Connect(function()
 	end
 end)
 
--- crosshair
+-- crosshair: a chevron (two bars), drawn rather than an image so it stays crisp
 local crosshair = Instance.new("Frame")
-crosshair.Size = UDim2.fromOffset(6, 6)
-crosshair.BackgroundColor3 = PARCHMENT
-crosshair.BackgroundTransparency = 0.15
-crosshair.BorderSizePixel = 0
+crosshair.Size = UDim2.fromOffset(20, 16)
+crosshair.BackgroundTransparency = 1
 crosshair.AnchorPoint = Vector2.new(0.5, 0.5)
 crosshair.Parent = gui
-corner(crosshair, 3)
+
+for index, rotation in ipairs({ 40, -40 }) do
+	local bar = Instance.new("Frame")
+	bar.Size = UDim2.fromOffset(3, 12)
+	bar.AnchorPoint = Vector2.new(0.5, 0.5)
+	bar.Position = UDim2.fromOffset(index == 1 and 5 or 15, 8)
+	bar.Rotation = rotation
+	bar.BackgroundColor3 = PARCHMENT
+	bar.BackgroundTransparency = 0.05
+	bar.BorderSizePixel = 0
+	bar.Parent = crosshair
+	corner(bar, 2)
+	local barStroke = Instance.new("UIStroke")
+	barStroke.Color = Color3.fromRGB(20, 16, 14)
+	barStroke.Thickness = 1
+	barStroke.Transparency = 0.35
+	barStroke.Parent = bar
+end
 
 -- toast
 local toast = makeLabel(gui, "", UDim2.fromOffset(820, 64), UDim2.new(0.5, 0, 0.26, 0), 30, GOLD, Enum.Font.Antique)
