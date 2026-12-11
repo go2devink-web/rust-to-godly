@@ -820,6 +820,19 @@ function Config.secretOpen()
 	return os.time() < (secret.release or 0) + (secret.days or 30) * 86400
 end
 
+-- Combat feel: numbers you can read, hits that push, attacks you can see coming.
+Config.Combat = {
+	critChance = 0.12, -- base chance for a player hit to crit
+	critMultiplier = 1.8,
+	knockbackBase = 1.4, -- studs pushed per hit
+	knockbackPerDamage = 0.015, -- extra push per point of damage
+	knockbackMax = 6,
+	telegraphTime = 0.3, -- how long a heavy enemy winds up before it lands
+	burn = { dps = 0.012, seconds = 3 }, -- fraction of max HP per second
+	chill = { slow = 0.65, seconds = 3 },
+	shock = { damage = 1.35, seconds = 2.5 }, -- void: takes more damage while marked
+}
+
 -- Enemy damage is a flat number per kind, so the abyss needs its own multiplier on
 -- top of the normal curve: +9% damage per floor past the boss.
 function Config.enemyDamageScale(room)

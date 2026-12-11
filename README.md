@@ -226,6 +226,25 @@ Orcs in the Wastes, and so on), so rooms still mix.
 
 **Titles:** TIDEBREAKER, CRIMSON, ASHEN, VERDANT, CLOCKWATCHER, VOIDWALKER - one per clear.
 
+## Combat depth
+
+What a fight actually does now, beyond swinging:
+
+- **Damage numbers.** Every hit floats a number at the point of impact. Crits say `CRIT 84` in gold
+  and are bigger.
+- **Crits.** 12% base chance, 1.8× damage. The *Critical Eye* boon adds +10% chance and +25% crit
+  damage each time you take it.
+- **Knockback.** Hits shove enemies away - small enemies a lot, bosses barely at all. It decays over
+  ~0.2s, so it reads as a shove rather than teleporting.
+- **Telegraphed attacks.** Melee enemies now wind up for **0.3s**, glowing orange, before the hit
+  lands. Step out of reach in that window and it misses. No more invisible damage.
+- **Elements.** Enemies carry one, and it sticks to you:
+  - **Fire** (Hell Hounds, Ash Raiders, Sand Witches, the Ashen Colossus) - **burns** for 3s at
+    ~1.2% of your max HP per second.
+  - **Ice** (the whole Crypt cast) - **chills** you: 35% slower for 3s.
+- Everything stacks with difficulty modes, dungeon rules and the Abyss damage curve, so the same
+  swing behaves differently in ten places.
+
 ## Difficulty modes
 
 Pick one in the **MAP** panel (four buttons under the dungeon). It applies to the whole server and

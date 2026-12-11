@@ -54,6 +54,7 @@ local BuyPass = makeRemote("BuyPass")
 local Sfx = makeRemote("Sfx")
 local SecretCode = makeRemote("SecretCode")
 local Leaderboard = makeRemote("Leaderboard")
+local Hit = makeRemote("Hit")
 local PickTitle = makeRemote("PickTitle")
 
 -- ---------------------------- the abyss ----------------------------
@@ -672,16 +673,19 @@ end
 
 -- Every landed hit makes a noise: sword on bone, axe on plate.
 local lastHitSound = 0
-Enemies.onHit = function(enemy, killer)
+Enemies.onHit = function(enemy, killer, amount, crit)
 	if not killer or not enemy.part then
 		return
 	end
+	local pos = enemy.part.Position
+	Hit:FireAllClients(pos, math.floor((amount or 0) + 0.5), crit == true)
+
 	local now = os.clock()
 	if now - lastHitSound < 0.045 then
 		return
 	end
 	lastHitSound = now
-	sfx("hit", enemy.part.Position)
+	sfx("hit", pos)
 end
 
 Enemies.onKill = function(enemy, killer)
@@ -714,9 +718,16 @@ Enemies.onKill = function(enemy, killer)
 	end
 end
 
+-- Forward declaration: enemies apply elements on hit, the element code lives below.
+local applyElement
+
 Enemies.onHitPlayer = function(player, amount, source)
 	sfx("hurt", nil, player)
 	Fighters.damage(player, amount * (Config.EnemyDamageMultiplier or 1), source)
+	-- elemental enemies leave something behind
+	if source and source.element then
+		applyElement(player, source.element)
+	end
 end
 
 Enemies.onBossSummon = function()
@@ -1321,6 +1332,58 @@ local function runRuleWarp(dt)
 	Toast:FireAllClients("THE RIFT MOVES YOU")
 end
 
+-- ---------------------------- elements ----------------------------
+-- Burn ticks, chill slows. Applied by enemies that carry an element, and shown
+-- with a toast so the player knows why their health is dropping.
+local burnUntil = {}
+local chillUntil = {}
+
+applyElement = function(player, element)
+	local combat = Config.Combat or {}
+	if element == "fire" then
+		burnUntil[player] = os.clock() + ((combat.burn and combat.burn.seconds) or 3)
+		Toast:FireClient(player, "BURNING")
+	elseif element == "ice" then
+		chillUntil[player] = os.clock() + ((combat.chill and combat.chill.seconds) or 3)
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			local base = humanoid.WalkSpeed
+			humanoid.WalkSpeed = base * ((combat.chill and combat.chill.slow) or 0.65)
+			task.delay((combat.chill and combat.chill.seconds) or 3, function()
+				if humanoid.Parent then
+					humanoid.WalkSpeed = base
+				end
+			end)
+		end
+		Toast:FireClient(player, "CHILLED")
+	end
+end
+
+local burnTick = 0
+local function updateElements(dt)
+	burnTick = burnTick + dt
+	if burnTick < 1 then
+		return
+	end
+	burnTick = 0
+	local combat = Config.Combat or {}
+	local now = os.clock()
+	for _, player in ipairs(Players:GetPlayers()) do
+		local untilTime = burnUntil[player]
+		if untilTime and untilTime > now then
+			local fighter = Fighters.get(player)
+			local character = player.Character
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			if fighter and humanoid and humanoid.Health > 0 then
+				Fighters.damage(player, humanoid.MaxHealth * ((combat.burn and combat.burn.dps) or 0.012), nil)
+			end
+		elseif untilTime then
+			burnUntil[player] = nil
+		end
+	end
+end
+
 local stateClock = 0
 RunService.Heartbeat:Connect(function(dt)
 	dt = math.min(dt, 0.2)
@@ -1353,6 +1416,7 @@ RunService.Heartbeat:Connect(function(dt)
 		Servants.update(dt)
 		runRuleHazard(dt)
 		runRuleWarp(dt)
+		updateElements(dt)
 
 		if #Players:GetPlayers() > 0 and queueIndex > #queue and Enemies.count() == 0 then
 			roomCleared()

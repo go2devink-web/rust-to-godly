@@ -1264,3 +1264,23 @@ update sits above the specials - check-globals caught it.
 
 - MAP panel grew to fit a difficulty row and a rule line under each dungeon's description.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt (491 KB).
+
+## 2026-12-11 - combat pass: numbers, crits, knockback, telegraphs, elements
+
+- **Damage numbers**: `Hit` remote fires position/amount/crit on every landed hit; the HUD spawns a
+  billboard label that floats up and fades in 0.7s. Crits read "CRIT n" in gold and larger.
+- **Crits**: `Config.Combat.critChance = 0.12`, `critMultiplier = 1.8`, rolled in `Fighters.swing`
+  and passed through to `Enemies.damage` so the number shown is the number dealt. New boon
+  `crit` (Critical Eye: +10% chance, +25% crit damage), plus `critChance`/`critMultiplier` in
+  newStats.
+- **Knockback**: `Enemies.damage` adds a push vector away from the attacker, capped at 6 studs and
+  scaled down to a quarter for bosses; the update loop applies and decays it over ~0.18s.
+- **Telegraphs**: melee enemies no longer damage instantly. They set `pendingHit` with a 0.3s
+  delay, glow orange, and land the hit only if you are still in reach when it resolves - so a dodge
+  actually works.
+- **Elements**: 10 enemies tagged fire or ice. On hit, `applyElement` burns (3s, ~1.2% max HP/s,
+  ticked once a second) or chills (35% slower for 3s). Toasts say which.
+- `Enemies.onHit` now carries amount and crit; the hit *sound* is still throttled separately at
+  45ms so a spin through a pack does not machine-gun.
+- README: new Combat depth section.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt (499 KB).

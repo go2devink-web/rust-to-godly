@@ -86,6 +86,16 @@ Upgrades.list = {
 		end,
 	},
 	{
+		id = "crit",
+		name = "Critical Eye",
+		desc = "+10% crit chance, +25% crit damage",
+		color = Color3.fromRGB(255, 214, 120),
+		apply = function(stats)
+			stats.critChance = stats.critChance + 0.1
+			stats.critMultiplier = stats.critMultiplier + 0.25
+		end,
+	},
+	{
 		id = "momentum",
 		name = "Battle Momentum",
 		desc = "-30% dash cooldown",

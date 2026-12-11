@@ -1027,6 +1027,19 @@ function Config.secretOpen()
 	return os.time() < (secret.release or 0) + (secret.days or 30) * 86400
 end
 
+-- Combat feel: numbers you can read, hits that push, attacks you can see coming.
+Config.Combat = {
+	critChance = 0.12, -- base chance for a player hit to crit
+	critMultiplier = 1.8,
+	knockbackBase = 1.4, -- studs pushed per hit
+	knockbackPerDamage = 0.015, -- extra push per point of damage
+	knockbackMax = 6,
+	telegraphTime = 0.3, -- how long a heavy enemy winds up before it lands
+	burn = { dps = 0.012, seconds = 3 }, -- fraction of max HP per second
+	chill = { slow = 0.65, seconds = 3 },
+	shock = { damage = 1.35, seconds = 2.5 }, -- void: takes more damage while marked
+}
+
 -- Enemy damage is a flat number per kind, so the abyss needs its own multiplier on
 -- top of the normal curve: +9% damage per floor past the boss.
 function Config.enemyDamageScale(room)
@@ -1314,6 +1327,16 @@ Upgrades.list = {
 		color = Color3.fromRGB(180, 190, 210),
 		apply = function(stats)
 			stats.damageTakenMul = stats.damageTakenMul * 0.8
+		end,
+	},
+	{
+		id = "crit",
+		name = "Critical Eye",
+		desc = "+10% crit chance, +25% crit damage",
+		color = Color3.fromRGB(255, 214, 120),
+		apply = function(stats)
+			stats.critChance = stats.critChance + 0.1
+			stats.critMultiplier = stats.critMultiplier + 0.25
 		end,
 	},
 	{
@@ -1699,6 +1722,7 @@ local BuyPass = makeRemote("BuyPass")
 local Sfx = makeRemote("Sfx")
 local SecretCode = makeRemote("SecretCode")
 local Leaderboard = makeRemote("Leaderboard")
+local Hit = makeRemote("Hit")
 local PickTitle = makeRemote("PickTitle")
 
 -- ---------------------------- the abyss ----------------------------
@@ -2317,16 +2341,19 @@ end
 
 -- Every landed hit makes a noise: sword on bone, axe on plate.
 local lastHitSound = 0
-Enemies.onHit = function(enemy, killer)
+Enemies.onHit = function(enemy, killer, amount, crit)
 	if not killer or not enemy.part then
 		return
 	end
+	local pos = enemy.part.Position
+	Hit:FireAllClients(pos, math.floor((amount or 0) + 0.5), crit == true)
+
 	local now = os.clock()
 	if now - lastHitSound < 0.045 then
 		return
 	end
 	lastHitSound = now
-	sfx("hit", enemy.part.Position)
+	sfx("hit", pos)
 end
 
 Enemies.onKill = function(enemy, killer)
@@ -2359,9 +2386,16 @@ Enemies.onKill = function(enemy, killer)
 	end
 end
 
+-- Forward declaration: enemies apply elements on hit, the element code lives below.
+local applyElement
+
 Enemies.onHitPlayer = function(player, amount, source)
 	sfx("hurt", nil, player)
 	Fighters.damage(player, amount * (Config.EnemyDamageMultiplier or 1), source)
+	-- elemental enemies leave something behind
+	if source and source.element then
+		applyElement(player, source.element)
+	end
 end
 
 Enemies.onBossSummon = function()
@@ -2966,6 +3000,58 @@ local function runRuleWarp(dt)
 	Toast:FireAllClients("THE RIFT MOVES YOU")
 end
 
+-- ---------------------------- elements ----------------------------
+-- Burn ticks, chill slows. Applied by enemies that carry an element, and shown
+-- with a toast so the player knows why their health is dropping.
+local burnUntil = {}
+local chillUntil = {}
+
+applyElement = function(player, element)
+	local combat = Config.Combat or {}
+	if element == "fire" then
+		burnUntil[player] = os.clock() + ((combat.burn and combat.burn.seconds) or 3)
+		Toast:FireClient(player, "BURNING")
+	elseif element == "ice" then
+		chillUntil[player] = os.clock() + ((combat.chill and combat.chill.seconds) or 3)
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			local base = humanoid.WalkSpeed
+			humanoid.WalkSpeed = base * ((combat.chill and combat.chill.slow) or 0.65)
+			task.delay((combat.chill and combat.chill.seconds) or 3, function()
+				if humanoid.Parent then
+					humanoid.WalkSpeed = base
+				end
+			end)
+		end
+		Toast:FireClient(player, "CHILLED")
+	end
+end
+
+local burnTick = 0
+local function updateElements(dt)
+	burnTick = burnTick + dt
+	if burnTick < 1 then
+		return
+	end
+	burnTick = 0
+	local combat = Config.Combat or {}
+	local now = os.clock()
+	for _, player in ipairs(Players:GetPlayers()) do
+		local untilTime = burnUntil[player]
+		if untilTime and untilTime > now then
+			local fighter = Fighters.get(player)
+			local character = player.Character
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			if fighter and humanoid and humanoid.Health > 0 then
+				Fighters.damage(player, humanoid.MaxHealth * ((combat.burn and combat.burn.dps) or 0.012), nil)
+			end
+		elseif untilTime then
+			burnUntil[player] = nil
+		end
+	end
+end
+
 local stateClock = 0
 RunService.Heartbeat:Connect(function(dt)
 	dt = math.min(dt, 0.2)
@@ -2998,6 +3084,7 @@ RunService.Heartbeat:Connect(function(dt)
 		Servants.update(dt)
 		runRuleHazard(dt)
 		runRuleWarp(dt)
+		updateElements(dt)
 
 		if #Players:GetPlayers() > 0 and queueIndex > #queue and Enemies.count() == 0 then
 			roomCleared()
@@ -5314,6 +5401,7 @@ local KINDS = {
 		handColor = Color3.fromRGB(150, 200, 235),
 		material = Enum.Material.SmoothPlastic,
 		barHeight = 4.6,
+		element = "ice",
 		ranged = true,
 		boltColor = Color3.fromRGB(150, 225, 255),
 		glowColor = Color3.fromRGB(150, 220, 255),
@@ -5351,6 +5439,7 @@ local KINDS = {
 		armColor = Color3.fromRGB(126, 156, 186),
 		material = Enum.Material.SmoothPlastic,
 		barHeight = 3.6,
+		element = "ice",
 		glowColor = Color3.fromRGB(140, 220, 255),
 		dress = function(body)
 			local attach = body.attach
@@ -5389,6 +5478,7 @@ local KINDS = {
 		armColor = BONE,
 		material = Enum.Material.Slate,
 		barHeight = 4.7,
+		element = "ice",
 		ranged = true,
 		boltColor = Color3.fromRGB(160, 230, 255),
 		glowColor = Color3.fromRGB(150, 220, 255),
@@ -5428,6 +5518,7 @@ local KINDS = {
 		bootColor = Color3.fromRGB(72, 96, 122),
 		material = Enum.Material.Metal,
 		barHeight = 5.1,
+		element = "ice",
 		glowColor = Color3.fromRGB(120, 210, 255),
 		dress = function(body)
 			local attach = body.attach
@@ -5468,6 +5559,7 @@ local KINDS = {
 		headColor = Color3.fromRGB(168, 210, 236),
 		material = Enum.Material.Ice,
 		barHeight = 5.2,
+		element = "ice",
 		glowColor = Color3.fromRGB(120, 210, 255),
 		glowRange = 26,
 		glowBrightness = 1.3,
@@ -5517,6 +5609,7 @@ local KINDS = {
 		fireball = { cooldown = 3.4, range = 26, damage = 30, speed = 44 },
 		material = Enum.Material.Slate,
 		barHeight = 4.4,
+		element = "fire",
 	},
 	SoulWisp = {
 		hp = 95,
@@ -5731,6 +5824,7 @@ local KINDS = {
 		legColor = Color3.fromRGB(140, 180, 212),
 		material = Enum.Material.Ice,
 		barHeight = 4.8,
+		element = "ice",
 		boss = true,
 		bossType = "warden",
 		blind = true, -- it does not see at all: it hunts by sound
@@ -6146,6 +6240,7 @@ local KINDS = {
 		legColor = Color3.fromRGB(70, 56, 46),
 		material = Enum.Material.Fabric,
 		barHeight = 4.4,
+		element = "fire",
 		dress = function(body)
 			local attach = body.attach
 			local LEATHER = Color3.fromRGB(88, 66, 50)
@@ -6177,6 +6272,7 @@ local KINDS = {
 		boltColor = Color3.fromRGB(255, 200, 120),
 		material = Enum.Material.Fabric,
 		barHeight = 4.6,
+		element = "fire",
 		dress = function(body)
 			local attach = body.attach
 			local WRAP = Color3.fromRGB(196, 174, 142)
@@ -6207,6 +6303,7 @@ local KINDS = {
 		legColor = Color3.fromRGB(70, 56, 46),
 		material = Enum.Material.Sandstone,
 		barHeight = 4.8,
+		element = "fire",
 		boss = true,
 		bossType = "ash",
 		displayName = "Ashen Colossus",
@@ -6860,6 +6957,7 @@ function Enemies.spawn(kind, position, room)
 		speed = def.speed * (Config.ActiveDifficulty and Config.ActiveDifficulty.speed or 1) * ((Config.ActiveRule and Config.ActiveRule.enemySpeed) or 1),
 		damage = def.damage * Config.enemyDamageScale(room or 1) * (Config.ActiveDifficulty and Config.ActiveDifficulty.damage or 1) * ((Config.ActiveRule and Config.ActiveRule.enemyDamage) or 1),
 		reward = def.reward,
+		element = def.element,
 		reach = def.reach or 4.5,
 		ranged = def.ranged or false,
 		rangedBoltColor = def.boltColor,
@@ -6927,18 +7025,40 @@ local function removeEnemy(enemy)
 	end
 end
 
-function Enemies.damage(enemy, amount, killer)
+function Enemies.damage(enemy, amount, killer, crit)
 	if not enemy or not enemy.alive then
 		return
 	end
 	if killer and Enemies.applyCombo then
 		amount = Enemies.applyCombo(killer, amount)
 	end
+	if enemy.shockUntil and enemy.shockUntil > os.clock() then
+		amount = amount * (Config.Combat and Config.Combat.shock and Config.Combat.shock.damage or 1)
+	end
 	enemy.hp = enemy.hp - amount
 	-- A short flinch: the body leans away from the hit for a fifth of a second.
 	enemy.hitAnim = 0.22
+
+	-- knockback: pushed away from whoever hit it, capped so it never teleports
+	if killer and killer.Character then
+		local attacker = killer.Character:FindFirstChild("HumanoidRootPart")
+		local part = enemy.part
+		if attacker and part then
+			local combat = Config.Combat or {}
+			local flat = Vector3.new(part.Position.X - attacker.Position.X, 0, part.Position.Z - attacker.Position.Z)
+			if flat.Magnitude > 0.2 then
+				local push = math.min(combat.knockbackMax or 6, (combat.knockbackBase or 1.4) + amount * (combat.knockbackPerDamage or 0.015))
+				if enemy.isBoss then
+					push = push * 0.25
+				end
+				enemy.knockback = (enemy.knockback or Vector3.new()) + flat.Unit * push
+				enemy.knockbackTime = 0.18
+			end
+		end
+	end
+
 	if Enemies.onHit then
-		Enemies.onHit(enemy, killer)
+		Enemies.onHit(enemy, killer, amount, crit == true)
 	end
 	if enemy.fill then
 		enemy.fill.Size = UDim2.fromScale(math.clamp(enemy.hp / enemy.maxHp, 0, 1), 1)
@@ -7709,6 +7829,29 @@ function Enemies.update(dt)
 			table.remove(list, index)
 		elseif enemy.part and enemy.part.Parent then
 			enemy.isMoving = false
+			-- resolve a telegraphed melee hit: if you moved out of reach, it misses
+			if enemy.pendingHit then
+				if now >= enemy.pendingHit.at then
+					local hit = enemy.pendingHit
+					enemy.pendingHit = nil
+					enemy.restoreTint()
+					local character = hit.player and hit.player.Character
+					local hrp = character and character:FindFirstChild("HumanoidRootPart")
+					if hrp and enemy.part and flatDistance(hrp.Position, enemy.part.Position) <= (enemy.reach or 5) + 2.5 then
+						if Enemies.onHitPlayer then
+							Enemies.onHitPlayer(hit.player, hit.damage, enemy)
+						end
+					end
+				end
+			end
+
+			-- knockback decays fast; bosses barely budge
+			if enemy.knockback and enemy.knockback.Magnitude > 0.05 and (enemy.knockbackTime or 0) > 0 then
+				enemy.knockbackTime = enemy.knockbackTime - dt
+				local step = enemy.knockback * math.min(1, dt * 12)
+				enemy.part.CFrame = CFrame.new(enemy.part.Position + step) * enemy.part.CFrame.Rotation
+				enemy.knockback = enemy.knockback * 0.82
+			end
 			-- some dungeons make enemies heal themselves over time
 			local rule = Config.ActiveRule
 			if rule and rule.regen and enemy.hp < enemy.maxHp then
@@ -7768,12 +7911,13 @@ function Enemies.update(dt)
 						enemy.part.CFrame = faceAt(enemy, ahead, dir, dt)
 					else
 						enemy.part.CFrame = faceAt(enemy, pos, dir, dt)
-						if now > enemy.nextMelee then
-							enemy.nextMelee = now + 1.1
+						if now > enemy.nextMelee and not enemy.pendingHit then
+							enemy.nextMelee = now + 1.2
 							enemy.attackAnim = 0.35
-							if Enemies.onHitPlayer then
-								Enemies.onHitPlayer(target.player, enemy.damage, enemy)
-							end
+							-- wind-up: the hit lands after a beat, so it can be dodged
+							local telegraph = (Config.Combat and Config.Combat.telegraphTime) or 0.3
+							enemy.pendingHit = { at = now + telegraph, player = target.player, damage = enemy.damage }
+							enemy.setTint(Color3.fromRGB(255, 190, 140))
 						end
 					end
 				end
@@ -8749,6 +8893,8 @@ local function newStats()
 		rallyHeal = Config.Abilities.Rally.heal,
 		rallyCooldownMul = 1,
 		executeBonus = 0,
+		critChance = 0,
+		critMultiplier = 1,
 	}
 end
 
@@ -9378,7 +9524,12 @@ function Fighters.swing(player, dir)
 						if enemy.hp / enemy.maxHp <= 0.3 then
 							amount = amount * (1 + f.stats.executeBonus)
 						end
-						Enemies.damage(enemy, amount, player)
+						local combat = Config.Combat or {}
+						local crit = math.random() < ((combat.critChance or 0.12) + (f.stats.critChance or 0))
+						if crit then
+							amount = amount * (((f.stats.critMultiplier or 1) * (combat.critMultiplier or 1.8)))
+						end
+						Enemies.damage(enemy, amount, player, crit)
 					end
 				end
 			end
@@ -11517,6 +11668,7 @@ local LeaderboardRemote = remotes:WaitForChild("Leaderboard")
 local PickTitleRemote = remotes:WaitForChild("PickTitle")
 local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
 local SelectDifficultyRemote = remotes:WaitForChild("SelectDifficulty")
+local HitRemote = remotes:WaitForChild("Hit")
 local BuyPassRemote = remotes:WaitForChild("BuyPass")
 local SfxRemote = remotes:WaitForChild("Sfx")
 local SecretCodeRemote = remotes:WaitForChild("SecretCode")
@@ -11842,6 +11994,51 @@ local function rebuildClassList(state)
 		end
 	end
 end
+-- damage numbers: a floating label at the hit point, gold and bigger on a crit
+HitRemote.OnClientEvent:Connect(function(position, amount, crit)
+	if typeof(position) ~= "Vector3" or typeof(amount) ~= "number" then
+		return
+	end
+
+	local anchor = Instance.new("Part")
+	anchor.Name = "DamageAnchor"
+	anchor.Anchored = true
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.CanTouch = false
+	anchor.Transparency = 1
+	anchor.Size = Vector3.new(0.2, 0.2, 0.2)
+	anchor.CFrame = CFrame.new(position + Vector3.new(0, 1.6, 0))
+	anchor.Parent = Workspace
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.AlwaysOnTop = true
+	billboard.Size = UDim2.fromOffset(crit and 90 or 64, crit and 34 or 26)
+	billboard.Adornee = anchor
+	billboard.Parent = anchor
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.Position = UDim2.fromOffset(0, 0)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBlack
+	label.TextScaled = true
+	label.TextStrokeTransparency = 0.25
+	label.Text = (crit and "CRIT " or "") .. tostring(amount)
+	label.TextColor3 = crit and Color3.fromRGB(255, 210, 110) or Color3.fromRGB(255, 244, 228)
+	label.Parent = billboard
+
+	TweenService:Create(label, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Position = UDim2.fromOffset(0, -30),
+		TextTransparency = 1,
+		TextStrokeTransparency = 1,
+	}):Play()
+
+	task.delay(0.75, function()
+		anchor:Destroy()
+	end)
+end)
+
 local gearPanel = makeFrame(gui, UDim2.fromOffset(740, 430), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
 gearPanel.AnchorPoint = Vector2.new(0.5, 0.5)
 stroke(gearPanel, GOLD, 1.6)

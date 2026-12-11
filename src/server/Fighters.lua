@@ -42,6 +42,8 @@ local function newStats()
 		rallyHeal = Config.Abilities.Rally.heal,
 		rallyCooldownMul = 1,
 		executeBonus = 0,
+		critChance = 0,
+		critMultiplier = 1,
 	}
 end
 
@@ -671,7 +673,12 @@ function Fighters.swing(player, dir)
 						if enemy.hp / enemy.maxHp <= 0.3 then
 							amount = amount * (1 + f.stats.executeBonus)
 						end
-						Enemies.damage(enemy, amount, player)
+						local combat = Config.Combat or {}
+						local crit = math.random() < ((combat.critChance or 0.12) + (f.stats.critChance or 0))
+						if crit then
+							amount = amount * (((f.stats.critMultiplier or 1) * (combat.critMultiplier or 1.8)))
+						end
+						Enemies.damage(enemy, amount, player, crit)
 					end
 				end
 			end

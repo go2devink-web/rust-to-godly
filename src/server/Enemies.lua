@@ -734,6 +734,7 @@ local KINDS = {
 		handColor = Color3.fromRGB(150, 200, 235),
 		material = Enum.Material.SmoothPlastic,
 		barHeight = 4.6,
+		element = "ice",
 		ranged = true,
 		boltColor = Color3.fromRGB(150, 225, 255),
 		glowColor = Color3.fromRGB(150, 220, 255),
@@ -771,6 +772,7 @@ local KINDS = {
 		armColor = Color3.fromRGB(126, 156, 186),
 		material = Enum.Material.SmoothPlastic,
 		barHeight = 3.6,
+		element = "ice",
 		glowColor = Color3.fromRGB(140, 220, 255),
 		dress = function(body)
 			local attach = body.attach
@@ -809,6 +811,7 @@ local KINDS = {
 		armColor = BONE,
 		material = Enum.Material.Slate,
 		barHeight = 4.7,
+		element = "ice",
 		ranged = true,
 		boltColor = Color3.fromRGB(160, 230, 255),
 		glowColor = Color3.fromRGB(150, 220, 255),
@@ -848,6 +851,7 @@ local KINDS = {
 		bootColor = Color3.fromRGB(72, 96, 122),
 		material = Enum.Material.Metal,
 		barHeight = 5.1,
+		element = "ice",
 		glowColor = Color3.fromRGB(120, 210, 255),
 		dress = function(body)
 			local attach = body.attach
@@ -888,6 +892,7 @@ local KINDS = {
 		headColor = Color3.fromRGB(168, 210, 236),
 		material = Enum.Material.Ice,
 		barHeight = 5.2,
+		element = "ice",
 		glowColor = Color3.fromRGB(120, 210, 255),
 		glowRange = 26,
 		glowBrightness = 1.3,
@@ -937,6 +942,7 @@ local KINDS = {
 		fireball = { cooldown = 3.4, range = 26, damage = 30, speed = 44 },
 		material = Enum.Material.Slate,
 		barHeight = 4.4,
+		element = "fire",
 	},
 	SoulWisp = {
 		hp = 95,
@@ -1151,6 +1157,7 @@ local KINDS = {
 		legColor = Color3.fromRGB(140, 180, 212),
 		material = Enum.Material.Ice,
 		barHeight = 4.8,
+		element = "ice",
 		boss = true,
 		bossType = "warden",
 		blind = true, -- it does not see at all: it hunts by sound
@@ -1566,6 +1573,7 @@ local KINDS = {
 		legColor = Color3.fromRGB(70, 56, 46),
 		material = Enum.Material.Fabric,
 		barHeight = 4.4,
+		element = "fire",
 		dress = function(body)
 			local attach = body.attach
 			local LEATHER = Color3.fromRGB(88, 66, 50)
@@ -1597,6 +1605,7 @@ local KINDS = {
 		boltColor = Color3.fromRGB(255, 200, 120),
 		material = Enum.Material.Fabric,
 		barHeight = 4.6,
+		element = "fire",
 		dress = function(body)
 			local attach = body.attach
 			local WRAP = Color3.fromRGB(196, 174, 142)
@@ -1627,6 +1636,7 @@ local KINDS = {
 		legColor = Color3.fromRGB(70, 56, 46),
 		material = Enum.Material.Sandstone,
 		barHeight = 4.8,
+		element = "fire",
 		boss = true,
 		bossType = "ash",
 		displayName = "Ashen Colossus",
@@ -2280,6 +2290,7 @@ function Enemies.spawn(kind, position, room)
 		speed = def.speed * (Config.ActiveDifficulty and Config.ActiveDifficulty.speed or 1) * ((Config.ActiveRule and Config.ActiveRule.enemySpeed) or 1),
 		damage = def.damage * Config.enemyDamageScale(room or 1) * (Config.ActiveDifficulty and Config.ActiveDifficulty.damage or 1) * ((Config.ActiveRule and Config.ActiveRule.enemyDamage) or 1),
 		reward = def.reward,
+		element = def.element,
 		reach = def.reach or 4.5,
 		ranged = def.ranged or false,
 		rangedBoltColor = def.boltColor,
@@ -2347,18 +2358,40 @@ local function removeEnemy(enemy)
 	end
 end
 
-function Enemies.damage(enemy, amount, killer)
+function Enemies.damage(enemy, amount, killer, crit)
 	if not enemy or not enemy.alive then
 		return
 	end
 	if killer and Enemies.applyCombo then
 		amount = Enemies.applyCombo(killer, amount)
 	end
+	if enemy.shockUntil and enemy.shockUntil > os.clock() then
+		amount = amount * (Config.Combat and Config.Combat.shock and Config.Combat.shock.damage or 1)
+	end
 	enemy.hp = enemy.hp - amount
 	-- A short flinch: the body leans away from the hit for a fifth of a second.
 	enemy.hitAnim = 0.22
+
+	-- knockback: pushed away from whoever hit it, capped so it never teleports
+	if killer and killer.Character then
+		local attacker = killer.Character:FindFirstChild("HumanoidRootPart")
+		local part = enemy.part
+		if attacker and part then
+			local combat = Config.Combat or {}
+			local flat = Vector3.new(part.Position.X - attacker.Position.X, 0, part.Position.Z - attacker.Position.Z)
+			if flat.Magnitude > 0.2 then
+				local push = math.min(combat.knockbackMax or 6, (combat.knockbackBase or 1.4) + amount * (combat.knockbackPerDamage or 0.015))
+				if enemy.isBoss then
+					push = push * 0.25
+				end
+				enemy.knockback = (enemy.knockback or Vector3.new()) + flat.Unit * push
+				enemy.knockbackTime = 0.18
+			end
+		end
+	end
+
 	if Enemies.onHit then
-		Enemies.onHit(enemy, killer)
+		Enemies.onHit(enemy, killer, amount, crit == true)
 	end
 	if enemy.fill then
 		enemy.fill.Size = UDim2.fromScale(math.clamp(enemy.hp / enemy.maxHp, 0, 1), 1)
@@ -3129,6 +3162,29 @@ function Enemies.update(dt)
 			table.remove(list, index)
 		elseif enemy.part and enemy.part.Parent then
 			enemy.isMoving = false
+			-- resolve a telegraphed melee hit: if you moved out of reach, it misses
+			if enemy.pendingHit then
+				if now >= enemy.pendingHit.at then
+					local hit = enemy.pendingHit
+					enemy.pendingHit = nil
+					enemy.restoreTint()
+					local character = hit.player and hit.player.Character
+					local hrp = character and character:FindFirstChild("HumanoidRootPart")
+					if hrp and enemy.part and flatDistance(hrp.Position, enemy.part.Position) <= (enemy.reach or 5) + 2.5 then
+						if Enemies.onHitPlayer then
+							Enemies.onHitPlayer(hit.player, hit.damage, enemy)
+						end
+					end
+				end
+			end
+
+			-- knockback decays fast; bosses barely budge
+			if enemy.knockback and enemy.knockback.Magnitude > 0.05 and (enemy.knockbackTime or 0) > 0 then
+				enemy.knockbackTime = enemy.knockbackTime - dt
+				local step = enemy.knockback * math.min(1, dt * 12)
+				enemy.part.CFrame = CFrame.new(enemy.part.Position + step) * enemy.part.CFrame.Rotation
+				enemy.knockback = enemy.knockback * 0.82
+			end
 			-- some dungeons make enemies heal themselves over time
 			local rule = Config.ActiveRule
 			if rule and rule.regen and enemy.hp < enemy.maxHp then
@@ -3188,12 +3244,13 @@ function Enemies.update(dt)
 						enemy.part.CFrame = faceAt(enemy, ahead, dir, dt)
 					else
 						enemy.part.CFrame = faceAt(enemy, pos, dir, dt)
-						if now > enemy.nextMelee then
-							enemy.nextMelee = now + 1.1
+						if now > enemy.nextMelee and not enemy.pendingHit then
+							enemy.nextMelee = now + 1.2
 							enemy.attackAnim = 0.35
-							if Enemies.onHitPlayer then
-								Enemies.onHitPlayer(target.player, enemy.damage, enemy)
-							end
+							-- wind-up: the hit lands after a beat, so it can be dodged
+							local telegraph = (Config.Combat and Config.Combat.telegraphTime) or 0.3
+							enemy.pendingHit = { at = now + telegraph, player = target.player, damage = enemy.damage }
+							enemy.setTint(Color3.fromRGB(255, 190, 140))
 						end
 					end
 				end

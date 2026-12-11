@@ -27,6 +27,7 @@ local LeaderboardRemote = remotes:WaitForChild("Leaderboard")
 local PickTitleRemote = remotes:WaitForChild("PickTitle")
 local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
 local SelectDifficultyRemote = remotes:WaitForChild("SelectDifficulty")
+local HitRemote = remotes:WaitForChild("Hit")
 local BuyPassRemote = remotes:WaitForChild("BuyPass")
 local SfxRemote = remotes:WaitForChild("Sfx")
 local SecretCodeRemote = remotes:WaitForChild("SecretCode")
@@ -352,6 +353,51 @@ local function rebuildClassList(state)
 		end
 	end
 end
+-- damage numbers: a floating label at the hit point, gold and bigger on a crit
+HitRemote.OnClientEvent:Connect(function(position, amount, crit)
+	if typeof(position) ~= "Vector3" or typeof(amount) ~= "number" then
+		return
+	end
+
+	local anchor = Instance.new("Part")
+	anchor.Name = "DamageAnchor"
+	anchor.Anchored = true
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.CanTouch = false
+	anchor.Transparency = 1
+	anchor.Size = Vector3.new(0.2, 0.2, 0.2)
+	anchor.CFrame = CFrame.new(position + Vector3.new(0, 1.6, 0))
+	anchor.Parent = Workspace
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.AlwaysOnTop = true
+	billboard.Size = UDim2.fromOffset(crit and 90 or 64, crit and 34 or 26)
+	billboard.Adornee = anchor
+	billboard.Parent = anchor
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.Position = UDim2.fromOffset(0, 0)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBlack
+	label.TextScaled = true
+	label.TextStrokeTransparency = 0.25
+	label.Text = (crit and "CRIT " or "") .. tostring(amount)
+	label.TextColor3 = crit and Color3.fromRGB(255, 210, 110) or Color3.fromRGB(255, 244, 228)
+	label.Parent = billboard
+
+	TweenService:Create(label, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Position = UDim2.fromOffset(0, -30),
+		TextTransparency = 1,
+		TextStrokeTransparency = 1,
+	}):Play()
+
+	task.delay(0.75, function()
+		anchor:Destroy()
+	end)
+end)
+
 local gearPanel = makeFrame(gui, UDim2.fromOffset(740, 430), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
 gearPanel.AnchorPoint = Vector2.new(0.5, 0.5)
 stroke(gearPanel, GOLD, 1.6)
