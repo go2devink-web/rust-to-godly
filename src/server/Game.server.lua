@@ -136,6 +136,9 @@ local function stateFor(player)
 		godly = fighter and fighter.godly or false,
 		doubleCoins = fighter and fighter.doubleCoins or false,
 		doubleDamage = fighter and fighter.doubleDamage or false,
+		ammo = fighter and fighter.ammo or 0,
+		magSize = (fighter and fighter.magSize) or Config.SoldierMagSize,
+		reloadLeft = fighter and fighter.reloadEnds and math.max(0, fighter.reloadEnds - os.clock()) or 0,
 		dungeon = currentDungeon,
 		cleared = (PlayerData.get(player) and PlayerData.get(player).cleared) or {},
 		alive = Fighters.aliveCount(),
@@ -471,6 +474,10 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 			Fighters.shoot(player, dir, math.clamp(charge, 0, 1))
 		elseif isMage then
 			Fighters.cast(player, dir, math.clamp(charge, 0, 1))
+		end
+	elseif action == "reload" then
+		if fighter.classId == "Soldier" then
+			Fighters.reload(player)
 		end
 	elseif action == "dash" then
 		Fighters.dash(player, dir)

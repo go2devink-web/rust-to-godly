@@ -624,3 +624,15 @@ oAttackUntil.
   shaman's staff orb sat inside the torso, the orc's axe head was a slab across the chest, and
   the golem's crown spikes read as rabbit ears.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+
+## 2026-12-11 - the Soldier rifle has a magazine now
+
+- 30 rounds per magazine, 1.7 second reload, both in Config (SoldierMagSize / SoldierReloadTime).
+- Firing the 31st time does not fire: it starts the reload automatically. Reloading blocks firing
+  for the whole 1.7s, so emptying the mag in the middle of a crowd now costs you.
+- Manual reload with T. It is a no-op if the mag is full or a reload is already running.
+- The HUD's damage line becomes an ammo line for Soldiers: "24 / 30 rounds", or
+  "RELOADING  1.2s" while it is happening. Other classes still see damage per swing.
+- Getting downed and revived refills the magazine, and switching class also refills it, so you
+  never re-enter a fight with a dead gun.
+- Verified: 12/12 files parse, no undefined identifiers, every HUD state field is sent, place rebuilt.

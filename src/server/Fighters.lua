@@ -224,6 +224,9 @@ function Fighters.setup(player)
 		godly = false,
 		doubleCoins = false,
 		doubleDamage = false,
+		ammo = Config.SoldierMagSize,
+		magSize = Config.SoldierMagSize,
+		reloadTime = Config.SoldierReloadTime,
 		classId = "Knight",
 		classDamageMul = 1,
 		classCooldownMul = 1,
@@ -257,6 +260,8 @@ function Fighters.setup(player)
 			fighter.nextSwing = 0
 			fighter.spinningUntil = 0
 			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0, Judgement = 0, Ascend = 0, Realm = 0 }
+			fighter.ammo = fighter.magSize or Config.SoldierMagSize
+			fighter.reloadEnds = nil
 		end
 	end)
 
@@ -352,6 +357,9 @@ function Fighters.setClass(player, classDef)
 	f.classCooldownMul = 1 / (classDef.swingMul or 1)
 	f.stats.maxHp = maxHpFor(f, classDef)
 	f.stats.walkSpeed = classDef.speed or Config.PlayerWalkSpeed
+	f.ammo = Config.SoldierMagSize
+	f.magSize = Config.SoldierMagSize
+	f.reloadEnds = nil
 	refreshWeapon(player)
 
 	local humanoid = getHumanoid(player)
@@ -1091,13 +1099,32 @@ function Fighters.aegis(player)
 end
 
 -- ------------------------------ soldier kit ------------------------------
+function Fighters.reload(player)
+	local f = fighters[player]
+	if not f or f.classId ~= "Soldier" then
+		return false
+	end
+	if f.reloadEnds then
+		return false
+	end
+	if (f.ammo or 0) >= (f.magSize or 0) then
+		return false
+	end
+	f.reloadEnds = os.clock() + (f.reloadTime or 1.7)
+	return true
+end
+
 function Fighters.rifle(player, dir)
 	local f = fighters[player]
 	if not f or f.classId ~= "Soldier" then
 		return
 	end
 	local now = os.clock()
-	if now < f.nextSwing then
+	if now < f.nextSwing or f.reloadEnds then
+		return
+	end
+	if (f.ammo or 0) <= 0 then
+		Fighters.reload(player)
 		return
 	end
 	local humanoid = getHumanoid(player)
@@ -1106,6 +1133,7 @@ function Fighters.rifle(player, dir)
 		return
 	end
 	f.nextSwing = now + 0.16
+	f.ammo = math.max(0, (f.ammo or 0) - 1)
 
 	local aim = root.CFrame.LookVector
 	if dir and dir.Magnitude > 0.1 then
@@ -1936,6 +1964,14 @@ function Fighters.update(dt)
 			local humanoid = getHumanoid(player)
 			if humanoid and humanoid.FloorMaterial ~= Enum.Material.Air then
 				f.doubleJumpReady = true
+			end
+		end
+
+		if f.reloadEnds and now >= f.reloadEnds then
+			f.reloadEnds = nil
+			f.ammo = f.magSize
+			if Fighters.toastRemote then
+				Fighters.toastRemote:FireClient(player, "RELOADED")
 			end
 		end
 

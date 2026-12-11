@@ -257,6 +257,10 @@ Config.DamagePassFreeForTesting = false
 Config.PlayerMaxHP = 500 -- base health before armor and class bonuses
 Config.PlayerWalkSpeed = 20
 Config.PlayerJumpPower = 52
+
+-- Soldier rifle: rounds per magazine, and how long a reload takes (seconds).
+Config.SoldierMagSize = 30
+Config.SoldierReloadTime = 1.7
 Config.PlayerDoubleJumpPower = 58
 Config.HealBetweenRooms = 300
 

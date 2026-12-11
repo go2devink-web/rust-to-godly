@@ -464,6 +464,10 @@ Config.DamagePassFreeForTesting = false
 Config.PlayerMaxHP = 500 -- base health before armor and class bonuses
 Config.PlayerWalkSpeed = 20
 Config.PlayerJumpPower = 52
+
+-- Soldier rifle: rounds per magazine, and how long a reload takes (seconds).
+Config.SoldierMagSize = 30
+Config.SoldierReloadTime = 1.7
 Config.PlayerDoubleJumpPower = 58
 Config.HealBetweenRooms = 300
 
@@ -1135,6 +1139,9 @@ local function stateFor(player)
 		godly = fighter and fighter.godly or false,
 		doubleCoins = fighter and fighter.doubleCoins or false,
 		doubleDamage = fighter and fighter.doubleDamage or false,
+		ammo = fighter and fighter.ammo or 0,
+		magSize = (fighter and fighter.magSize) or Config.SoldierMagSize,
+		reloadLeft = fighter and fighter.reloadEnds and math.max(0, fighter.reloadEnds - os.clock()) or 0,
 		dungeon = currentDungeon,
 		cleared = (PlayerData.get(player) and PlayerData.get(player).cleared) or {},
 		alive = Fighters.aliveCount(),
@@ -1470,6 +1477,10 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 			Fighters.shoot(player, dir, math.clamp(charge, 0, 1))
 		elseif isMage then
 			Fighters.cast(player, dir, math.clamp(charge, 0, 1))
+		end
+	elseif action == "reload" then
+		if fighter.classId == "Soldier" then
+			Fighters.reload(player)
 		end
 	elseif action == "dash" then
 		Fighters.dash(player, dir)
@@ -4844,6 +4855,9 @@ function Fighters.setup(player)
 		godly = false,
 		doubleCoins = false,
 		doubleDamage = false,
+		ammo = Config.SoldierMagSize,
+		magSize = Config.SoldierMagSize,
+		reloadTime = Config.SoldierReloadTime,
 		classId = "Knight",
 		classDamageMul = 1,
 		classCooldownMul = 1,
@@ -4877,6 +4891,8 @@ function Fighters.setup(player)
 			fighter.nextSwing = 0
 			fighter.spinningUntil = 0
 			fighter.cooldowns = { Dash = 0, Spin = 0, Slam = 0, Rally = 0, Hunter = 0, Rain = 0, Berserk = 0, Nova = 0, Meteor = 0, Chain = 0, Rush = 0, Consecrate = 0, Aegis = 0, Grenade = 0, Reinforce = 0, Airstrike = 0, Scythe = 0, Harvest = 0, Army = 0, Judgement = 0, Ascend = 0, Realm = 0 }
+			fighter.ammo = fighter.magSize or Config.SoldierMagSize
+			fighter.reloadEnds = nil
 		end
 	end)
 
@@ -4972,6 +4988,9 @@ function Fighters.setClass(player, classDef)
 	f.classCooldownMul = 1 / (classDef.swingMul or 1)
 	f.stats.maxHp = maxHpFor(f, classDef)
 	f.stats.walkSpeed = classDef.speed or Config.PlayerWalkSpeed
+	f.ammo = Config.SoldierMagSize
+	f.magSize = Config.SoldierMagSize
+	f.reloadEnds = nil
 	refreshWeapon(player)
 
 	local humanoid = getHumanoid(player)
@@ -5711,13 +5730,32 @@ function Fighters.aegis(player)
 end
 
 -- ------------------------------ soldier kit ------------------------------
+function Fighters.reload(player)
+	local f = fighters[player]
+	if not f or f.classId ~= "Soldier" then
+		return false
+	end
+	if f.reloadEnds then
+		return false
+	end
+	if (f.ammo or 0) >= (f.magSize or 0) then
+		return false
+	end
+	f.reloadEnds = os.clock() + (f.reloadTime or 1.7)
+	return true
+end
+
 function Fighters.rifle(player, dir)
 	local f = fighters[player]
 	if not f or f.classId ~= "Soldier" then
 		return
 	end
 	local now = os.clock()
-	if now < f.nextSwing then
+	if now < f.nextSwing or f.reloadEnds then
+		return
+	end
+	if (f.ammo or 0) <= 0 then
+		Fighters.reload(player)
 		return
 	end
 	local humanoid = getHumanoid(player)
@@ -5726,6 +5764,7 @@ function Fighters.rifle(player, dir)
 		return
 	end
 	f.nextSwing = now + 0.16
+	f.ammo = math.max(0, (f.ammo or 0) - 1)
 
 	local aim = root.CFrame.LookVector
 	if dir and dir.Magnitude > 0.1 then
@@ -6556,6 +6595,14 @@ function Fighters.update(dt)
 			local humanoid = getHumanoid(player)
 			if humanoid and humanoid.FloorMaterial ~= Enum.Material.Air then
 				f.doubleJumpReady = true
+			end
+		end
+
+		if f.reloadEnds and now >= f.reloadEnds then
+			f.reloadEnds = nil
+			f.ammo = f.magSize
+			if Fighters.toastRemote then
+				Fighters.toastRemote:FireClient(player, "RELOADED")
 			end
 		end
 
@@ -8437,7 +8484,16 @@ StateRemote.OnClientEvent:Connect(function(state)
 	end
 
 	swordLabel.Text = state.sword
-	dmgLabel.Text = tostring(state.damage) .. " damage per swing"
+	if state.classId == "Soldier" then
+		local reloadLeft = state.reloadLeft or 0
+		if reloadLeft > 0 then
+			dmgLabel.Text = "RELOADING  " .. string.format("%.1f", reloadLeft) .. "s"
+		else
+			dmgLabel.Text = tostring(state.ammo or 0) .. " / " .. tostring(state.magSize or 30) .. " rounds"
+		end
+	else
+		dmgLabel.Text = tostring(state.damage) .. " damage per swing"
+	end
 	coinLabel.Text = "COINS " .. tostring(state.coins or 0)
 	scrapLabel.Text = "MONSTER " .. tostring(state.scrap or 0)
 
@@ -8597,6 +8653,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		toggleShiftLock()
 	elseif input.KeyCode == Enum.KeyCode.M then
 		dungeonPanel.Visible = not dungeonPanel.Visible
+	elseif input.KeyCode == Enum.KeyCode.T then
+		Action:FireServer("reload", nil)
 	end
 end)
 

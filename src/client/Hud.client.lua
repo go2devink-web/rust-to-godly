@@ -1157,7 +1157,16 @@ StateRemote.OnClientEvent:Connect(function(state)
 	end
 
 	swordLabel.Text = state.sword
-	dmgLabel.Text = tostring(state.damage) .. " damage per swing"
+	if state.classId == "Soldier" then
+		local reloadLeft = state.reloadLeft or 0
+		if reloadLeft > 0 then
+			dmgLabel.Text = "RELOADING  " .. string.format("%.1f", reloadLeft) .. "s"
+		else
+			dmgLabel.Text = tostring(state.ammo or 0) .. " / " .. tostring(state.magSize or 30) .. " rounds"
+		end
+	else
+		dmgLabel.Text = tostring(state.damage) .. " damage per swing"
+	end
 	coinLabel.Text = "COINS " .. tostring(state.coins or 0)
 	scrapLabel.Text = "MONSTER " .. tostring(state.scrap or 0)
 
@@ -1317,6 +1326,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		toggleShiftLock()
 	elseif input.KeyCode == Enum.KeyCode.M then
 		dungeonPanel.Visible = not dungeonPanel.Visible
+	elseif input.KeyCode == Enum.KeyCode.T then
+		Action:FireServer("reload", nil)
 	end
 end)
 
