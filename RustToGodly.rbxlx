@@ -369,51 +369,54 @@ end
 
 local function cryptMix(roomNumber, roll)
 	if roomNumber <= 1 then
-		if roll < 0.45 then
-			return "FrostWraith"
+		if roll < 0.35 then
+			return "FrostStalker"
 		end
-		return "Skeleton"
-	end
-	if roomNumber == 2 then
-		if roll < 0.4 then
+		if roll < 0.7 then
 			return "Skeleton"
 		end
-		if roll < 0.62 then
-			return "Knight"
+		return "FrostWraith"
+	end
+	if roomNumber == 2 then
+		if roll < 0.3 then
+			return "FrostStalker"
+		end
+		if roll < 0.55 then
+			return "FrostArcher"
+		end
+		if roll < 0.78 then
+			return "Skeleton"
 		end
 		return "FrostWraith"
 	end
 	if roomNumber == 3 then
-		if roll < 0.24 then
-			return "FrostWraith"
+		if roll < 0.2 then
+			return "FrostStalker"
 		end
-		if roll < 0.4 then
-			return "Archer"
+		if roll < 0.42 then
+			return "FrostArcher"
 		end
-		if roll < 0.58 then
-			return "Knight"
+		if roll < 0.62 then
+			return "FrostKnight"
 		end
-		if roll < 0.66 then
+		if roll < 0.72 then
 			return "IceGolem"
 		end
-		return "Skeleton"
+		return "FrostWraith"
 	end
 	if roll < 0.12 then
 		return "IceGolem"
 	end
-	if roll < 0.3 then
-		return "Knight"
+	if roll < 0.34 then
+		return "FrostKnight"
 	end
-	if roll < 0.52 then
+	if roll < 0.56 then
+		return "FrostArcher"
+	end
+	if roll < 0.74 then
 		return "FrostWraith"
 	end
-	if roll < 0.68 then
-		return "Archer"
-	end
-	if roll < 0.82 then
-		return "Skeleton"
-	end
-	return "FrostWraith"
+	return "FrostStalker"
 end
 
 Config.DungeonMix = {
@@ -3188,6 +3191,124 @@ local KINDS = {
 			local staff = attach(body.handR, "Staff", Vector3.new(0.24, 3.0, 0.24), Vector3.new(0, -0.9, -0.1), Color3.fromRGB(120, 150, 190), Enum.Material.Wood)
 			attach(staff, "Orb", Vector3.new(0.7, 0.7, 0.7), Vector3.new(0, 1.5, 0), FROST, Enum.Material.Neon)
 			attach(body.upperTorso, "FrostTrim", Vector3.new(0.9, 0.12, 0.12), Vector3.new(0, -0.5, -0.62), FROST, Enum.Material.Neon)
+		end,
+	},
+	FrostStalker = {
+		hp = 58,
+		speed = 12.5,
+		damage = 32,
+		reward = 8,
+		reach = 4.6,
+		scale = 0.8,
+		skin = Color3.fromRGB(176, 206, 230),
+		torsoColor = Color3.fromRGB(150, 180, 208),
+		legColor = Color3.fromRGB(126, 156, 186),
+		headColor = Color3.fromRGB(190, 218, 240),
+		armColor = Color3.fromRGB(126, 156, 186),
+		material = Enum.Material.SmoothPlastic,
+		barHeight = 3.6,
+		glowColor = Color3.fromRGB(140, 220, 255),
+		dress = function(body)
+			local attach = body.attach
+			local FUR = Color3.fromRGB(96, 120, 146)
+			local ICE = Color3.fromRGB(210, 240, 255)
+			attach(body.upperTorso, "Mane", Vector3.new(2.5, 0.9, 1.5), Vector3.new(0, 0.85, 0.1), FUR, Enum.Material.Fabric)
+			attach(body.upperTorso, "Hump", Vector3.new(1.9, 1.1, 1.2), Vector3.new(0, 0.95, 0.45), FUR, Enum.Material.Fabric)
+			attach(body.upperTorso, "ManeSpike1", Vector3.new(0.24, 0.7, 0.24), Vector3.new(-0.7, 1.3, 0.1), ICE, Enum.Material.Ice, 0, 0, math.rad(22))
+			attach(body.upperTorso, "ManeSpike2", Vector3.new(0.24, 0.7, 0.24), Vector3.new(0, 1.35, 0.1), ICE, Enum.Material.Ice)
+			attach(body.upperTorso, "ManeSpike3", Vector3.new(0.24, 0.7, 0.24), Vector3.new(0.7, 1.3, 0.1), ICE, Enum.Material.Ice, 0, 0, math.rad(-22))
+			attach(body.head, "Snout", Vector3.new(0.7, 0.62, 0.8), Vector3.new(0, -0.18, -0.95), Color3.fromRGB(160, 190, 216))
+			attach(body.head, "Nose", Vector3.new(0.3, 0.24, 0.2), Vector3.new(0, -0.08, -1.36), Color3.fromRGB(48, 52, 62))
+			attach(body.head, "EarL", Vector3.new(0.3, 0.85, 0.34), Vector3.new(-0.55, 0.95, 0), Color3.fromRGB(126, 156, 186), nil, 0, 0, math.rad(16))
+			attach(body.head, "EarR", Vector3.new(0.3, 0.85, 0.34), Vector3.new(0.55, 0.95, 0), Color3.fromRGB(126, 156, 186), nil, 0, 0, math.rad(-16))
+			attach(body.head, "EyeL", Vector3.new(0.24, 0.2, 0.12), Vector3.new(-0.3, 0.12, -0.78), ICE, Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.24, 0.2, 0.12), Vector3.new(0.3, 0.12, -0.78), ICE, Enum.Material.Neon)
+			attach(body.head, "FangL", Vector3.new(0.14, 0.34, 0.14), Vector3.new(-0.22, -0.4, -1.05), Color3.fromRGB(248, 250, 252))
+			attach(body.head, "FangR", Vector3.new(0.14, 0.34, 0.14), Vector3.new(0.22, -0.4, -1.05), Color3.fromRGB(248, 250, 252))
+			attach(body.lowerTorso, "Tail", Vector3.new(0.3, 0.3, 1.8), Vector3.new(0, 0.2, 0.9), FUR, Enum.Material.Fabric, math.rad(-24), 0, 0)
+			attach(body.lowerTorso, "TailTip", Vector3.new(0.34, 0.34, 0.5), Vector3.new(0, 0.62, 1.72), ICE, Enum.Material.Ice, math.rad(-24), 0, 0)
+			attach(body.handL, "ClawsL", Vector3.new(0.6, 0.2, 0.5), Vector3.new(0, -0.3, -0.3), ICE, Enum.Material.Ice)
+			attach(body.handR, "ClawsR", Vector3.new(0.6, 0.2, 0.5), Vector3.new(0, -0.3, -0.3), ICE, Enum.Material.Ice)
+		end,
+	},
+	FrostArcher = {
+		hp = 62,
+		speed = 7.4,
+		damage = 40,
+		reward = 11,
+		reach = 5.6,
+		scale = 1.0,
+		skin = BONE,
+		torsoColor = Color3.fromRGB(86, 112, 140),
+		legColor = BONE_DARK,
+		headColor = BONE,
+		armColor = BONE,
+		material = Enum.Material.Slate,
+		barHeight = 4.7,
+		ranged = true,
+		boltColor = Color3.fromRGB(160, 230, 255),
+		glowColor = Color3.fromRGB(150, 220, 255),
+		dress = function(body)
+			local attach = body.attach
+			local ICE = Color3.fromRGB(196, 232, 255)
+			local CLOTH_DARK = Color3.fromRGB(56, 78, 104)
+			attach(body.upperTorso, "Tunic", Vector3.new(2.2, 1.9, 1.15), Vector3.new(0, -0.05, 0), CLOTH_DARK, Enum.Material.Fabric)
+			attach(body.upperTorso, "FrostTrim", Vector3.new(2.26, 0.2, 1.2), Vector3.new(0, -0.85, 0), ICE, Enum.Material.Neon)
+			for i = 1, 3 do
+				attach(body.upperTorso, "Rib" .. i, Vector3.new(2.0, 0.16, 0.16), Vector3.new(0, 0.55 - (i - 1) * 0.42, -0.58), BONE_DARK)
+			end
+			attach(body.head, "Hood", Vector3.new(1.68, 0.95, 1.68), Vector3.new(0, 0.42, 0.03), CLOTH_DARK, Enum.Material.Fabric)
+			attach(body.head, "HoodBrim", Vector3.new(1.5, 0.22, 0.4), Vector3.new(0, 0.55, -0.72), CLOTH_DARK, Enum.Material.Fabric)
+			attach(body.head, "EyeL", Vector3.new(0.3, 0.3, 0.14), Vector3.new(-0.32, 0.16, -0.78), ICE, Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.3, 0.3, 0.14), Vector3.new(0.32, 0.16, -0.78), ICE, Enum.Material.Neon)
+			attach(body.head, "Jaw", Vector3.new(0.9, 0.24, 0.55), Vector3.new(0, -0.52, -0.35), BONE_DARK)
+			attach(body.head, "HoodShard", Vector3.new(0.2, 0.7, 0.2), Vector3.new(0, 1.1, 0.1), ICE, Enum.Material.Ice)
+			attach(body.upperTorso, "Quiver", Vector3.new(0.55, 1.6, 0.55), Vector3.new(0.45, 0.35, 0.72), Color3.fromRGB(64, 84, 110), Enum.Material.Wood, math.rad(12))
+			attach(body.upperArmL, "BracerL", Vector3.new(0.95, 0.7, 0.95), Vector3.new(0, -0.2, 0), ICE, Enum.Material.Ice)
+			attach(body.upperArmR, "BracerR", Vector3.new(0.95, 0.7, 0.95), Vector3.new(0, -0.2, 0), ICE, Enum.Material.Ice)
+			attach(body.handL, "Bow", Vector3.new(0.16, 2.8, 0.16), Vector3.new(0, -0.35, -0.35), Color3.fromRGB(150, 190, 220), Enum.Material.Ice)
+			attach(body.handL, "BowString", Vector3.new(0.05, 2.6, 0.05), Vector3.new(0, -0.35, -0.12), ICE, Enum.Material.Neon)
+		end,
+	},
+	FrostKnight = {
+		hp = 200,
+		speed = 6.0,
+		damage = 74,
+		reward = 20,
+		reach = 6.8,
+		scale = 1.15,
+		skin = Color3.fromRGB(150, 178, 204),
+		torsoColor = Color3.fromRGB(122, 150, 178),
+		legColor = Color3.fromRGB(96, 124, 152),
+		headColor = Color3.fromRGB(170, 198, 222),
+		bootColor = Color3.fromRGB(72, 96, 122),
+		material = Enum.Material.Metal,
+		barHeight = 5.1,
+		glowColor = Color3.fromRGB(120, 210, 255),
+		dress = function(body)
+			local attach = body.attach
+			local PLATE = Color3.fromRGB(150, 182, 212)
+			local DEEP = Color3.fromRGB(78, 108, 140)
+			local ICE = Color3.fromRGB(206, 240, 255)
+			attach(body.upperTorso, "Breastplate", Vector3.new(2.25, 1.55, 1.2), Vector3.new(0, 0.15, 0), PLATE, Enum.Material.Metal)
+			attach(body.upperTorso, "Gorget", Vector3.new(1.5, 0.34, 1.1), Vector3.new(0, 1.0, 0), DEEP, Enum.Material.Metal)
+			attach(body.upperTorso, "FrostEmblem", Vector3.new(0.5, 0.7, 0.14), Vector3.new(0, 0.2, -0.63), ICE, Enum.Material.Neon)
+			attach(body.upperTorso, "Cape", Vector3.new(2.2, 2.6, 0.14), Vector3.new(0, -0.35, 0.64), Color3.fromRGB(46, 66, 92), Enum.Material.Fabric)
+			attach(body.upperArmL, "PauldronL", Vector3.new(1.1, 0.5, 1.15), Vector3.new(0, 1.0, 0), DEEP, Enum.Material.Metal)
+			attach(body.upperArmR, "PauldronR", Vector3.new(1.1, 0.5, 1.15), Vector3.new(0, 1.0, 0), DEEP, Enum.Material.Metal)
+			attach(body.upperArmL, "PauldronIceL", Vector3.new(0.26, 1.0, 0.26), Vector3.new(-0.4, 1.35, 0), ICE, Enum.Material.Ice, 0, 0, math.rad(26))
+			attach(body.upperArmR, "PauldronIceR", Vector3.new(0.26, 1.0, 0.26), Vector3.new(0.4, 1.35, 0), ICE, Enum.Material.Ice, 0, 0, math.rad(-26))
+			attach(body.head, "Helmet", Vector3.new(1.68, 1.45, 1.68), Vector3.new(0, 0.08, 0), PLATE, Enum.Material.Metal)
+			attach(body.head, "Visor", Vector3.new(1.15, 0.2, 0.14), Vector3.new(0, 0.1, -0.84), Color3.fromRGB(18, 40, 62), Enum.Material.Neon)
+			attach(body.head, "Crown", Vector3.new(0.24, 0.8, 0.24), Vector3.new(0, 0.95, 0), ICE, Enum.Material.Ice)
+			attach(body.head, "CrownL", Vector3.new(0.2, 0.7, 0.2), Vector3.new(-0.45, 0.95, 0), ICE, Enum.Material.Ice, 0, 0, math.rad(24))
+			attach(body.head, "CrownR", Vector3.new(0.2, 0.7, 0.2), Vector3.new(0.45, 0.95, 0), ICE, Enum.Material.Ice, 0, 0, math.rad(-24))
+			attach(body.footL, "SabatonL", Vector3.new(1.12, 0.55, 1.44), Vector3.new(0, 0.03, -0.02), DEEP, Enum.Material.Metal)
+			attach(body.footR, "SabatonR", Vector3.new(1.12, 0.55, 1.44), Vector3.new(0, 0.03, -0.02), DEEP, Enum.Material.Metal)
+			attach(body.handL, "Shield", Vector3.new(1.9, 2.3, 0.26), Vector3.new(0, -0.2, -0.45), PLATE, Enum.Material.Metal)
+			attach(body.handL, "ShieldRune", Vector3.new(0.5, 1.3, 0.14), Vector3.new(0, -0.2, -0.62), ICE, Enum.Material.Neon)
+			local blade = attach(body.handR, "IceBlade", Vector3.new(0.26, 3.0, 0.5), Vector3.new(0, -1.3, -0.1), ICE, Enum.Material.Ice)
+			attach(blade, "BladeCore", Vector3.new(0.12, 2.8, 0.2), Vector3.new(0, 0, -0.3), Color3.fromRGB(120, 220, 255), Enum.Material.Neon)
 		end,
 	},
 	IceGolem = {

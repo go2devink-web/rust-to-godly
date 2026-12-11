@@ -690,3 +690,19 @@ oAttackUntil.
 - Silhouette work so it reads as dangerous from behind: an ice ridge down the spine, a jaw with
   two fangs, and a bigger glow (range 26 instead of 12) so it lights the floor as it approaches.
 - Verified: 12/12 files parse, no undefined identifiers, golem re-rendered at the new scale.
+
+## 2026-12-11 - three more frost enemies, and the crypt stops borrowing the keep's
+
+- **Frost Stalker** (crypt, room 1+): 12.5 studs/s - the fastest enemy in the game - with a mane,
+  a humped back and claws. 58 HP, 32 damage. It is the thing that catches you while you are
+  dodging a golem.
+- **Frost Archer** (room 2+): bone archer in a hood with ice bracers and an ice bow. Fires blue
+  bolts like the wraith, 62 HP, 40 damage.
+- **Frost Knight** (room 3+): 200 HP, 74 damage, full ice plate, rune shield, glowing blade and a
+  crystal crown. The slow, armoured answer to the stalkers.
+- Crypt roster rebuilt: rooms 1-3 are stalkers, archers and wraiths, then knights and golems join.
+  Ordinary Knights and Archers no longer spawn in the crypt, so nothing is shared with the Keep
+  except the basic skeleton.
+- Renamed the hound: the humanoid rig makes a four-legged wolf impossible, and a bipedal "hound"
+  read as a man in a snout mask. It is a Frost Stalker, which is what it looks like.
+- Verified: 12/12 files parse, no undefined identifiers, all three rendered and checked.

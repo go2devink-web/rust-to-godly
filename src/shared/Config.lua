@@ -162,51 +162,54 @@ end
 
 local function cryptMix(roomNumber, roll)
 	if roomNumber <= 1 then
-		if roll < 0.45 then
-			return "FrostWraith"
+		if roll < 0.35 then
+			return "FrostStalker"
 		end
-		return "Skeleton"
-	end
-	if roomNumber == 2 then
-		if roll < 0.4 then
+		if roll < 0.7 then
 			return "Skeleton"
 		end
-		if roll < 0.62 then
-			return "Knight"
+		return "FrostWraith"
+	end
+	if roomNumber == 2 then
+		if roll < 0.3 then
+			return "FrostStalker"
+		end
+		if roll < 0.55 then
+			return "FrostArcher"
+		end
+		if roll < 0.78 then
+			return "Skeleton"
 		end
 		return "FrostWraith"
 	end
 	if roomNumber == 3 then
-		if roll < 0.24 then
-			return "FrostWraith"
+		if roll < 0.2 then
+			return "FrostStalker"
 		end
-		if roll < 0.4 then
-			return "Archer"
+		if roll < 0.42 then
+			return "FrostArcher"
 		end
-		if roll < 0.58 then
-			return "Knight"
+		if roll < 0.62 then
+			return "FrostKnight"
 		end
-		if roll < 0.66 then
+		if roll < 0.72 then
 			return "IceGolem"
 		end
-		return "Skeleton"
+		return "FrostWraith"
 	end
 	if roll < 0.12 then
 		return "IceGolem"
 	end
-	if roll < 0.3 then
-		return "Knight"
+	if roll < 0.34 then
+		return "FrostKnight"
 	end
-	if roll < 0.52 then
+	if roll < 0.56 then
+		return "FrostArcher"
+	end
+	if roll < 0.74 then
 		return "FrostWraith"
 	end
-	if roll < 0.68 then
-		return "Archer"
-	end
-	if roll < 0.82 then
-		return "Skeleton"
-	end
-	return "FrostWraith"
+	return "FrostStalker"
 end
 
 Config.DungeonMix = {

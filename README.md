@@ -67,6 +67,10 @@ use your abilities, and tapping the world also swings.
   cape and full leg plate; archers have a hood brim, face mask and wrapped bow grip. The
   Castle Ogre carries skull pauldrons, back spines and a bone-studded club; the Bone Lord has
   a tattered robe, crown gems, shoulder spikes and a rune-etched greatblade.
+- The Crypt has its own cast, so it never feels like the Keep in blue: **Frost Stalkers** (fast
+  12.5 studs/s pack hunters), **Frost Archers** (bone archers with ice bows that fire blue
+  bolts), **Frost Knights** (200 HP ice-plate tanks with a rune shield and a glowing blade),
+  **Frost Wraiths** and **Ice Golems**.
 - Tougher company joins later rooms: **Goblin Shamans** (staff casters throwing green bolts),
   **Orcs** (armoured axe fighters, 78 damage), **Frost Wraiths** (crypt casters, slow blue
   bolts) and **Ice Golems** (340 HP walking walls with a glowing core).
