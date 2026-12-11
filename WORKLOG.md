@@ -969,3 +969,22 @@ feels empty. Plus the difficulty was a bit too hard.
   Grind titles outrank the floor ladder because 100 clears is a much longer road than Abyss 25.
 - HUD board panel gained a second footer line: `KEEP 12x    CRYPT 0x`.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+
+## 2026-12-11 - the Crypt boss is now the blind Ice Warden
+
+- New boss kind `IceWarden` replaces the Bone Lord in the Crypt: 2800 HP, scale 2, 48 parts.
+  Ice plate, pauldrons, rune blindfold where the eyes should be, crown of shards, frost cape and a
+  two-handed hammer it drags on the floor.
+- Model was built with `preview-enemies.js` (added to group 8) and looked at before shipping; the
+  dress is written one statement per line because that renderer parses it line by line.
+- It is genuinely blind: `Enemies.update` routes `enemy.blind` bosses to `updateWarden`
+  instead of `updateBoss`. No sight check anywhere in it.
+- Hearing: `hearPlayers` reads each target's horizontal speed. Standing still is silent, walking
+  is audible at 80 studs, sprinting scales the radius up to ~1.9x, anything within 11 studs is felt,
+  and `Enemies.emitNoise` reports attacks - a swing is 2.4x range, about 190 studs.
+- Behaviour: fixed on a sound -> walk to it and slam everything within 16 studs; otherwise wander
+  slowly, dragging the hammer. Slams make noise too, so it can lose track of itself.
+- First sound contact tints it, fires `Enemies.onWardenAlert` ("IT HEARD YOU. IT IS COMING") and
+  restores the tint after half a second.
+- README: boss section, enemy list, and a full "The Ice Warden" section with the noise table.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt, previews rendered.

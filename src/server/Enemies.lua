@@ -21,6 +21,7 @@ Enemies.targets = {}
 Enemies.onKill = nil
 Enemies.onHitPlayer = nil
 Enemies.onBossSummon = nil
+Enemies.onWardenAlert = nil
 
 local GOBLIN = Color3.fromRGB(112, 190, 108)
 local GOBLIN_DARK = Color3.fromRGB(84, 150, 82)
@@ -715,6 +716,61 @@ local KINDS = {
 			attach(body.head, "JawFangR", Vector3.new(0.2, 0.45, 0.2), Vector3.new(0.34, -0.6, -0.72), ICE, Enum.Material.Ice)
 		end,
 	},
+	IceWarden = {
+		hp = 2800,
+		speed = 6.5,
+		damage = 110,
+		reward = 240,
+		reach = 7,
+		scale = 2.0,
+		skin = Color3.fromRGB(178, 214, 240),
+		torsoColor = Color3.fromRGB(196, 228, 250),
+		legColor = Color3.fromRGB(140, 180, 212),
+		material = Enum.Material.Ice,
+		barHeight = 4.8,
+		boss = true,
+		bossType = "warden",
+		blind = true, -- it does not see at all: it hunts by sound
+		hearing = 80, -- studs, multiplied by how loud you are
+		displayName = "Ice Warden",
+		dress = function(body)
+			local attach = body.attach
+			local ICE = Color3.fromRGB(196, 232, 255)
+			local DEEP = Color3.fromRGB(126, 186, 224)
+			local GLOW = Color3.fromRGB(150, 230, 255)
+			for _, side in ipairs({ -1, 1 }) do
+				local pad = attach(body.upperTorso, "Pauldron", Vector3.new(1.6, 1.1, 1.6), Vector3.new(1.3 * side, 0.9, 0), ICE, Enum.Material.Ice, 0, 0, math.rad(-12 * side))
+				attach(pad, "PauldronSpike", Vector3.new(0.4, 1.2, 0.4), Vector3.new(0.25 * side, 0.8, 0), ICE, Enum.Material.Ice, 0, 0, math.rad(16 * side))
+			end
+			attach(body.upperTorso, "ChestPlate", Vector3.new(2.2, 1.6, 0.45), Vector3.new(0, 0.15, -0.68), ICE, Enum.Material.Ice)
+			attach(body.upperTorso, "Core", Vector3.new(0.46, 0.46, 0.22), Vector3.new(0, 0.1, -0.92), GLOW, Enum.Material.Neon)
+			attach(body.head, "Blindfold", Vector3.new(1.7, 0.46, 0.22), Vector3.new(0, 0.16, -0.78), DEEP, Enum.Material.Fabric)
+			attach(body.head, "BlindfoldRune", Vector3.new(0.26, 0.26, 0.12), Vector3.new(0, 0.16, -0.9), GLOW, Enum.Material.Neon)
+			for i = 1, 5 do
+				local t = (i - 3) / 2
+				attach(body.head, "Crown", Vector3.new(0.32, 1.0, 0.32), Vector3.new(t * 0.62, 0.95, 0.1), ICE, Enum.Material.Ice, math.rad(-8), 0, math.rad(-t * 18))
+			end
+			attach(body.head, "Jaw", Vector3.new(1.2, 0.5, 0.6), Vector3.new(0, -0.55, -0.5), DEEP, Enum.Material.Ice)
+			for i = 1, 4 do
+				attach(body.head, "Beard", Vector3.new(0.2, 0.55, 0.2), Vector3.new(-0.45 + (i - 1) * 0.3, -0.85, -0.35), ICE, Enum.Material.Ice)
+			end
+			for i = 1, 4 do
+				attach(body.upperTorso, "SpineRidge", Vector3.new(0.36, 0.9 - i * 0.12, 0.36), Vector3.new(0, 0.9 - i * 0.35, 0.66), ICE, Enum.Material.Ice, math.rad(-16), 0, 0)
+			end
+			attach(body.upperTorso, "Cape", Vector3.new(2.4, 3.4, 0.25), Vector3.new(0, -0.9, 0.78), DEEP, Enum.Material.Fabric)
+			attach(body.upperTorso, "CapeTatter", Vector3.new(1.4, 1.2, 0.2), Vector3.new(0.4, -2.4, 0.8), DEEP, Enum.Material.Fabric)
+			local haft = attach(body.handR, "Haft", Vector3.new(0.55, 3.4, 0.55), Vector3.new(0, -1.6, 0), WOOD, Enum.Material.Wood)
+			local hammer = attach(haft, "HammerHead", Vector3.new(1.8, 1.7, 3.2), Vector3.new(0, -1.9, 0), ICE, Enum.Material.Ice)
+			attach(hammer, "HammerCore", Vector3.new(1.9, 0.55, 1.1), Vector3.new(0, 0, 0), GLOW, Enum.Material.Neon)
+			for _, side in ipairs({ -1, 1 }) do
+				attach(hammer, "HammerSpike", Vector3.new(0.4, 0.8, 0.4), Vector3.new(0, 0.9 * side, 0), ICE, Enum.Material.Ice)
+			end
+			attach(body.upperArmL, "ArmBandL", Vector3.new(1.25, 0.4, 1.25), Vector3.new(0, 0.45, 0), DEEP, Enum.Material.Ice)
+			attach(body.upperArmR, "ArmBandR", Vector3.new(1.25, 0.4, 1.25), Vector3.new(0, 0.45, 0), DEEP, Enum.Material.Ice)
+			attach(body.footL, "FrostClawL", Vector3.new(0.9, 0.5, 0.6), Vector3.new(0, -0.1, -0.75), ICE, Enum.Material.Ice)
+			attach(body.footR, "FrostClawR", Vector3.new(0.9, 0.5, 0.6), Vector3.new(0, -0.1, -0.75), ICE, Enum.Material.Ice)
+		end,
+	},
 	Boss = {
 		hp = 2600,
 		speed = 8,
@@ -923,6 +979,21 @@ function Enemies.list()
 	return list
 end
 
+-- A noise the blind Warden can hear. `loudness` multiplies its hearing range:
+-- swinging a sword is ~2.4x, a sprint is ~1.9x, a footstep is ~1x.
+function Enemies.emitNoise(position, loudness)
+	loudness = loudness or 1
+	for _, enemy in ipairs(list) do
+		if enemy.alive and enemy.blind and enemy.part then
+			local range = (enemy.hearing or 70) * loudness
+			if flatDistance(enemy.part.Position, position) <= range then
+				enemy.heardAt = position
+				enemy.hearUntil = os.clock() + 5
+			end
+		end
+	end
+end
+
 function Enemies.count()
 	local n = 0
 	for _, enemy in ipairs(list) do
@@ -1005,6 +1076,9 @@ function Enemies.spawn(kind, position, room)
 		ranged = def.ranged or false,
 		rangedBoltColor = def.boltColor,
 		isBoss = def.boss or false,
+		blind = def.blind or false,
+		hearing = def.hearing or 70,
+		hearUntil = 0,
 		hitRadius = 2.0 * scale,
 		alive = true,
 		isMoving = false,
@@ -1282,6 +1356,102 @@ local function advance(pos, dir, distance)
 	return stepped
 end
 
+local function updateWarden(enemy, dt)
+	local now = os.clock()
+	if enemy.frozenUntil and enemy.frozenUntil > now then
+		enemy.isMoving = false
+		enemy.restoreTint()
+		return
+	end
+
+	local pos = enemy.part.Position
+	local hearing = enemy.hearing or 70
+
+	-- Hearing. Standing still is silent; walking is audible; sprinting carries
+	-- further. Anything attack-shaped arrives through Enemies.emitNoise.
+	local heard = nil
+	for _, target in ipairs(Enemies.targets) do
+		local hrp = target.hrp
+		if hrp and hrp.Parent then
+			local velocity = hrp.AssemblyLinearVelocity
+			local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+			local dist = flatDistance(pos, hrp.Position)
+			local loudness = speed > 3 and math.clamp(speed / 20, 0.6, 1.9) or 0
+			if loudness > 0 and dist <= hearing * loudness then
+				heard = hrp.Position
+			elseif dist <= 11 then
+				heard = hrp.Position -- close enough to feel the footsteps
+			end
+		end
+	end
+	if (enemy.hearUntil or 0) > now and enemy.heardAt then
+		heard = enemy.heardAt
+	end
+
+	if heard then
+		if not enemy.alerted then
+			enemy.alerted = true
+			enemy.setTint(Color3.fromRGB(255, 210, 210))
+			if Enemies.onWardenAlert then
+				Enemies.onWardenAlert()
+			end
+			task.delay(0.5, function()
+				if enemy.alive then
+					enemy.restoreTint()
+				end
+			end)
+		end
+		enemy.heardAt = heard
+		enemy.hearUntil = now + 4
+	else
+		enemy.alerted = false
+		enemy.heardAt = nil
+	end
+
+	local goal = enemy.heardAt
+	if goal then
+		local flat = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
+		local dist = flat.Magnitude
+		local dir = dist > 0.1 and flat.Unit or Vector3.new(0, 0, 1)
+		if dist > (enemy.reach or 7) then
+			enemy.isMoving = true
+			local nextPos = advance(pos, dir, enemy.speed * dt)
+			enemy.part.CFrame = faceAt(enemy, nextPos, dir, dt)
+		else
+			enemy.isMoving = false
+			enemy.part.CFrame = faceAt(enemy, pos, dir, dt)
+			if now > (enemy.nextMelee or 0) then
+				enemy.nextMelee = now + 1.7
+				enemy.attackAnim = 0.4
+				-- a blind hammer slam: it hits the whole area it thinks you are in
+				for _, target in ipairs(Enemies.targets) do
+					if target.hrp and target.hrp.Parent and flatDistance(target.hrp.Position, pos) < 16 then
+						if Enemies.onHitPlayer then
+							Enemies.onHitPlayer(target.player, enemy.damage, enemy)
+						end
+					end
+				end
+				if Enemies.emitNoise then
+					Enemies.emitNoise(pos, 2)
+				end
+			end
+		end
+	else
+		-- nothing to hear: sweep the room slowly, hammer dragging
+		enemy.isMoving = true
+		if not enemy.patrolPoint or flatDistance(pos, enemy.patrolPoint) < 6 or now > (enemy.patrolUntil or 0) then
+			local angle = rng:NextNumber(0, math.pi * 2)
+			local radius = rng:NextNumber(12, 34)
+			enemy.patrolPoint = pos + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+			enemy.patrolUntil = now + rng:NextNumber(4, 7)
+		end
+		local flat = enemy.patrolPoint - pos
+		flat = Vector3.new(flat.X, 0, flat.Z)
+		local dir = flat.Magnitude > 0.1 and flat.Unit or Vector3.new(0, 0, 1)
+		enemy.part.CFrame = faceAt(enemy, advance(pos, dir, enemy.speed * 0.45 * dt), dir, dt)
+	end
+end
+
 local function updateBoss(enemy, dt, target)
 	local now = os.clock()
 	if enemy.frozenUntil and enemy.frozenUntil > now then
@@ -1485,7 +1655,11 @@ function Enemies.update(dt)
 			enemy.isMoving = false
 			local target, dist = nearestTarget(enemy.part.Position)
 			if enemy.isBoss then
-				updateBoss(enemy, dt, target)
+				if enemy.blind then
+					updateWarden(enemy, dt)
+				else
+					updateBoss(enemy, dt, target)
+				end
 			elseif target and not (enemy.frozenUntil and enemy.frozenUntil > now) then
 				local pos = enemy.part.Position
 				local goal = target.hrp.Position

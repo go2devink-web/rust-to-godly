@@ -3,7 +3,7 @@
 A medieval boss-rush dungeon for Roblox. You start with a **Rusty Sword**, fight through
 ten rooms of goblins, skeletons, knights and archers, and your blade upgrades every
 room: **Rusty â†’ Silver â†’ Diamond â†’ Radioactive â†’ Godly**. After each room you pick one of
-three upgrade cards (called "boons"). Room 10 is the boss fight - the Castle Ogre, or the Bone Lord if he is finished.
+three upgrade cards (called "boons"). Room 10 is the boss fight - the Castle Ogre in the Keep, the Ice Warden in the Crypt.
 
 Made to be played solo or with friends in the same server (co-op: enemies chase whoever
 is closest, everyone gets their own boons).
@@ -47,7 +47,7 @@ the Castle Ogre. The Frozen Crypt is a night-time ice hall: blue marble walls, a
 icicles hanging off the battlements, glowing ice shards, snow drifts, ice spires rising out of
 the corner towers, buttresses down the walls, old bones of adventurers who did not make it, and
 a **frozen well with a floating crystal** where the Keep has its brazier. Its roster is frost
-wraiths, ice golems, frozen knights and skeletons, ending with the **Bone Lord**. Picking a
+wraiths, ice golems, frozen knights and skeletons, ending with the **Ice Warden**. Picking a
 dungeon in the MAP panel rebuilds the arena and lights on the spot (lobby only), so the change is
 instant.
 
@@ -70,8 +70,10 @@ use your abilities, and tapping the world also swings.
   steel-toed boots; brutes wear a fur mantle with bone spurs and a rope-wrapped club;
   skeletons have a spine, collarbones and a cracked skull; knights get a gorget, house crest,
   cape and full leg plate; archers have a hood brim, face mask and wrapped bow grip. The
-  Castle Ogre carries skull pauldrons, back spines and a bone-studded club; the Bone Lord has
-  a tattered robe, crown gems, shoulder spikes and a rune-etched greatblade.
+  Castle Ogre carries skull pauldrons, back spines and a bone-studded club; the Ice Warden is a
+  blind giant in ice plate - a rune blindfold where its eyes should be, a crown of listening shards,
+  a frost cape, and a two-handed hammer it drags along the floor. Dragging it is the point: it hunts
+  by sound, not sight (see "The Ice Warden" below).
 - The Crypt has its own cast, so it never feels like the Keep in blue: **Frost Stalkers** (fast
   12.5 studs/s pack hunters), **Frost Archers** (bone archers with ice bows that fire blue
   bolts), **Frost Knights** (200 HP ice-plate tanks with a rune shield and a glowing blade),
@@ -122,6 +124,29 @@ code changes.
 The board is an **OrderedDataStore**, so it needs the same
 **Game Settings -> Security -> Enable Studio Access to API Services** tick as the coin wallet.
 Without it the game still runs, floors still save to your account, and the board just stays empty.
+
+## The Ice Warden (Frozen Crypt boss)
+
+A giant that **cannot see you at all**. No eyes, just a rune blindfold and a crown of shards. It
+hunts by sound:
+
+| What you do | What it hears |
+|---|---|
+| Stand still | **nothing** - it loses you after ~4 seconds |
+| Walk | heard within **80 studs** |
+| Sprint | heard within **~150 studs** (it ramps with your speed) |
+| Swing your sword | heard within **~190 studs** - attacks are the loudest thing you can do |
+| Stand within 11 studs | heard regardless, it can feel the footsteps |
+
+- While it has a fix on you it walks straight at you and **slams the whole area**, hitting
+  everything within 16 studs. Its slams are loud, so it re-hears itself.
+- When it hears nothing it **wanders slowly**, dragging the hammer, sweeping random points.
+- Its first sound contact fires the alert toast: *"IT HEARD YOU. IT IS COMING."*
+
+The practical fight: hit it, then **stop moving**. Let it walk to where you were, step aside and
+hit again. Ranged classes have it easier - but every shot still makes noise.
+
+Tuning: `blind`, `hearing` and `reach` on the `IceWarden` entry in `Enemies.lua`.
 
 ## The Class Chest (coins)
 

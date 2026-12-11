@@ -589,6 +589,11 @@ function Fighters.swing(player, dir)
 
 	Swords.swing(character, Config.SwingDuration, style)
 
+	-- a sword swing is loud: anything that hunts by sound hears it from far away
+	if Enemies.emitNoise then
+		Enemies.emitNoise(root.Position, 2.4)
+	end
+
 	local look = root.CFrame.LookVector
 	if dir and dir.Magnitude > 0.1 then
 		local flat = Vector3.new(dir.X, 0, dir.Z)

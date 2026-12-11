@@ -588,6 +588,11 @@ Enemies.onBossSummon = function()
 	Toast:FireAllClients(Config.dungeon(currentDungeon).bossGuardToast or "THE BOSS SUMMONS ITS GUARD")
 end
 
+-- The Ice Warden goes on alert the first time it hears anything.
+Enemies.onWardenAlert = function()
+	Toast:FireAllClients(Config.dungeon(currentDungeon).bossGuardToast or "IT HEARD YOU")
+end
+
 -- Gives the Angelic class to whoever owns the Godly Bundle. Also used by the old
 -- standalone class pass, so both routes end here.
 local function grantAngelic(player)
