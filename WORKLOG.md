@@ -1084,3 +1084,22 @@ feels empty. Plus the difficulty was a bit too hard.
 - HUD: new `underworld` map palette (dark violet stone, soulfire courtyard, crimson roof).
 - Title: **DEATHLESS** for clearing it, rank 4; the floor ladder shifted up to make room.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt, enemy previews rendered.
+
+## 2026-12-11 - the Hell Hound is a real quadruped now, with three heads
+
+- It was a humanoid with a snout stuck on - "a person in a dog mask". Every other enemy uses the
+  humanoid rig for the shared walk cycle, weapon mount and hit detection, which cannot produce a dog.
+- New `buildBeastBody`: horizontal torso + chest + hips, four legs on Motor6D joints (upper, lower,
+  paw), tail in three segments with a glowing tip, spine ridge, ember seam down the back, collar,
+  and **three heads** on fanned necks at 0 / +/-0.98 studs with +/-30 degrees of splay.
+- New `animateBeast`: diagonal leg pairs swing together, body reads as a gait rather than a slide.
+  `Enemies.update` picks the animator from `rig.legs`.
+- `spawn` now honours `def.beast` and a per-kind `stand` height (2.9 for the hound) instead of
+  the hardcoded 3.7 humanoid drop; the glow light parents to whichever body part exists.
+- Fireball: middle mouth, every 3.4s within 26 studs - a 1.35-stud neon ball with its own point light,
+  30 damage, 44 studs/s, flies straight and is destroyed by walls (reuses the bolt loop).
+  No breath cone - that was explicitly dropped.
+- Heads were first too close together and read as one lump, and pale horns made it look spiky, so the
+  heads were spread to +/-0.98 and the horns removed; checked with a new `tools/preview-hound.js`
+  (the humanoid preview tool cannot draw a quadruped), which mirrors the hound's numbers.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt, hound preview rendered.

@@ -55,10 +55,21 @@ wraiths, ice golems, frozen knights and skeletons, ending with the **Ice Warden*
 **The Underworld** is purple-black basalt lit by soulfire: green pools of souls set into the floor,
 obsidian teeth growing out of the walls with glowing cracks, rib cages and skulls half sunk in the
 stone, chains hanging from the battlements, glowing fissures running out from the dais, and wisps
-that drift through the hall. Its cast is **Hell Hounds** (fast, harrying), **Soul Wisps** (hooded
-casters throwing green bolts), **Bone Legionnaires** (bone soldiers with a shield wall and a blade)
-and **Reapers** (slow, heavy, dragging a scythe), ending with the **Bone Lord** - the old Crypt boss,
-now in the place he belongs.
+that drift through the hall. Its cast is **Hell Hounds** (three-headed dogs - see below),
+**Soul Wisps** (hooded casters throwing green bolts), **Bone Legionnaires** (bone soldiers with a
+shield wall and a blade) and **Reapers** (slow, heavy, dragging a scythe), ending with the
+**Bone Lord** - the old Crypt boss, now in the place he belongs.
+
+### The Hell Hound
+
+A real quadruped: horizontal barrel body, four legs on joints, a tail, a spine ridge, and **three
+heads** on fanned necks. It is the only enemy in the game not built on the humanoid rig, because a
+hound built on a humanoid skeleton is just a person in a dog mask.
+
+- Runs at 13.5 studs/s - the fastest thing in the game after a sprinting player.
+- **Middle mouth fireball:** every ~3.4s, if you are within 26 studs, the centre head spits a glowing
+  ball (30 damage, 44 studs/s). It travels straight, so pillars stop it, and it is easy to sidestep
+  at range - the danger is being caught while a second and third head bite at you up close.
 
 Picking a dungeon in the MAP panel rebuilds the arena and lights on the spot (lobby only), so the
 change is instant.
@@ -451,6 +462,7 @@ tools/check-lua.js         <- syntax check for all Lua files
 tools/check-globals.js     <- finds identifiers that do not exist (the bug class that broke the Knight)
 tools/preview-enemies.js   <- renders preview/enemies-*.png from the real part data
 tools/preview-sword.js     <- renders a character holding the sword (grip placement check)
+tools/preview-hound.js     <- renders the three-headed Hell Hound (quadruped)
 preview/enemies-1..4.png   <- front and side view of every enemy (two per image)
 ```
 

@@ -54,6 +54,154 @@ local function newRigPart(name, size, color, material, transparency)
 	return piece
 end
 
+-- A quadruped body: horizontal barrel, four legs on Motor6D joints (so they can
+-- swing), three fanned necks with a head each, a tail and a spine ridge.
+-- Front is -Z, same as every other enemy. This exists because a hound built on the
+-- humanoid rig can only ever look like a person in a dog mask.
+local function buildBeastBody(model, root, spec)
+	local S = spec.scale
+	local ASH = spec.skin
+	local DARK = spec.legColor or ASH
+	local SOUL = spec.glowColor or Color3.fromRGB(255, 140, 50)
+	local rig = { legs = {} }
+
+	local function place(name, size, offset, color, material, rx, ry, rz)
+		local p = newRigPart(name, size * S, color or ASH, material or Enum.Material.Slate)
+		p.CFrame = root.CFrame
+			* CFrame.new(offset.X * S, offset.Y * S, offset.Z * S)
+			* CFrame.Angles(rx or 0, ry or 0, rz or 0)
+		p.Parent = model
+		return p
+	end
+
+	local function weld(parent, child)
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = parent
+		w.Part1 = child
+		w.Parent = child
+		return w
+	end
+
+	local torso = place("Torso", Vector3.new(1.55, 1.25, 3.4), Vector3.new(0, 0, 0), ASH)
+	local chest = place("Chest", Vector3.new(1.75, 1.35, 1.3), Vector3.new(0, 0.05, -1.75), ASH)
+	local hips = place("Hips", Vector3.new(1.4, 1.15, 1.1), Vector3.new(0, 0, 1.75), DARK)
+	weld(torso, chest)
+	weld(torso, hips)
+
+	-- spine ridge, dark and spiked, reads from the side
+	for i = 1, 5 do
+		local spike = place("SpineSpike", Vector3.new(0.34, 0.8 - i * 0.06, 0.34),
+			Vector3.new(0, 0.75, -1.1 + i * 0.55), Color3.fromRGB(58, 52, 60), Enum.Material.Slate, math.rad(-18), 0, 0)
+		weld(torso, spike)
+	end
+
+	-- a hot seam down the back, the "breathes fire" tell
+	local seam = place("EmberSeam", Vector3.new(0.28, 0.16, 2.9), Vector3.new(0, 0.68, 0), SOUL, Enum.Material.Neon)
+	weld(torso, seam)
+
+	-- three heads on fanned necks, spread wide enough to read as three
+	local heads = {
+		{ x = 0, z = -2.7, y = 0.9, yaw = 0, neck = 0 },
+		{ x = -0.98, z = -2.35, y = 0.82, yaw = math.rad(30), neck = -0.72 },
+		{ x = 0.98, z = -2.35, y = 0.82, yaw = math.rad(-30), neck = 0.72 },
+	}
+	for index, spot in ipairs(heads) do
+		local forwardX = -math.sin(spot.yaw)
+		local forwardZ = -math.cos(spot.yaw)
+		local neck = place("Neck" .. index, Vector3.new(0.58, 0.58, 1.45),
+			Vector3.new(spot.neck, spot.y - 0.4, spot.z + 0.8), ASH, nil, math.rad(12), spot.yaw, 0)
+		weld(chest, neck)
+
+		local head = place("Head" .. index, Vector3.new(0.92, 0.85, 1.15), Vector3.new(spot.x, spot.y, spot.z), ASH, nil, 0, spot.yaw, 0)
+		weld(neck, head)
+
+		local snout = place("Snout", Vector3.new(0.58, 0.48, 0.8),
+			Vector3.new(spot.x + forwardX * 0.86, spot.y - 0.16, spot.z + forwardZ * 0.86), Color3.fromRGB(120, 110, 120), nil, 0, spot.yaw, 0)
+		weld(head, snout)
+
+		local jaw = place("Jaw", Vector3.new(0.54, 0.2, 0.75),
+			Vector3.new(spot.x + forwardX * 0.88, spot.y - 0.44, spot.z + forwardZ * 0.88), Color3.fromRGB(70, 62, 70), nil, 0, spot.yaw, 0)
+		weld(head, jaw)
+
+		for _, side in ipairs({ -1, 1 }) do
+			local eye = place("Eye", Vector3.new(0.2, 0.18, 0.12),
+				Vector3.new(spot.x + forwardX * 0.58 - math.cos(spot.yaw) * 0.24 * side,
+					spot.y + 0.15,
+					spot.z + forwardZ * 0.58 + math.sin(spot.yaw) * 0.24 * side),
+				SOUL, Enum.Material.Neon, 0, spot.yaw, 0)
+			weld(head, eye)
+
+			local ear = place("Ear", Vector3.new(0.18, 0.58, 0.32),
+				Vector3.new(spot.x - math.cos(spot.yaw) * 0.32 * side, spot.y + 0.62, spot.z + math.sin(spot.yaw) * 0.32 * side + 0.12),
+				ASH, nil, 0, spot.yaw, math.rad(-16 * side))
+			weld(head, ear)
+		end
+	end
+
+	-- legs: front pair and back pair, each upper/lower/paw, pivoting at the shoulder
+	local legSpots = {
+		{ x = -0.62, z = -1.45, front = true },
+		{ x = 0.62, z = -1.45, front = true },
+		{ x = -0.62, z = 1.5, front = false },
+		{ x = 0.62, z = 1.5, front = false },
+	}
+	for index, spot in ipairs(legSpots) do
+		local pivot = root.CFrame * CFrame.new(spot.x * S, -0.42 * S, spot.z * S)
+		local upper = newRigPart("UpperLeg", Vector3.new(0.44, 1.15, 0.44) * S, DARK, Enum.Material.Slate)
+		upper.CFrame = CFrame.new(pivot.Position + Vector3.new(0, -0.6 * S, 0))
+		upper.Parent = model
+
+		local motor = Instance.new("Motor6D")
+		motor.Name = "LegJoint" .. index
+		motor.Part0 = torso
+		motor.Part1 = upper
+		motor.C0 = torso.CFrame:Inverse() * pivot
+		motor.C1 = upper.CFrame:Inverse() * pivot
+		motor.Parent = torso
+
+		local lower = place("LowerLeg", Vector3.new(0.34, 1.05, 0.34),
+			Vector3.new(spot.x, -1.72, spot.z + (spot.front and -0.06 or 0.06)), DARK)
+		weld(upper, lower)
+
+		local paw = place("Paw", Vector3.new(0.52, 0.28, 0.72),
+			Vector3.new(spot.x, -2.28, spot.z + (spot.front and -0.12 or 0.12)), Color3.fromRGB(70, 62, 70))
+		weld(upper, paw)
+
+		rig.legs[index] = { motor = motor, rest = motor.C0, diagonal = index % 2 == 1 }
+	end
+
+	-- tail: three segments kinked upward
+	local tailA = place("TailA", Vector3.new(0.4, 0.4, 0.9), Vector3.new(0, 0.25, 2.55), ASH, nil, math.rad(-24), 0, 0)
+	weld(hips, tailA)
+	local tailB = place("TailB", Vector3.new(0.32, 0.32, 0.8), Vector3.new(0, 0.62, 3.15), ASH, nil, math.rad(-34), 0, 0)
+	weld(tailA, tailB)
+	local tailTip = place("TailTip", Vector3.new(0.34, 0.34, 0.34), Vector3.new(0, 1.0, 3.6), SOUL, Enum.Material.Neon)
+	weld(tailB, tailTip)
+
+	-- collar and a stud, so it reads as something that was chained up
+	local collar = place("Collar", Vector3.new(1.9, 0.35, 0.6), Vector3.new(0, 0.35, -1.35), Color3.fromRGB(160, 164, 176), Enum.Material.Metal)
+	weld(torso, collar)
+	local stud = place("CollarStud", Vector3.new(0.34, 0.34, 0.34), Vector3.new(0, 0.55, -1.35), SOUL, Enum.Material.Neon)
+	weld(collar, stud)
+
+	return { rig = rig, torso = torso, chest = chest, head = heads[1] and model:FindFirstChild("Head1") }
+end
+
+-- Quadruped gait: diagonal pairs move together, body bobs, tail swings.
+local function animateBeast(enemy, dt)
+	local rig = enemy.rig
+	if not rig or not rig.legs then
+		return
+	end
+	local moving = enemy.isMoving
+	enemy.animPhase = enemy.animPhase + dt * (moving and 10 or 2.2)
+	local swing = math.sin(enemy.animPhase) * (moving and 0.6 or 0.06)
+	for _, leg in ipairs(rig.legs) do
+		local sign = leg.diagonal and 1 or -1
+		leg.motor.C0 = leg.rest * CFrame.Angles(swing * sign, 0, 0)
+	end
+end
+
 -- Builds the standard humanoid body. All sizes and offsets are in "unscaled" studs
 -- and multiplied by spec.scale, so the same rig serves a goblin and an ogre.
 local function buildBody(model, root, spec)
@@ -717,36 +865,20 @@ local KINDS = {
 		end,
 	},
 	HellHound = {
-		hp = 60,
+		hp = 90,
 		speed = 13.5,
-		damage = 30,
-		reward = 8,
-		reach = 4.2,
-		scale = 0.85,
+		damage = 26,
+		reward = 10,
+		reach = 5.0,
+		scale = 1.0,
+		beast = true, -- quadruped rig, built by buildBeastBody
+		stand = 2.9, -- root height above the soles
 		skin = Color3.fromRGB(96, 88, 96),
-		torsoColor = Color3.fromRGB(108, 98, 108),
 		legColor = Color3.fromRGB(62, 56, 64),
+		glowColor = Color3.fromRGB(120, 255, 170),
+		fireball = { cooldown = 3.4, range = 26, damage = 30, speed = 44 },
 		material = Enum.Material.Slate,
-		barHeight = 4.2,
-		dress = function(body)
-			local attach = body.attach
-			local ASH = Color3.fromRGB(96, 88, 96)
-			local SOUL = Color3.fromRGB(120, 255, 170)
-			attach(body.head, "Snout", Vector3.new(0.75, 0.6, 1.0), Vector3.new(0, -0.3, -0.85), Color3.fromRGB(120, 110, 120), Enum.Material.Slate)
-			attach(body.head, "EyeL", Vector3.new(0.3, 0.28, 0.14), Vector3.new(-0.3, 0.12, -0.78), SOUL, Enum.Material.Neon)
-			attach(body.head, "EyeR", Vector3.new(0.3, 0.28, 0.14), Vector3.new(0.3, 0.12, -0.78), SOUL, Enum.Material.Neon)
-			attach(body.head, "EarL", Vector3.new(0.24, 0.8, 0.45), Vector3.new(-0.5, 0.8, 0.1), ASH, Enum.Material.Slate, 0, 0, math.rad(22))
-			attach(body.head, "EarR", Vector3.new(0.24, 0.8, 0.45), Vector3.new(0.5, 0.8, 0.1), ASH, Enum.Material.Slate, 0, 0, math.rad(-22))
-			for i = 1, 4 do
-				attach(body.upperTorso, "Spine", Vector3.new(0.3, 0.8 - i * 0.09, 0.3), Vector3.new(0, 0.9 - i * 0.3, 0.6), Color3.fromRGB(58, 52, 60), Enum.Material.Slate, math.rad(-25), 0, 0)
-			end
-			attach(body.upperTorso, "Harness", Vector3.new(2.3, 0.45, 1.45), Vector3.new(0, 0.35, 0), Color3.fromRGB(150, 60, 60), Enum.Material.Fabric)
-			attach(body.upperTorso, "HarnessStud", Vector3.new(0.35, 0.35, 0.35), Vector3.new(0, 0.35, -0.78), SOUL, Enum.Material.Neon)
-			attach(body.upperTorso, "Collar", Vector3.new(2.0, 0.3, 1.3), Vector3.new(0, 0.95, 0), Color3.fromRGB(160, 164, 176), Enum.Material.Metal)
-			attach(body.lowerTorso, "Tail", Vector3.new(0.26, 1.8, 0.26), Vector3.new(0, -0.25, 1.0), ASH, Enum.Material.Slate, math.rad(55), 0, 0)
-			attach(body.handL, "ClawL", Vector3.new(0.55, 0.22, 0.7), Vector3.new(0, -0.38, -0.25), SOUL, Enum.Material.Neon)
-			attach(body.handR, "ClawR", Vector3.new(0.55, 0.22, 0.7), Vector3.new(0, -0.38, -0.25), SOUL, Enum.Material.Neon)
-		end,
+		barHeight = 4.4,
 	},
 	SoulWisp = {
 		hp = 95,
@@ -1158,7 +1290,9 @@ function Enemies.spawn(kind, position, room)
 	-- that height puts the feet on the floor. It used to add 0.9, which made every
 	-- enemy hover a stud above the ground - the "floating" look.
 	local groundY = 0
-	local center = Vector3.new(position.X, groundY + 3.7 * scale, position.Z)
+	-- `stand` is how far the soles sit below the root. Humanoids: 3.7. Beasts have
+	-- four legs and a different height, so each kind can declare its own.
+	local center = Vector3.new(position.X, groundY + (def.stand or 3.7) * scale, position.Z)
 
 	local model = Instance.new("Model")
 	model.Name = kind
@@ -1176,8 +1310,17 @@ function Enemies.spawn(kind, position, room)
 	model.PrimaryPart = root
 	model.Parent = folder
 
-	local body = buildBody(model, root, def)
-	def.dress(body)
+	local body
+	if def.beast then
+		body = buildBeastBody(model, root, def)
+	else
+		body = buildBody(model, root, def)
+		if def.dress then
+			def.dress(body)
+		end
+	end
+
+	local glowParent = body.upperTorso or body.torso or root
 
 	local tintParts = {}
 	for _, piece in ipairs(model:GetChildren()) do
@@ -1191,7 +1334,7 @@ function Enemies.spawn(kind, position, room)
 	light.Color = glowColor
 	light.Range = def.glowRange or (def.boss and 55 or 12)
 	light.Brightness = def.glowBrightness or (def.boss and 2.2 or 0.35)
-	light.Parent = body.upperTorso
+	light.Parent = glowParent
 
 	local enemy = {
 		kind = kind,
@@ -1210,6 +1353,9 @@ function Enemies.spawn(kind, position, room)
 		rangedBoltColor = def.boltColor,
 		isBoss = def.boss or false,
 		blind = def.blind or false,
+		beast = def.beast or false,
+		fireball = def.fireball,
+		nextFireball = 0,
 		hearing = def.hearing or 70,
 		hearUntil = 0,
 		hitRadius = 2.0 * scale,
@@ -1355,6 +1501,38 @@ local function spawnArrow(enemy, target)
 		damage = enemy.damage,
 		source = enemy,
 		life = 3.5,
+	}
+end
+
+local function spawnFireball(enemy, target, spec)
+	-- straight out of the middle head: the root's forward is -Z, and the three
+	-- heads sit in front of the chest
+	local origin = (enemy.part.CFrame * CFrame.new(0, 0.85, -3.4)).Position
+	local aim = target.hrp.Position + Vector3.new(0, 1, 0)
+	local dir = (aim - origin).Unit
+
+	local ball = effectPart({
+		Name = "Fireball",
+		Size = Vector3.new(1.35, 1.35, 1.35),
+		CFrame = CFrame.new(origin),
+		Color = Color3.fromRGB(255, 150, 60),
+		Material = Enum.Material.Neon,
+	})
+	ball.Shape = Enum.PartType.Ball
+
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(255, 140, 50)
+	light.Range = 20
+	light.Brightness = 2.4
+	light.Parent = ball
+
+	arrows[#arrows + 1] = {
+		part = ball,
+		dir = dir,
+		speed = (spec and spec.speed) or 42,
+		damage = (spec and spec.damage) or enemy.damage,
+		source = enemy,
+		life = 4,
 	}
 end
 
@@ -1807,6 +1985,14 @@ function Enemies.update(dt)
 					speed = speed * enemy.slowFactor
 				end
 
+				-- three-headed hound: spits a fireball out of the middle mouth while
+				-- it closes the distance
+				if enemy.fireball and dist < enemy.fireball.range and now > (enemy.nextFireball or 0) then
+					enemy.nextFireball = now + enemy.fireball.cooldown
+					enemy.attackAnim = 0.35
+					spawnFireball(enemy, target, enemy.fireball)
+				end
+
 				if enemy.ranged then
 					if dist < 22 then
 						enemy.isMoving = true
@@ -1841,7 +2027,11 @@ function Enemies.update(dt)
 					end
 				end
 			end
-			animateRig(enemy, dt)
+			if enemy.rig and enemy.rig.legs then
+				animateBeast(enemy, dt)
+			else
+				animateRig(enemy, dt)
+			end
 		end
 	end
 end
