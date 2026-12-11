@@ -769,3 +769,26 @@ oAttackUntil.
   dashes instead of leetspeak-adjacent words, so it is not guessable by trying the game's title.
 - Still case-insensitive and still checked server side. The point of a longer code is only to stop
   casual guessing; the repo is public, so anyone who reads the source can see it.
+
+## 2026-12-11 - playtest feedback: feet on the ground, props on the walls, gentler rooms
+
+First real playtest happened. Two notes came back: enemies look stiff/floaty, and the arena
+feels empty. Plus the difficulty was a bit too hard.
+
+- Floaty: enemies were spawned at groundY = 0.9, and the body hangs 3.7 * scale below its root,
+  so every enemy hovered 0.9 studs above the floor. Now groundY = 0 - feet sit exactly on the
+  stone, for a goblin and for the ogre.
+- Stiff: the walk cycle only swung arms and legs. It now bobs the body on each step, leans into
+  the walk, rolls slightly side to side, bends the knees and keeps the feet level. Getting hit
+  makes the body flinch back for 0.22s; a swing lunges the torso forward. Turning is smoothed
+  (aceAt, 7 rad/s) instead of snapping every frame - that snap was the "sliding prop" feel.
+- All of it is driven through the RootJoint motor, so the part's real position and the health bar
+  never drift.
+- Empty arena: new World.buildProps walks the inside of all four walls and scatters crates
+  (some stacked), barrels with iron bands, rubble piles, wall banners, weapon racks and braziers
+  with real point lights. Gate lanes, the spawn pad and the chest are kept clear, and the layout
+  is seeded (Random.new(2026)) so it is the same arena every session.
+- Difficulty, all in Config: oomEnemyCount 8 -> 6 in room 1 (cap 20 -> 18), HP growth 0.32 ->
+  0.26 per room, enemy damage x0.85 via EnemyDamageMultiplier, melee cooldown 0.95 -> 1.1s,
+  heal between rooms 300 -> 400.
+- Verified: 12/12 files parse, place rebuilt (323 KB).

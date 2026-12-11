@@ -307,7 +307,11 @@ Config.Music = {
 	bossPattern = { 0, 0, 0, 12, 0, 0, 10, 0, 0, 0, 0, 12, 7, 5, 3, 2 },
 }
 Config.PlayerDoubleJumpPower = 58
-Config.HealBetweenRooms = 300
+Config.HealBetweenRooms = 400 -- was 300; a bit more health back between rooms
+
+-- Every hit a monster lands on you is scaled by this. 1 = exactly the numbers in
+-- the enemy list above. 0.85 makes the whole game 15% gentler.
+Config.EnemyDamageMultiplier = 0.85
 
 -- Armor tiers, bought with monster coins during a run. hp is the bonus it adds.
 Config.Armor = {
@@ -406,11 +410,13 @@ Config.EnemySpawnPoints = {
 Config.PlayerSpawn = Vector3.new(0, 5, 58)
 
 function Config.roomEnemyCount(room)
-	return math.min(6 + room * 2, 20)
+	-- Was 6 + 2 per room up to 20. Reports said that was a bit too hard, so the
+	-- curve is gentler: room 1 is 6 monsters instead of 8, the cap is 18 not 20.
+	return math.min(5 + math.floor(room * 1.5), 18)
 end
 
 function Config.enemyHPGrowth(room)
-	return 1 + 0.32 * (room - 1)
+	return 1 + 0.26 * (room - 1)
 end
 
 function Config.swordForTier(tier)

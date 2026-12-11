@@ -392,7 +392,7 @@ end
 
 Enemies.onHitPlayer = function(player, amount, source)
 	sfx("hurt", nil, player)
-	Fighters.damage(player, amount, source)
+	Fighters.damage(player, amount * (Config.EnemyDamageMultiplier or 1), source)
 end
 
 Enemies.onBossSummon = function()

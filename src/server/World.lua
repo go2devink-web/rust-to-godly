@@ -659,6 +659,164 @@ local function buildCryptBones(folder)
 	end
 end
 
+-- Loose wall furniture. Without this the courtyard reads as an empty stone box:
+-- a few crates, barrels, rubble piles, wall banners, weapon racks and braziers
+-- are enough to make the edges feel lived in without blocking the middle where
+-- the fighting happens.
+local function buildProps(folder)
+	local rng = Random.new(2026)
+	local wood = Color3.fromRGB(96, 68, 44)
+	local woodDark = Color3.fromRGB(64, 45, 30)
+	local iron = Color3.fromRGB(72, 76, 84)
+	local keepOut = {
+		{ x = Config.PlayerSpawn.X, z = Config.PlayerSpawn.Z, r = 16 },
+		{ x = 18, z = 66, r = 12 },
+	}
+
+	local function freeAt(x, z)
+		for _, spot in ipairs(keepOut) do
+			if Vector2.new(x - spot.x, z - spot.z).Magnitude < spot.r then
+				return false
+			end
+		end
+		return true
+	end
+
+	local function placeAt(name, size, cframe, color, material, collide)
+		local part = newPart({
+			Name = name,
+			Size = size,
+			Color = color,
+			Material = material or Enum.Material.Wood,
+			CanCollide = collide ~= false,
+		})
+		part.CFrame = cframe
+		part.Parent = folder
+		return part
+	end
+
+	local function crate(cf, size)
+		placeAt("Crate", size, cf * CFrame.new(0, size.Y / 2, 0), wood, Enum.Material.WoodPlanks)
+		for _, sign in ipairs({ -1, 1 }) do
+			placeAt("CrateBand", Vector3.new(size.X + 0.2, 0.4, size.Z + 0.2),
+				cf * CFrame.new(0, size.Y / 2 + sign * size.Y * 0.34, 0), woodDark, Enum.Material.Wood, false)
+		end
+		-- one plank laid across the top so it doesn't read as a plain cube
+		placeAt("CrateLid", Vector3.new(size.X * 0.35, 0.3, size.Z + 0.3),
+			cf * CFrame.new(0, size.Y + 0.1, 0), woodDark, Enum.Material.Wood, false)
+	end
+
+	local function barrel(cf, height, radius)
+		local body = placeAt("Barrel", Vector3.new(height, radius * 2, radius * 2),
+			cf * CFrame.new(0, height / 2, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			wood, Enum.Material.WoodPlanks)
+		body.Shape = Enum.PartType.Cylinder
+		for _, y in ipairs({ height * 0.22, height * 0.78 }) do
+			local band = placeAt("BarrelBand", Vector3.new(0.5, radius * 2.12, radius * 2.12),
+				cf * CFrame.new(0, y, 0) * CFrame.Angles(0, 0, math.rad(90)), iron, Enum.Material.Metal, false)
+			band.Shape = Enum.PartType.Cylinder
+		end
+	end
+
+	local function rubble(cf, spread)
+		for _ = 1, rng:NextInteger(4, 7) do
+			local size = rng:NextNumber(0.8, 2.3)
+			local chunk = placeAt("Rubble", Vector3.new(size, size * 0.7, size * 1.15),
+				cf * CFrame.new(rng:NextNumber(-spread, spread), size * 0.3, rng:NextNumber(-spread, spread))
+					* CFrame.Angles(rng:NextNumber(-0.25, 0.25), rng:NextNumber(0, 6.2), rng:NextNumber(-0.25, 0.25)),
+				STONE_DARK, Enum.Material.Slate, false)
+			chunk.CanQuery = false
+		end
+	end
+
+	local function banner(cf)
+		-- Hung high on the wall, above torch height, so they never overlap.
+		placeAt("BannerPole", Vector3.new(9.5, 0.5, 0.5), cf * CFrame.new(0, 21.3, 0), woodDark, Enum.Material.Wood, false)
+		placeAt("BannerCloth", Vector3.new(8, 9, 0.22), cf * CFrame.new(0, 16.5, 0), ROOF_COLOR, Enum.Material.Fabric, false)
+		placeAt("BannerTrim", Vector3.new(8.2, 0.75, 0.3), cf * CFrame.new(0, 11.9, 0), GOLD, Enum.Material.Metal, false)
+	end
+
+	local function weaponRack(cf)
+		for _, sign in ipairs({ -1, 1 }) do
+			placeAt("RackPost", Vector3.new(0.6, 7, 0.6), cf * CFrame.new(sign * 4, 3.5, 0), woodDark, Enum.Material.Wood)
+		end
+		placeAt("RackBar", Vector3.new(9, 0.5, 0.5), cf * CFrame.new(0, 6.2, 0), woodDark, Enum.Material.Wood, false)
+		for i = -1, 1 do
+			placeAt("RackBlade", Vector3.new(0.35, 8, 0.16),
+				cf * CFrame.new(i * 2.4, 4.4, 0.5) * CFrame.Angles(0, 0, math.rad(i * 5)), iron, Enum.Material.Metal, false)
+			placeAt("RackHilt", Vector3.new(1.7, 0.35, 0.35),
+				cf * CFrame.new(i * 2.4, 8.6, 0.5), GOLD, Enum.Material.Metal, false)
+		end
+	end
+
+	local function brazier(cf)
+		placeAt("BrazierStand", Vector3.new(1.5, 4, 1.5), cf * CFrame.new(0, 2, 0), iron, Enum.Material.Metal)
+		placeAt("BrazierBowl", Vector3.new(4.6, 1.6, 4.6), cf * CFrame.new(0, 4.6, 0), iron, Enum.Material.Metal)
+		local fire = placeAt("BrazierFire", Vector3.new(2.8, 1.3, 2.8), cf * CFrame.new(0, 5.7, 0), FIRE, Enum.Material.Neon, false)
+		local light = Instance.new("PointLight")
+		light.Color = FIRE
+		light.Range = 36
+		light.Brightness = 2.2
+		light.Parent = fire
+	end
+
+	-- Walk the inside of each wall, leaving the middle (gate) of every wall clear.
+	local sides = {
+		{ axis = "z", sign = 1 },
+		{ axis = "z", sign = -1 },
+		{ axis = "x", sign = 1 },
+		{ axis = "x", sign = -1 },
+	}
+	for _, side in ipairs(sides) do
+		local t = -(HALF - 18)
+		while t <= HALF - 18 do
+			local nearGate = math.abs(t) < 22
+			local depth = HALF - 7 - rng:NextNumber(0, 4)
+			local x, z, rot
+			if side.axis == "z" then
+				x, z, rot = t, side.sign * depth, 0
+			else
+				x, z, rot = side.sign * depth, t, math.rad(90)
+			end
+
+			if not nearGate and freeAt(x, z) then
+				local cf = CFrame.new(x, 0, z) * CFrame.Angles(0, rot, 0)
+				local roll = rng:NextNumber(0, 1)
+				if roll < 0.20 then
+					local baseSize = Vector3.new(rng:NextNumber(3, 4.2), rng:NextNumber(3, 4.2), rng:NextNumber(3, 4.2))
+					crate(cf, baseSize)
+					if rng:NextNumber(0, 1) < 0.45 then
+						crate(cf * CFrame.new(0, baseSize.Y, 0) * CFrame.Angles(0, rng:NextNumber(-0.4, 0.4), 0),
+							Vector3.new(rng:NextNumber(2, 2.8), rng:NextNumber(2, 2.8), rng:NextNumber(2, 2.8)))
+					end
+				elseif roll < 0.38 then
+					barrel(cf, rng:NextNumber(3.6, 4.6), 1.5)
+					if rng:NextNumber(0, 1) < 0.5 then
+						barrel(cf * CFrame.new(3.4, 0, 1.2), rng:NextNumber(3.2, 4), 1.3)
+					end
+				elseif roll < 0.58 then
+					rubble(cf, 3.5)
+				elseif roll < 0.72 then
+					local depthOnWall = HALF - 3.2
+					local bx, bz
+					if side.axis == "z" then
+						bx, bz = t, side.sign * depthOnWall
+					else
+						bx, bz = side.sign * depthOnWall, t
+					end
+					banner(CFrame.new(bx, 0, bz) * CFrame.Angles(0, rot, 0))
+				elseif roll < 0.85 then
+					weaponRack(cf)
+				else
+					brazier(cf)
+				end
+			end
+
+			t = t + 17 + rng:NextNumber(0, 7)
+		end
+	end
+end
+
 function World.build(dungeonId)
 	local dungeon = Config.dungeon(dungeonId)
 	applyTheme(dungeon)
@@ -689,6 +847,7 @@ function World.build(dungeonId)
 		buildIceDecor(arena)
 		buildCryptBones(arena)
 	end
+	buildProps(arena)
 	local chestPrompt = buildChest(arena)
 
 	return {

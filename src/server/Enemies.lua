@@ -118,9 +118,9 @@ local function buildBody(model, root, spec)
 		return motor
 	end
 
-	joint("RootJoint", root, lowerTorso, 0, 0.4, 0)
-	joint("Waist", lowerTorso, upperTorso, 0, 0.4, 0)
-	joint("Neck", upperTorso, head, 0, 2.1, 0)
+	local rootJoint = joint("RootJoint", root, lowerTorso, 0, 0.4, 0)
+	local waist = joint("Waist", lowerTorso, upperTorso, 0, 0.4, 0)
+	local neck = joint("Neck", upperTorso, head, 0, 2.1, 0)
 
 	local shoulderL = joint("LeftShoulder", upperTorso, upperArmL, -1.5, 2.2, 0)
 	local shoulderR = joint("RightShoulder", upperTorso, upperArmR, 1.5, 2.2, 0)
@@ -131,16 +131,23 @@ local function buildBody(model, root, spec)
 
 	local hipL = joint("LeftHip", lowerTorso, upperLegL, -0.55, -0.45, 0)
 	local hipR = joint("RightHip", lowerTorso, upperLegR, 0.55, -0.45, 0)
-	joint("LeftKnee", upperLegL, lowerLegL, -0.55, -1.95, 0)
-	joint("RightKnee", upperLegR, lowerLegR, 0.55, -1.95, 0)
-	joint("LeftAnkle", lowerLegL, footL, -0.55, -3.2, 0)
-	joint("RightAnkle", lowerLegR, footR, 0.55, -3.2, 0)
+	local kneeL = joint("LeftKnee", upperLegL, lowerLegL, -0.55, -1.95, 0)
+	local kneeR = joint("RightKnee", upperLegR, lowerLegR, 0.55, -1.95, 0)
+	local ankleL = joint("LeftAnkle", lowerLegL, footL, -0.55, -3.2, 0)
+	local ankleR = joint("RightAnkle", lowerLegR, footR, 0.55, -3.2, 0)
 
 	body.rig = {
+		rootJoint = { motor = rootJoint, rest = rootJoint.C0 },
+		waist = { motor = waist, rest = waist.C0 },
+		neck = { motor = neck, rest = neck.C0 },
 		shoulderL = { motor = shoulderL, rest = shoulderL.C0 },
 		shoulderR = { motor = shoulderR, rest = shoulderR.C0 },
 		hipL = { motor = hipL, rest = hipL.C0 },
 		hipR = { motor = hipR, rest = hipR.C0 },
+		kneeL = { motor = kneeL, rest = kneeL.C0 },
+		kneeR = { motor = kneeR, rest = kneeR.C0 },
+		ankleL = { motor = ankleL, rest = ankleL.C0 },
+		ankleR = { motor = ankleR, rest = ankleR.C0 },
 	}
 
 	body.lowerTorso = lowerTorso
@@ -943,7 +950,10 @@ function Enemies.spawn(kind, position, room)
 	local growth = Config.enemyHPGrowth(room or 1)
 	local hp = def.hp * (def.boss and (1 + 0.12 * ((room or 1) - 5)) or growth)
 	local scale = def.scale
-	local groundY = 0.9
+	-- 3.7 * scale is exactly how far the soles sit below the root, so a root at
+	-- that height puts the feet on the floor. It used to add 0.9, which made every
+	-- enemy hover a stud above the ground - the "floating" look.
+	local groundY = 0
 	local center = Vector3.new(position.X, groundY + 3.7 * scale, position.Z)
 
 	local model = Instance.new("Model")
@@ -1000,6 +1010,9 @@ function Enemies.spawn(kind, position, room)
 		isMoving = false,
 		animPhase = rng:NextNumber(0, 6),
 		attackAnim = 0,
+		hitAnim = 0,
+		scale = scale,
+		yaw = math.pi,
 		nextMelee = 0,
 		nextShot = os.clock() + 1.5,
 		slowUntil = 0,
@@ -1050,6 +1063,8 @@ function Enemies.damage(enemy, amount, killer)
 		amount = Enemies.applyCombo(killer, amount)
 	end
 	enemy.hp = enemy.hp - amount
+	-- A short flinch: the body leans away from the hit for a fifth of a second.
+	enemy.hitAnim = 0.22
 	if enemy.fill then
 		enemy.fill.Size = UDim2.fromScale(math.clamp(enemy.hp / enemy.maxHp, 0, 1), 1)
 	end
@@ -1160,24 +1175,69 @@ end
 
 local function animateRig(enemy, dt)
 	local rig = enemy.rig
-	if not rig then
+	if not rig or not rig.rootJoint then
 		return
 	end
-	local rate = enemy.isMoving and 7 or 1.8
-	enemy.animPhase = enemy.animPhase + dt * rate
-	local baseSwing = enemy.isMoving and math.sin(enemy.animPhase) * 0.62 or math.sin(enemy.animPhase) * 0.06
-	local armSwing = baseSwing
+	local scale = enemy.scale or 1
+	local moving = enemy.isMoving
+	enemy.animPhase = enemy.animPhase + dt * (moving and 7 or 1.6)
+
+	local stride = math.sin(enemy.animPhase)
+	local step = math.abs(math.sin(enemy.animPhase * 2))
+
+	-- Bob the whole body up and down on each step, lean into the walk, and roll
+	-- slightly side to side. All of it goes through the root joint, so the part's
+	-- real position (and the health bar) never drifts.
+	local bob = moving and step * 0.13 * scale or math.sin(enemy.animPhase) * 0.02 * scale
+	local lean = moving and 0.10 or 0
+	local roll = moving and stride * 0.055 or 0
+	local armSwing = moving and stride * 0.72 or stride * 0.05
+	local kneeL = moving and math.max(0, -stride) * 0.5 or 0
+	local kneeR = moving and math.max(0, stride) * 0.5 or 0
 
 	if enemy.attackAnim > 0 then
 		enemy.attackAnim = enemy.attackAnim - dt
 		local t = 1 - math.max(enemy.attackAnim, 0) / 0.35
-		armSwing = armSwing + math.sin(t * math.pi) * 1.5
+		local swing = math.sin(t * math.pi)
+		armSwing = armSwing + swing * 1.5
+		lean = lean + swing * 0.18
 	end
 
+	if (enemy.hitAnim or 0) > 0 then
+		enemy.hitAnim = math.max(enemy.hitAnim - dt, 0)
+		local k = enemy.hitAnim / 0.22
+		lean = lean - k * 0.30
+		bob = bob + k * 0.06 * scale
+	end
+
+	rig.rootJoint.motor.C0 = rig.rootJoint.rest
+		* CFrame.new(0, bob, 0)
+		* CFrame.Angles(-lean, 0, roll)
 	rig.shoulderL.motor.C0 = rig.shoulderL.rest * CFrame.Angles(armSwing, 0, 0)
 	rig.shoulderR.motor.C0 = rig.shoulderR.rest * CFrame.Angles(-armSwing, 0, 0)
-	rig.hipL.motor.C0 = rig.hipL.rest * CFrame.Angles(-baseSwing * 0.85, 0, 0)
-	rig.hipR.motor.C0 = rig.hipR.rest * CFrame.Angles(baseSwing * 0.85, 0, 0)
+	rig.hipL.motor.C0 = rig.hipL.rest * CFrame.Angles(stride * 0.62, 0, 0)
+	rig.hipR.motor.C0 = rig.hipR.rest * CFrame.Angles(-stride * 0.62, 0, 0)
+	rig.kneeL.motor.C0 = rig.kneeL.rest * CFrame.Angles(-kneeL, 0, 0)
+	rig.kneeR.motor.C0 = rig.kneeR.rest * CFrame.Angles(-kneeR, 0, 0)
+	rig.ankleL.motor.C0 = rig.ankleL.rest * CFrame.Angles(kneeL * 0.7, 0, 0)
+	rig.ankleR.motor.C0 = rig.ankleR.rest * CFrame.Angles(kneeR * 0.7, 0, 0)
+	rig.neck.motor.C0 = rig.neck.rest * CFrame.Angles(lean * 0.8, 0, -roll * 0.6)
+end
+
+-- Turns an enemy toward `dir` over a few frames instead of snapping to it.
+-- Enemies used to rotate instantly on every frame, which is a big part of why
+-- they read as sliding props rather than creatures.
+local TURN_RATE = 7
+local function faceAt(enemy, position, dir, dt)
+	if dir.Magnitude < 0.001 then
+		dir = Vector3.new(0, 0, 1)
+	end
+	local want = math.atan2(-dir.X, -dir.Z)
+	local current = enemy.yaw or want
+	local delta = (want - current + math.pi) % (math.pi * 2) - math.pi
+	local step = math.clamp(delta, -TURN_RATE * dt, TURN_RATE * dt)
+	enemy.yaw = current + step
+	return CFrame.new(position) * CFrame.Angles(0, enemy.yaw, 0)
 end
 
 local function updateBoss(enemy, dt, target)
@@ -1383,13 +1443,13 @@ function Enemies.update(dt)
 					if dist < 22 then
 						enemy.isMoving = true
 						local back = pos - dir * speed * dt
-						enemy.part.CFrame = CFrame.lookAt(back, back + dir)
+						enemy.part.CFrame = faceAt(enemy, back, dir, dt)
 					elseif dist > 36 then
 						enemy.isMoving = true
 						local ahead = pos + dir * speed * dt
-						enemy.part.CFrame = CFrame.lookAt(ahead, ahead + dir)
+						enemy.part.CFrame = faceAt(enemy, ahead, dir, dt)
 					else
-						enemy.part.CFrame = CFrame.lookAt(pos, pos + dir)
+						enemy.part.CFrame = faceAt(enemy, pos, dir, dt)
 					end
 					if now > enemy.nextShot then
 						enemy.nextShot = now + 2.6
@@ -1400,11 +1460,11 @@ function Enemies.update(dt)
 					if dist > enemy.reach then
 						enemy.isMoving = true
 						local ahead = pos + dir * speed * dt
-						enemy.part.CFrame = CFrame.lookAt(ahead, ahead + dir)
+						enemy.part.CFrame = faceAt(enemy, ahead, dir, dt)
 					else
-						enemy.part.CFrame = CFrame.lookAt(pos, pos + dir)
+						enemy.part.CFrame = faceAt(enemy, pos, dir, dt)
 						if now > enemy.nextMelee then
-							enemy.nextMelee = now + 0.95
+							enemy.nextMelee = now + 1.1
 							enemy.attackAnim = 0.35
 							if Enemies.onHitPlayer then
 								Enemies.onHitPlayer(target.player, enemy.damage, enemy)

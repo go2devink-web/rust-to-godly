@@ -10,6 +10,10 @@ is closest, everyone gets their own boons).
 
 ![status](https://img.shields.io/badge/status-playable-brightgreen)
 
+**Latest (11 Dec):** playtest pass — enemies stand on the floor and actually walk (bob, lean,
+knee bend, flinch, smooth turning), the courtyard has crates, barrels, rubble, banners, weapon
+racks and lit braziers along the walls, and the difficulty curve is gentler.
+
 ## Play it in 60 seconds (no coding)
 
 1. Install **Roblox Studio** (free) from https://create.roblox.com
@@ -314,6 +318,7 @@ Everything worth changing lives in `src/shared/Config.lua` (or `ReplicatedStorag
 | `PlayerMaxHP`, `PlayerWalkSpeed` | How tough and fast you are |
 | `roomEnemyCount(room)` | How many enemies spawn per room |
 | `enemyHPGrowth(room)` | How much enemy HP grows per room |
+| `EnemyDamageMultiplier` | Scales every hit a monster lands on you (0.85 = 15% gentler) |
 
 Boons (upgrade cards) are in `src/shared/Upgrades.lua` â€” each card is a name, a
 description and one line that changes a stat. Add your own by copying a card.
