@@ -1429,3 +1429,10 @@ update sits above the specials - check-globals caught it.
 - Still 0: `GamePassClassID`, `CoinPassID`, `DamagePassID` - those passes are not created yet,
   and the startup warning will keep listing them until they are.
 - Verified: 12/12 files parse, place rebuilt (529 KB). Needs one Publish from Studio to take effect.
+
+## 2026-12-11 - 2x Damage pass wired
+
+- `Config.DamagePassID = 2117852219`. Buying it doubles damage; ownership is checked on click and
+  applied on join for returning owners.
+- Remaining unset: `CoinPassID` (2x Money) and `GamePassClassID` (Angelic class).
+- Verified: 12/12 files parse, place rebuilt.

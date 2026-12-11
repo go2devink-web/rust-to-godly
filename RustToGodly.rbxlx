@@ -1184,7 +1184,7 @@ Config.CoinPassName = "2x Money"
 Config.CoinPassPrice = 150
 Config.CoinPassFreeForTesting = false
 
-Config.DamagePassID = 0
+Config.DamagePassID = 2117852219
 Config.DamagePassName = "2x Damage"
 Config.DamagePassPrice = 200
 Config.DamagePassFreeForTesting = false
