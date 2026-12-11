@@ -911,3 +911,12 @@ feels empty. Plus the difficulty was a bit too hard.
   `Enemies.targets or {}`, so the first frames of a server cannot crash on a nil.
 - README: Angelic section, bundle description, and a "fixed 11 Dec" note on enemy collision.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+
+## 2026-12-11 - damage back up: EnemyDamageMultiplier 0.85 -> 1.3
+
+- Doubling base HP to 1000 (plus the heal bump) had made the game clearly easier. Rather than
+  undo the health change, the damage dial moved the other way.
+- Goblin now hits for 36 instead of 24, the Ogre for 162 instead of 106. Against 1000 HP that is
+  roughly the old "500 HP vs 28" ratio, so the bar is bigger but it drains at a similar rate.
+- Kept: 1000 base HP, 600 heal, 6 enemies in room 1, -1 stud reach, enemies blocked by pillars.
+- README tuning table updated.

@@ -321,7 +321,7 @@ Everything worth changing lives in `src/shared/Config.lua` (or `ReplicatedStorag
 | `GodlyBonusHP` | Extra max HP from the Godly Bundle (600) |
 | `roomEnemyCount(room)` | How many enemies spawn per room |
 | `enemyHPGrowth(room)` | How much enemy HP grows per room |
-| `EnemyDamageMultiplier` | Scales every hit a monster lands on you (0.85 = 15% gentler) |
+| `EnemyDamageMultiplier` | Scales every hit a monster lands on you (1.3 = 30% harder than the raw numbers) |
 
 Boons (upgrade cards) are in `src/shared/Upgrades.lua` â€” each card is a name, a
 description and one line that changes a stat. Add your own by copying a card.

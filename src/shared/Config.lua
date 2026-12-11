@@ -310,8 +310,9 @@ Config.PlayerDoubleJumpPower = 58
 Config.HealBetweenRooms = 600 -- scaled with the 1000 base health
 
 -- Every hit a monster lands on you is scaled by this. 1 = exactly the numbers in
--- the enemy list above. 0.85 makes the whole game 15% gentler.
-Config.EnemyDamageMultiplier = 0.85
+-- the enemy list above. At the 1000 HP base, 1.3 lands close to the old 500 HP
+-- feel: the numbers hit harder, but you have twice the bar.
+Config.EnemyDamageMultiplier = 1.3
 
 -- The armor shop was removed. Health is just the flat base above, plus a class
 -- bonus, plus boon cards. The Godly Bundle still has to be worth 300 Robux, so
