@@ -973,6 +973,20 @@ function Config.difficultyFor(id)
 	return Config.Difficulties[1]
 end
 
+-- Retention rewards: a daily login bonus that grows with a streak, and coins for
+-- time spent in a session.
+Config.Rewards = {
+	dailyCoins = 150,
+	dailyStreakBonus = 50, -- added per consecutive day
+	dailyStreakMax = 7,
+	playtime = {
+		{ minutes = 5, coins = 75 },
+		{ minutes = 15, coins = 150 },
+		{ minutes = 30, coins = 300 },
+		{ minutes = 60, coins = 600 },
+	},
+}
+
 -- The Abyss: endless mode. After the boss room the gate keeps opening, rooms get
 -- harder forever, and a death ends the run instead of restarting the room. The
 -- floor you reached is saved and ranked.
@@ -2010,6 +2024,72 @@ local function teleportPlayer(player, toLobby)
 	character:PivotTo(CFrame.new(base + offset))
 end
 
+-- ---------------------------- rewards ----------------------------
+-- Daily login bonus (UTC day based, grows with a streak) and coins for time in
+-- a session. Playtime milestones are per session on purpose - they reward playing
+-- now, not hoarding.
+local session = {}
+
+local function dayNumber()
+	return math.floor(os.time() / 86400)
+end
+
+local function claimDaily(player)
+	local data = PlayerData.get(player)
+	if not data then
+		return
+	end
+	local today = dayNumber()
+	if (data.lastDaily or 0) >= today then
+		return
+	end
+
+	local rewards = Config.Rewards or {}
+	local streak = 1
+	if (data.lastDaily or 0) == today - 1 then
+		streak = math.min((data.streak or 0) + 1, rewards.dailyStreakMax or 7)
+	end
+	data.lastDaily = today
+	data.streak = streak
+
+	local coins = (rewards.dailyCoins or 150) + (streak - 1) * (rewards.dailyStreakBonus or 50)
+	local total = PlayerData.addCoins(player, coins)
+	PlayerData.save(player)
+	Toast:FireClient(player, "DAILY REWARD: +" .. coins .. " coins   (day " .. streak .. ", you have " .. total .. ")")
+end
+
+local function trackPlaytime(player, dt)
+	local entry = session[player]
+	if not entry then
+		entry = { seconds = 0, claimed = {} }
+		session[player] = entry
+	end
+	entry.seconds = entry.seconds + dt
+
+	local rewards = Config.Rewards or {}
+	for index, step in ipairs(rewards.playtime or {}) do
+		local need = (step.minutes or 0) * 60
+		if not entry.claimed[index] and entry.seconds >= need then
+			entry.claimed[index] = true
+			local total = PlayerData.addCoins(player, step.coins or 0)
+			PlayerData.save(player)
+			Toast:FireClient(player, "PLAYTIME REWARD (" .. step.minutes .. " min): +" .. (step.coins or 0) .. " coins   (you have " .. total .. ")")
+		end
+	end
+end
+
+local function nextPlaytimeSeconds(player)
+	local entry = session[player]
+	local seconds = entry and entry.seconds or 0
+	for index, step in ipairs((Config.Rewards or {}).playtime or {}) do
+		local need = (step.minutes or 0) * 60
+		if not (entry and entry.claimed[index]) and seconds < need then
+			return math.max(0, need - seconds)
+		end
+	end
+	return nil
+end
+
 local function stateFor(player)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -2040,6 +2120,8 @@ local function stateFor(player)
 		difficulty = (Config.ActiveDifficulty and Config.ActiveDifficulty.id) or "normal",
 		ruleName = Config.ActiveRule and Config.ActiveRule.name or "",
 		ruleText = Config.ActiveRule and Config.ActiveRule.text or "",
+		nextRewardIn = nextPlaytimeSeconds(player),
+		dailyReady = (PlayerData.get(player) and (PlayerData.get(player).lastDaily or 0) or 0) < dayNumber(),
 		chosenTitle = (PlayerData.get(player) and PlayerData.get(player).title) or "",
 		titles = (function()
 			local list = {}
@@ -2460,6 +2542,7 @@ local function joinPlayer(player)	PlayerData.load(player)
 			Fighters.setClass(player, def)
 		end
 	end
+	claimDaily(player)
 	Leaderboard:FireClient(player, boardTop)
 	State:FireClient(player, stateFor(player))
 
@@ -3115,6 +3198,11 @@ RunService.Heartbeat:Connect(function(dt)
 				startLobby()
 			end
 		end
+	end
+
+	-- playtime rewards accrue in every phase, not just fights
+	for _, player in ipairs(Players:GetPlayers()) do
+		trackPlaytime(player, dt)
 	end
 
 	stateClock = stateClock + dt
@@ -11582,6 +11670,8 @@ local function blank()
 		class = "Knight",
 		bestFloor = 0, -- deepest Abyss floor ever reached
 		title = "", -- the title they picked; "" means "wear the best one"
+		lastDaily = 0, -- UTC day number of the last daily reward
+		streak = 0, -- consecutive days claimed
 	}
 end
 
@@ -11620,6 +11710,12 @@ function PlayerData.load(player)
 	end
 	if type(data.title) ~= "string" then
 		data.title = ""
+	end
+	if type(data.lastDaily) ~= "number" then
+		data.lastDaily = 0
+	end
+	if type(data.streak) ~= "number" then
+		data.streak = 0
 	end
 	if type(data.clears) ~= "table" then
 		data.clears = {}
@@ -12469,7 +12565,7 @@ classesButton.Activated:Connect(function()
 end)
 
 -- ABYSS board: the five deepest runs. Built once, filled by the server.
-local boardPanel = makeFrame(gui, UDim2.fromOffset(212, 196), UDim2.new(1, -16, 0, 70), STONE, 0.25, 10)
+local boardPanel = makeFrame(gui, UDim2.fromOffset(212, 232), UDim2.new(1, -16, 0, 70), STONE, 0.25, 10)
 boardPanel.AnchorPoint = Vector2.new(1, 0)
 boardPanel.Visible = false
 stroke(boardPanel, GOLD, 1.2)
@@ -12488,6 +12584,9 @@ boardMine.TextXAlignment = Enum.TextXAlignment.Left
 
 local boardClears = makeLabel(boardPanel, "", UDim2.new(1, -16, 0, 18), UDim2.fromOffset(8, 174), 10, MUTED)
 boardClears.TextXAlignment = Enum.TextXAlignment.Left
+
+local boardRewards = makeLabel(boardPanel, "", UDim2.new(1, -16, 0, 18), UDim2.fromOffset(8, 194), 10, PARCHMENT)
+boardRewards.TextXAlignment = Enum.TextXAlignment.Left
 
 LeaderboardRemote.OnClientEvent:Connect(function(list)
 	local hasAny = false
@@ -13481,6 +13580,21 @@ StateRemote.OnClientEvent:Connect(function(state)
 			parts[#parts + 1] = string.upper(dungeon.id) .. " " .. count .. "x"
 		end
 		boardClears.Text = table.concat(parts, "    ")
+	end
+
+	do
+		local nextIn = state.nextRewardIn
+		if state.dailyReady then
+			boardRewards.Text = "DAILY REWARD READY"
+			boardRewards.TextColor3 = GOLD
+		elseif nextIn then
+			local total = math.max(0, math.floor(nextIn))
+			boardRewards.Text = string.format("NEXT BONUS IN %d:%02d", math.floor(total / 60), total % 60)
+			boardRewards.TextColor3 = PARCHMENT
+		else
+			boardRewards.Text = "ALL PLAYTIME BONUSES CLAIMED"
+			boardRewards.TextColor3 = MUTED
+		end
 	end
 
 	local hp = math.max(0, math.floor(state.hp))

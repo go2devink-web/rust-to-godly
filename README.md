@@ -293,6 +293,19 @@ Each boss has one signature move on a ~9 second timer, on top of its normal char
 - **Iron Automaton** unleashes a two-wave gear storm.
 - **Void Herald** folds the rift, dragging players in and cutting whoever lands close.
 
+## Rewards (daily + playtime)
+
+Two reasons to open the game again, both paid in class-roll coins:
+
+- **Daily reward** - first join of each UTC day. **150 coins**, plus **50 per consecutive day**,
+  capped at a 7-day streak (day 7 pays 450). Miss a day and the streak resets to 1. Claimed
+  automatically on join with a toast.
+- **Playtime rewards** - per session: **75** coins at 5 minutes, **150** at 15, **300** at 30,
+  **600** at 60. Reset when you leave, so they reward playing now rather than hoarding.
+
+The lobby panel shows the state: **DAILY REWARD READY**, or **NEXT BONUS IN 4:12**, or
+**ALL PLAYTIME BONUSES CLAIMED** once the hour is done. Both are knobs in `Config.Rewards`.
+
 ## The Class Chest (coins)
 
 The board is an **OrderedDataStore**, so it needs the same

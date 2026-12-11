@@ -715,7 +715,7 @@ classesButton.Activated:Connect(function()
 end)
 
 -- ABYSS board: the five deepest runs. Built once, filled by the server.
-local boardPanel = makeFrame(gui, UDim2.fromOffset(212, 196), UDim2.new(1, -16, 0, 70), STONE, 0.25, 10)
+local boardPanel = makeFrame(gui, UDim2.fromOffset(212, 232), UDim2.new(1, -16, 0, 70), STONE, 0.25, 10)
 boardPanel.AnchorPoint = Vector2.new(1, 0)
 boardPanel.Visible = false
 stroke(boardPanel, GOLD, 1.2)
@@ -734,6 +734,9 @@ boardMine.TextXAlignment = Enum.TextXAlignment.Left
 
 local boardClears = makeLabel(boardPanel, "", UDim2.new(1, -16, 0, 18), UDim2.fromOffset(8, 174), 10, MUTED)
 boardClears.TextXAlignment = Enum.TextXAlignment.Left
+
+local boardRewards = makeLabel(boardPanel, "", UDim2.new(1, -16, 0, 18), UDim2.fromOffset(8, 194), 10, PARCHMENT)
+boardRewards.TextXAlignment = Enum.TextXAlignment.Left
 
 LeaderboardRemote.OnClientEvent:Connect(function(list)
 	local hasAny = false
@@ -1727,6 +1730,21 @@ StateRemote.OnClientEvent:Connect(function(state)
 			parts[#parts + 1] = string.upper(dungeon.id) .. " " .. count .. "x"
 		end
 		boardClears.Text = table.concat(parts, "    ")
+	end
+
+	do
+		local nextIn = state.nextRewardIn
+		if state.dailyReady then
+			boardRewards.Text = "DAILY REWARD READY"
+			boardRewards.TextColor3 = GOLD
+		elseif nextIn then
+			local total = math.max(0, math.floor(nextIn))
+			boardRewards.Text = string.format("NEXT BONUS IN %d:%02d", math.floor(total / 60), total % 60)
+			boardRewards.TextColor3 = PARCHMENT
+		else
+			boardRewards.Text = "ALL PLAYTIME BONUSES CLAIMED"
+			boardRewards.TextColor3 = MUTED
+		end
 	end
 
 	local hp = math.max(0, math.floor(state.hp))

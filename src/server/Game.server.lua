@@ -342,6 +342,72 @@ local function teleportPlayer(player, toLobby)
 	character:PivotTo(CFrame.new(base + offset))
 end
 
+-- ---------------------------- rewards ----------------------------
+-- Daily login bonus (UTC day based, grows with a streak) and coins for time in
+-- a session. Playtime milestones are per session on purpose - they reward playing
+-- now, not hoarding.
+local session = {}
+
+local function dayNumber()
+	return math.floor(os.time() / 86400)
+end
+
+local function claimDaily(player)
+	local data = PlayerData.get(player)
+	if not data then
+		return
+	end
+	local today = dayNumber()
+	if (data.lastDaily or 0) >= today then
+		return
+	end
+
+	local rewards = Config.Rewards or {}
+	local streak = 1
+	if (data.lastDaily or 0) == today - 1 then
+		streak = math.min((data.streak or 0) + 1, rewards.dailyStreakMax or 7)
+	end
+	data.lastDaily = today
+	data.streak = streak
+
+	local coins = (rewards.dailyCoins or 150) + (streak - 1) * (rewards.dailyStreakBonus or 50)
+	local total = PlayerData.addCoins(player, coins)
+	PlayerData.save(player)
+	Toast:FireClient(player, "DAILY REWARD: +" .. coins .. " coins   (day " .. streak .. ", you have " .. total .. ")")
+end
+
+local function trackPlaytime(player, dt)
+	local entry = session[player]
+	if not entry then
+		entry = { seconds = 0, claimed = {} }
+		session[player] = entry
+	end
+	entry.seconds = entry.seconds + dt
+
+	local rewards = Config.Rewards or {}
+	for index, step in ipairs(rewards.playtime or {}) do
+		local need = (step.minutes or 0) * 60
+		if not entry.claimed[index] and entry.seconds >= need then
+			entry.claimed[index] = true
+			local total = PlayerData.addCoins(player, step.coins or 0)
+			PlayerData.save(player)
+			Toast:FireClient(player, "PLAYTIME REWARD (" .. step.minutes .. " min): +" .. (step.coins or 0) .. " coins   (you have " .. total .. ")")
+		end
+	end
+end
+
+local function nextPlaytimeSeconds(player)
+	local entry = session[player]
+	local seconds = entry and entry.seconds or 0
+	for index, step in ipairs((Config.Rewards or {}).playtime or {}) do
+		local need = (step.minutes or 0) * 60
+		if not (entry and entry.claimed[index]) and seconds < need then
+			return math.max(0, need - seconds)
+		end
+	end
+	return nil
+end
+
 local function stateFor(player)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -372,6 +438,8 @@ local function stateFor(player)
 		difficulty = (Config.ActiveDifficulty and Config.ActiveDifficulty.id) or "normal",
 		ruleName = Config.ActiveRule and Config.ActiveRule.name or "",
 		ruleText = Config.ActiveRule and Config.ActiveRule.text or "",
+		nextRewardIn = nextPlaytimeSeconds(player),
+		dailyReady = (PlayerData.get(player) and (PlayerData.get(player).lastDaily or 0) or 0) < dayNumber(),
 		chosenTitle = (PlayerData.get(player) and PlayerData.get(player).title) or "",
 		titles = (function()
 			local list = {}
@@ -792,6 +860,7 @@ local function joinPlayer(player)	PlayerData.load(player)
 			Fighters.setClass(player, def)
 		end
 	end
+	claimDaily(player)
 	Leaderboard:FireClient(player, boardTop)
 	State:FireClient(player, stateFor(player))
 
@@ -1447,6 +1516,11 @@ RunService.Heartbeat:Connect(function(dt)
 				startLobby()
 			end
 		end
+	end
+
+	-- playtime rewards accrue in every phase, not just fights
+	for _, player in ipairs(Players:GetPlayers()) do
+		trackPlaytime(player, dt)
 	end
 
 	stateClock = stateClock + dt

@@ -21,6 +21,8 @@ local function blank()
 		class = "Knight",
 		bestFloor = 0, -- deepest Abyss floor ever reached
 		title = "", -- the title they picked; "" means "wear the best one"
+		lastDaily = 0, -- UTC day number of the last daily reward
+		streak = 0, -- consecutive days claimed
 	}
 end
 
@@ -59,6 +61,12 @@ function PlayerData.load(player)
 	end
 	if type(data.title) ~= "string" then
 		data.title = ""
+	end
+	if type(data.lastDaily) ~= "number" then
+		data.lastDaily = 0
+	end
+	if type(data.streak) ~= "number" then
+		data.streak = 0
 	end
 	if type(data.clears) ~= "table" then
 		data.clears = {}

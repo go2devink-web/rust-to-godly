@@ -766,6 +766,20 @@ function Config.difficultyFor(id)
 	return Config.Difficulties[1]
 end
 
+-- Retention rewards: a daily login bonus that grows with a streak, and coins for
+-- time spent in a session.
+Config.Rewards = {
+	dailyCoins = 150,
+	dailyStreakBonus = 50, -- added per consecutive day
+	dailyStreakMax = 7,
+	playtime = {
+		{ minutes = 5, coins = 75 },
+		{ minutes = 15, coins = 150 },
+		{ minutes = 30, coins = 300 },
+		{ minutes = 60, coins = 600 },
+	},
+}
+
 -- The Abyss: endless mode. After the boss room the gate keeps opening, rooms get
 -- harder forever, and a death ends the run instead of restarting the room. The
 -- floor you reached is saved and ranked.

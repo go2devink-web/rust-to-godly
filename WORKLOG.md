@@ -1315,3 +1315,18 @@ update sits above the specials - check-globals caught it.
 - The holder is 20x16 and still follows the mouse exactly as the dot did; the touch-device hide and
   the position update are unchanged.
 - Verified: 12/12 files parse, place rebuilt.
+
+## 2026-12-11 - daily and playtime rewards
+
+- **Daily**: first join of each UTC day pays 150 coins + 50 per consecutive day (cap 7, so day 7 is
+  450). Stored as `lastDaily` (day number) and `streak`; granted in `claimDaily` on join with a
+  toast. Days are `math.floor(os.time() / 86400)` so it is timezone-proof.
+- **Playtime**: per-session milestones at 5/15/30/60 minutes paying 75/150/300/600. Tracked in a
+  `session` table, ticked every frame in the heartbeat (every phase, not just fights), claimed
+  once each. Resets on leave by design.
+- HUD lobby panel gained a footer line: DAILY REWARD READY / NEXT BONUS IN m:ss / ALL CLAIMED.
+  Panel grew from 196 to 232 tall to fit it.
+- Rewards block had to move above `stateFor` - check-globals caught the forward use before it
+  shipped.
+- README: new Rewards section.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
