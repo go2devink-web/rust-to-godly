@@ -2277,8 +2277,8 @@ function Enemies.spawn(kind, position, room)
 		fill = makeHealthBar(root, def.barHeight * scale, def.boss),
 		hp = hp,
 		maxHp = hp,
-		speed = def.speed,
-		damage = def.damage * Config.enemyDamageScale(room or 1),
+		speed = def.speed * (Config.ActiveDifficulty and Config.ActiveDifficulty.speed or 1) * ((Config.ActiveRule and Config.ActiveRule.enemySpeed) or 1),
+		damage = def.damage * Config.enemyDamageScale(room or 1) * (Config.ActiveDifficulty and Config.ActiveDifficulty.damage or 1) * ((Config.ActiveRule and Config.ActiveRule.enemyDamage) or 1),
 		reward = def.reward,
 		reach = def.reach or 4.5,
 		ranged = def.ranged or false,
@@ -2294,6 +2294,7 @@ function Enemies.spawn(kind, position, room)
 		nextHeal = 0,
 		fireball = def.fireball,
 		nextFireball = 0,
+		nextSpecial = os.clock() + 6,
 		hearing = def.hearing or 70,
 		hearUntil = 0,
 		hitRadius = 2.0 * scale,
@@ -2679,8 +2680,7 @@ local function updateSupport(enemy, dt, target)
 	if not target then
 		return
 	end
-	local flat = Vector3.new(target.hrp.Position.X - pos.X, 0, target.hrp.Position.Z - pos.Z)
-	local dist = flat.Magnitude
+	local flat = Vector3.new(target.hrp.Position.X - pos.X, 0, target.hrp.Position.Z - pos.Z)	local dist = flat.Magnitude
 	local dir = dist > 0.1 and flat.Unit or Vector3.new(0, 0, 1)
 	if dist < 20 then
 		-- too close: back away
@@ -2695,6 +2695,10 @@ local function updateSupport(enemy, dt, target)
 		enemy.part.CFrame = faceAt(enemy, pos, dir, dt)
 	end
 end
+
+-- Forward declaration: the blind Warden uses the same boss specials, and its
+-- update function is defined above them.
+local bossSpecial
 
 local function updateWarden(enemy, dt)
 	local now = os.clock()
@@ -2754,6 +2758,11 @@ local function updateWarden(enemy, dt)
 
 	local goal = enemy.heardAt
 	if goal then
+		-- blind boss special: a roar that slams the floor when it has a fix on you
+		if now > (enemy.nextSpecial or 0) then
+			enemy.nextSpecial = now + (enemy.specialCooldown or 10)
+			bossSpecial(enemy, nil)
+		end
 		local flat = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
 		local dist = flat.Magnitude
 		local dir = dist > 0.1 and flat.Unit or Vector3.new(0, 0, 1)
@@ -2796,6 +2805,124 @@ local function updateWarden(enemy, dt)
 	end
 end
 
+-- One signature move per boss, so no two fights feel the same. Dispatched on a
+-- timer from updateBoss; each reuses the bolts, shocks and slams already here.
+bossSpecial = function(enemy, target)
+	local kind = enemy.kind
+	local pos = enemy.part.Position
+
+	if kind == "Boss" then
+		-- Castle Ogre hurls a boulder
+		if target then
+			spawnFireball(enemy, target, { damage = enemy.damage * 0.75, speed = 36 })
+		end
+	elseif kind == "BoneLord" then
+		-- Bone Lord sends a ring of bone spears outward and reanimates
+		spawnShockwave(enemy)
+		Enemies.spawn("Skeleton", pos + Vector3.new(8, 0, 0), 6)
+		Enemies.spawn("Skeleton", pos - Vector3.new(8, 0, 0), 6)
+	elseif kind == "StormSovereign" then
+		-- lightning falls where each player is standing, after a beat
+		for _, other in ipairs(Enemies.targets) do
+			if other.hrp then
+				local spot = other.hrp.Position
+				task.delay(0.65, function()
+					for _, hit in ipairs(Enemies.targets) do
+						if hit.hrp and hit.hrp.Parent and flatDistance(hit.hrp.Position, spot) < 7 then
+							if Enemies.onHitPlayer then
+								Enemies.onHitPlayer(hit.player, enemy.damage, enemy)
+							end
+						end
+					end
+				end)
+			end
+		end
+	elseif kind == "DrownedAbbot" then
+		-- the tide drags everyone toward the Abbot
+		for _, other in ipairs(Enemies.targets) do
+			local hrp = other.hrp
+			if hrp and hrp.Parent then
+				local pull = Vector3.new(pos.X - hrp.Position.X, 0, pos.Z - hrp.Position.Z)
+				if pull.Magnitude > 3 and pull.Magnitude < 44 then
+					hrp.CFrame = hrp.CFrame + pull.Unit * 9
+				end
+			end
+		end
+		spawnShockwave(enemy)
+	elseif kind == "BloodCount" then
+		-- drinks: heals himself for every player he catches
+		enemy.hp = math.min(enemy.maxHp, enemy.hp + enemy.maxHp * 0.06)
+		if enemy.fill then
+			enemy.fill.Size = UDim2.fromScale(math.clamp(enemy.hp / enemy.maxHp, 0, 1), 1)
+		end
+		for _, other in ipairs(Enemies.targets) do
+			if other.hrp and other.hrp.Parent and flatDistance(other.hrp.Position, pos) < 20 then
+				if Enemies.onHitPlayer then
+					Enemies.onHitPlayer(other.player, enemy.damage * 0.7, enemy)
+				end
+			end
+		end
+	elseif kind == "AshenColossus" then
+		-- three eruptions in a row
+		spawnShockwave(enemy)
+		task.delay(0.5, function()
+			if enemy.alive then
+				spawnShockwave(enemy)
+			end
+		end)
+		task.delay(1.0, function()
+			if enemy.alive then
+				spawnShockwave(enemy)
+			end
+		end)
+	elseif kind == "AncientTreant" then
+		-- roots: pins everyone standing near the treant
+		for _, other in ipairs(Enemies.targets) do
+			local hrp = other.hrp
+			if hrp and hrp.Parent and flatDistance(hrp.Position, pos) < 30 then
+				local humanoid = other.player.Character and other.player.Character:FindFirstChildOfClass("Humanoid")
+				if humanoid then
+					local base = humanoid.WalkSpeed
+					humanoid.WalkSpeed = 0
+					task.delay(1.6, function()
+						if humanoid.Parent then
+							humanoid.WalkSpeed = base
+						end
+					end)
+				end
+			end
+		end
+	elseif kind == "IronAutomaton" then
+		-- gear storm: two waves, offset
+		spawnShockwave(enemy)
+		task.delay(0.7, function()
+			if enemy.alive then
+				spawnShockwave(enemy)
+			end
+		end)
+	elseif kind == "VoidHerald" then
+		-- the rift folds: everything near the Herald is dragged in and cut
+		for _, other in ipairs(Enemies.targets) do
+			local hrp = other.hrp
+			if hrp and hrp.Parent then
+				local pull = Vector3.new(pos.X - hrp.Position.X, 0, pos.Z - hrp.Position.Z)
+				if pull.Magnitude < 48 and pull.Magnitude > 2 then
+					hrp.CFrame = hrp.CFrame + pull.Unit * 12
+				end
+			end
+		end
+		if Enemies.onHitPlayer then
+			for _, other in ipairs(Enemies.targets) do
+				if other.hrp and other.hrp.Parent and flatDistance(other.hrp.Position, pos) < 10 then
+					Enemies.onHitPlayer(other.player, enemy.damage * 0.8, enemy)
+				end
+			end
+		end
+	elseif kind == "IceWarden" then
+		spawnShockwave(enemy)
+	end
+end
+
 local function updateBoss(enemy, dt, target)
 	local now = os.clock()
 	if enemy.frozenUntil and enemy.frozenUntil > now then
@@ -2804,6 +2931,11 @@ local function updateBoss(enemy, dt, target)
 		return
 	end
 	local hpFrac = enemy.hp / enemy.maxHp
+
+	if target and now > (enemy.nextSpecial or 0) then
+		enemy.nextSpecial = now + (enemy.specialCooldown or 9)
+		bossSpecial(enemy, target)
+	end
 
 	for index, threshold in ipairs({ 0.66, 0.33 }) do
 		if not enemy.summoned[index] and hpFrac <= threshold then
@@ -2997,6 +3129,14 @@ function Enemies.update(dt)
 			table.remove(list, index)
 		elseif enemy.part and enemy.part.Parent then
 			enemy.isMoving = false
+			-- some dungeons make enemies heal themselves over time
+			local rule = Config.ActiveRule
+			if rule and rule.regen and enemy.hp < enemy.maxHp then
+				enemy.hp = math.min(enemy.maxHp, enemy.hp + enemy.maxHp * rule.regen * dt)
+				if enemy.fill then
+					enemy.fill.Size = UDim2.fromScale(math.clamp(enemy.hp / enemy.maxHp, 0, 1), 1)
+				end
+			end
 			local target, dist = nearestTarget(enemy.part.Position)
 			if enemy.isBoss then
 				if enemy.blind then

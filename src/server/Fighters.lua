@@ -353,7 +353,9 @@ end
 maxHpFor = function(f, classDef)
 	local classBonus = classDef and (classDef.hpBonus or 0) or 0
 	local bundleBonus = f.godly and (Config.GodlyBonusHP or 0) or 0
-	return Config.PlayerMaxHP + classBonus + bundleBonus
+	local rule = Config.ActiveRule
+	local ruleMul = (rule and rule.playerHp) or 1
+	return math.floor((Config.PlayerMaxHP + classBonus + bundleBonus) * ruleMul)
 end
 
 function Fighters.setClass(player, classDef)
@@ -365,7 +367,7 @@ function Fighters.setClass(player, classDef)
 	f.classDamageMul = classDef.damageMul or 1
 	f.classCooldownMul = 1 / (classDef.swingMul or 1)
 	f.stats.maxHp = maxHpFor(f, classDef)
-	f.stats.walkSpeed = classDef.speed or Config.PlayerWalkSpeed
+	f.stats.walkSpeed = (classDef.speed or Config.PlayerWalkSpeed) * ((Config.ActiveRule and Config.ActiveRule.playerSpeed) or 1)
 	f.ammo = Config.SoldierMagSize
 	f.magSize = Config.SoldierMagSize
 	f.reloadEnds = nil
@@ -1956,7 +1958,7 @@ function Fighters.resetAll()
 		local classDef = Classes.get(f.classId or "Knight")
 		if classDef then
 			f.stats.maxHp = maxHpFor(f, classDef)
-			f.stats.walkSpeed = classDef.speed
+			f.stats.walkSpeed = classDef.speed * ((Config.ActiveRule and Config.ActiveRule.playerSpeed) or 1)
 			f.classDamageMul = classDef.damageMul
 			f.classCooldownMul = 1 / classDef.swingMul
 		end

@@ -19,6 +19,7 @@ local Classes = require(ReplicatedStorage:WaitForChild("Classes"))
 Players.CharacterAutoLoads = false
 
 local arena = World.build(Config.DefaultDungeon)
+Config.ActiveRule = Config.dungeon(Config.DefaultDungeon).rule
 World.buildLobby()
 Enemies.init(workspace)
 Shots.init(workspace)
@@ -48,6 +49,7 @@ local ShopResult = makeRemote("ShopResult")
 local ShopEquip = makeRemote("ShopEquip")
 local BuySword = makeRemote("BuySword")
 local SelectDungeon = makeRemote("SelectDungeon")
+local SelectDifficulty = makeRemote("SelectDifficulty")
 local BuyPass = makeRemote("BuyPass")
 local Sfx = makeRemote("Sfx")
 local SecretCode = makeRemote("SecretCode")
@@ -307,7 +309,7 @@ local function buildQueue(roomNumber)
 		list[#list + 1] = { kind = dungeon.bossKind or "Boss", delay = 2.5 }
 		return list
 	end
-	local count = Config.roomEnemyCount(roomNumber)
+	local count = math.floor(Config.roomEnemyCount(roomNumber) * (Config.ActiveDifficulty and Config.ActiveDifficulty.count or 1) + 0.5)
 	for i = 1, count do
 		list[#list + 1] = { kind = pickKind(roomNumber, rng:NextNumber()), delay = 1 + i * 0.55 }
 	end
@@ -366,6 +368,9 @@ local function stateFor(player)
 		tier = Fighters.tierFor(player),
 		combo = Fighters.combo(player),
 		title = equippedTitle(player).name,
+		difficulty = (Config.ActiveDifficulty and Config.ActiveDifficulty.id) or "normal",
+		ruleName = Config.ActiveRule and Config.ActiveRule.name or "",
+		ruleText = Config.ActiveRule and Config.ActiveRule.text or "",
 		chosenTitle = (PlayerData.get(player) and PlayerData.get(player).title) or "",
 		titles = (function()
 			local list = {}
@@ -501,7 +506,8 @@ local function giveUpgrades()
 	for _, player in ipairs(Players:GetPlayers()) do
 		local fighter = Fighters.get(player)
 		Fighters.revive(player)
-		Fighters.heal(player, Config.HealBetweenRooms)
+		local rule = Config.ActiveRule
+		Fighters.heal(player, Config.HealBetweenRooms * ((rule and rule.noHeal) and 0 or 1))
 		if fighter then
 			local options = Upgrades.roll(3, rng, fighter.upgradeIds)
 			local ids = {}
@@ -1186,6 +1192,20 @@ SecretCode.OnServerEvent:Connect(function(player, text)
 	end
 end)
 
+SelectDifficulty.OnServerEvent:Connect(function(player, id)
+	if typeof(id) ~= "string" then
+		return
+	end
+	if phase ~= "Lobby" then
+		Toast:FireClient(player, "Finish the run before changing difficulty")
+		return
+	end
+	local mode = Config.difficultyFor(id)
+	Config.ActiveDifficulty = mode
+	Toast:FireAllClients("DIFFICULTY: " .. mode.name)
+	broadcast()
+end)
+
 SelectDungeon.OnServerEvent:Connect(function(player, id)
 	if typeof(id) ~= "string" then
 		return
@@ -1208,6 +1228,7 @@ SelectDungeon.OnServerEvent:Connect(function(player, id)
 			end
 			currentDungeon = id
 			arena = World.build(currentDungeon)
+			Config.ActiveRule = dungeon.rule
 			for _, other in ipairs(Players:GetPlayers()) do
 				teleportPlayer(other, phase == "Lobby")
 			end
@@ -1217,6 +1238,88 @@ SelectDungeon.OnServerEvent:Connect(function(player, id)
 		end
 	end
 end)
+
+-- ---------------------------- dungeon rules ----------------------------
+-- Two rules need more than a stat: a periodic floor slam, and the Rift moving
+-- players around. Both only run during a fight.
+local hazardTimer = 0
+local warpTimer = 0
+
+local function runRuleHazard(dt)
+	local rule = Config.ActiveRule
+	if not rule or not rule.hazard then
+		return
+	end
+	hazardTimer = hazardTimer - dt
+	if hazardTimer > 0 then
+		return
+	end
+	hazardTimer = rule.hazard.every or 6
+
+	local players = Players:GetPlayers()
+	if #players == 0 then
+		return
+	end
+	local chosen = players[rng:NextInteger(1, #players)]
+	local character = chosen.Character
+	local hrp = character and character:FindFirstChild("HumanoidRootPart")
+	if not hrp then
+		return
+	end
+
+	local radius = rule.hazard.radius or 12
+	local spot = Vector3.new(hrp.Position.X, 0.4, hrp.Position.Z)
+	local ring = Instance.new("Part")
+	ring.Name = "RuleWarning"
+	ring.Anchored = true
+	ring.CanCollide = false
+	ring.CanQuery = false
+	ring.CanTouch = false
+	ring.Material = Enum.Material.Neon
+	ring.Color = Color3.fromRGB(255, 120, 60)
+	ring.Transparency = 0.35
+	ring.Size = Vector3.new(radius * 2, 0.25, radius * 2)
+	ring.CFrame = CFrame.new(spot)
+	ring.Parent = workspace
+
+	task.delay(rule.hazard.warning or 1.3, function()
+		if ring.Parent then
+			ring:Destroy()
+		end
+		for _, player in ipairs(Players:GetPlayers()) do
+			local char = player.Character
+			local root = char and char:FindFirstChild("HumanoidRootPart")
+			if root then
+				local dx = root.Position.X - spot.X
+				local dz = root.Position.Z - spot.Z
+				if math.sqrt(dx * dx + dz * dz) <= radius then
+					Fighters.damage(player, rule.hazard.damage or 60, nil)
+				end
+			end
+		end
+	end)
+end
+
+local function runRuleWarp(dt)
+	local rule = Config.ActiveRule
+	if not rule or not rule.warp then
+		return
+	end
+	warpTimer = warpTimer - dt
+	if warpTimer > 0 then
+		return
+	end
+	warpTimer = rule.warp.every or 18
+
+	local reach = 62 * (World.scale() or 1)
+	for _, player in ipairs(Players:GetPlayers()) do
+		local character = player.Character
+		if character and character.PrimaryPart then
+			character:PivotTo(CFrame.new(Vector3.new(rng:NextNumber(-reach, reach), 6, rng:NextNumber(-reach, reach))))
+		end
+	end
+	Toast:FireAllClients("THE RIFT MOVES YOU")
+end
 
 local stateClock = 0
 RunService.Heartbeat:Connect(function(dt)
@@ -1248,6 +1351,8 @@ RunService.Heartbeat:Connect(function(dt)
 		Enemies.update(dt)
 		Shots.update(dt)
 		Servants.update(dt)
+		runRuleHazard(dt)
+		runRuleWarp(dt)
 
 		if #Players:GetPlayers() > 0 and queueIndex > #queue and Enemies.count() == 0 then
 			roomCleared()

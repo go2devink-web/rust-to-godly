@@ -226,6 +226,54 @@ Orcs in the Wastes, and so on), so rooms still mix.
 
 **Titles:** TIDEBREAKER, CRIMSON, ASHEN, VERDANT, CLOCKWATCHER, VOIDWALKER - one per clear.
 
+## Difficulty modes
+
+Pick one in the **MAP** panel (four buttons under the dungeon). It applies to the whole server and
+only changes in the lobby.
+
+| Mode | Enemy speed | Enemy damage | Enemy count |
+|---|---|---|---|
+| **Normal** | ×1 | ×1 | ×1 |
+| **Hard** | ×1.12 | ×1.3 | ×1.15 |
+| **Insane** | ×1.25 | ×1.6 | ×1.35 |
+| **Nightmare** | ×1.4 | ×2.0 | ×1.6 |
+
+The multipliers stack with the dungeon's own rule and with the Abyss damage curve, so Nightmare in
+the Void Rift is the hardest thing in the game.
+
+## Dungeon rules
+
+Every dungeon has one rule that changes how you play it, shown in the MAP panel under the
+description:
+
+| Dungeon | Rule |
+|---|---|
+| The Keep | none - the baseline |
+| Frozen Crypt | **Bitter Cold** - you move 15% slower |
+| Underworld | **Soul Drain** - no healing between rooms |
+| Storm Spire | **Gale** - tailwind: you and the enemies both move faster |
+| Sunken Cathedral | **Flooded** - waist-deep water, 20% slower |
+| Crimson Court | **Bleeding** - 15% less max HP every run |
+| Ashen Wastes | **Scorching** - enemies hit 15% harder |
+| Verdant Ruins | **Regrowth** - enemies slowly heal |
+| Clockwork Vault | **Pistons** - the floor slams on a timer, warning ring first |
+| Void Rift | **Unstable** - the rift teleports you at random |
+
+## Boss moves
+
+Each boss has one signature move on a ~9 second timer, on top of its normal charge and slam:
+
+- **Castle Ogre** hurls a boulder.
+- **Ice Warden** roars, slamming the floor - only when it has heard you.
+- **Bone Lord** sends a bone shockwave and reanimates two skeletons.
+- **Storm Sovereign** calls lightning down on every player's position.
+- **Drowned Abbot** drags everyone toward him with the tide, then slams.
+- **Blood Count** drinks: heals himself and cuts everyone within 20 studs.
+- **Ashen Colossus** erupts three times in a row.
+- **Ancient Treant** roots anyone within 30 studs in place for 1.6s.
+- **Iron Automaton** unleashes a two-wave gear storm.
+- **Void Herald** folds the rift, dragging players in and cutting whoever lands close.
+
 ## The Class Chest (coins)
 
 The board is an **OrderedDataStore**, so it needs the same

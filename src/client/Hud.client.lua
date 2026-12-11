@@ -26,6 +26,7 @@ local ShopOpenRemote = remotes:WaitForChild("ShopOpen")
 local LeaderboardRemote = remotes:WaitForChild("Leaderboard")
 local PickTitleRemote = remotes:WaitForChild("PickTitle")
 local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
+local SelectDifficultyRemote = remotes:WaitForChild("SelectDifficulty")
 local BuyPassRemote = remotes:WaitForChild("BuyPass")
 local SfxRemote = remotes:WaitForChild("Sfx")
 local SecretCodeRemote = remotes:WaitForChild("SecretCode")
@@ -1165,7 +1166,7 @@ local function makeCastleIcon(parent, palette)
 	return holder
 end
 
-local dungeonPanel = makeFrame(gui, UDim2.fromOffset(320, 368), UDim2.new(1, -74, 0, 70), STONE, 0.04, 10)
+local dungeonPanel = makeFrame(gui, UDim2.fromOffset(320, 430), UDim2.new(1, -74, 0, 70), STONE, 0.04, 10)
 dungeonPanel.AnchorPoint = Vector2.new(1, 0)
 stroke(dungeonPanel, GOLD, 1.3)
 dungeonPanel.Visible = false
@@ -1201,13 +1202,13 @@ local dungeonName = makeLabel(dungeonPanel, "", UDim2.new(1, -24, 0, 26), UDim2.
 local dungeonIndexLabel = makeLabel(dungeonPanel, "", UDim2.fromOffset(44, 18), UDim2.fromOffset(12, 232), 10, MUTED, Enum.Font.GothamBold)
 dungeonIndexLabel.TextXAlignment = Enum.TextXAlignment.Left
 local dungeonBadge = makeLabel(dungeonPanel, "", UDim2.new(1, -70, 0, 18), UDim2.fromOffset(12, 232), 10, GOLD, Enum.Font.GothamBold)
-local dungeonDesc = makeLabel(dungeonPanel, "", UDim2.new(1, -30, 0, 34), UDim2.fromOffset(15, 254), 11, MUTED)
+local dungeonDesc = makeLabel(dungeonPanel, "", UDim2.new(1, -30, 0, 46), UDim2.fromOffset(15, 252), 11, MUTED)
 dungeonDesc.TextWrapped = true
 dungeonDesc.TextYAlignment = Enum.TextYAlignment.Top
 
 local enterButton = Instance.new("TextButton")
 enterButton.Size = UDim2.fromOffset(296, 34)
-enterButton.Position = UDim2.fromOffset(12, 296)
+enterButton.Position = UDim2.fromOffset(12, 302)
 enterButton.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
 enterButton.BackgroundTransparency = 0.15
 enterButton.Text = "ENTER DUNGEON"
@@ -1219,8 +1220,32 @@ enterButton.Parent = dungeonPanel
 corner(enterButton, 8)
 stroke(enterButton, GOLD, 1.2)
 
-makeLabel(dungeonPanel, "easier", UDim2.fromOffset(40, 14), UDim2.fromOffset(8, 340), 10, MUTED)
-makeLabel(dungeonPanel, "harder", UDim2.fromOffset(40, 14), UDim2.new(1, -48, 0, 340), 10, MUTED)
+makeLabel(dungeonPanel, "easier", UDim2.fromOffset(40, 14), UDim2.fromOffset(8, 402), 10, MUTED)
+makeLabel(dungeonPanel, "harder", UDim2.fromOffset(40, 14), UDim2.new(1, -48, 0, 402), 10, MUTED)
+
+-- difficulty selector: whole-server, lobby only, server refuses mid-run
+makeLabel(dungeonPanel, "DIFFICULTY", UDim2.new(1, -24, 0, 16), UDim2.fromOffset(12, 340), 11, MUTED)
+local difficultyButtons = {}
+for i, mode in ipairs(GameConfig.Difficulties) do
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.fromOffset(70, 26)
+	btn.Position = UDim2.fromOffset(12 + (i - 1) * 74, 358)
+	btn.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
+	btn.BackgroundTransparency = 0.3
+	btn.Text = mode.name
+	btn.TextColor3 = mode.color
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 10
+	btn.BorderSizePixel = 0
+	btn.Parent = dungeonPanel
+	corner(btn, 7)
+	local btnStroke = stroke(btn, MUTED, 1.1)
+	btn.Activated:Connect(function()
+		playSfx("ui")
+		SelectDifficultyRemote:FireServer(mode.id)
+	end)
+	difficultyButtons[#difficultyButtons + 1] = { button = btn, stroke = btnStroke, id = mode.id }
+end
 
 local dungeonIndex = 1
 local lastState = nil
@@ -1268,7 +1293,12 @@ local function refreshDungeonPanel()
 
 	dungeonName.Text = string.upper(dungeon.name)
 	dungeonIndexLabel.Text = dungeonIndex .. " / " .. total
-	dungeonDesc.Text = dungeon.desc
+	local rule = dungeon.rule
+	if rule then
+		dungeonDesc.Text = (dungeon.desc or "") .. "\nRULE - " .. rule.name .. ": " .. rule.text
+	else
+		dungeonDesc.Text = dungeon.desc or ""
+	end
 	leftArrow.TextTransparency = dungeonIndex > 1 and 0 or 0.7
 	rightArrow.TextTransparency = dungeonIndex < total and 0 or 0.7
 
@@ -1591,6 +1621,13 @@ StateRemote.OnClientEvent:Connect(function(state)
 	classesButton.Visible = state.phase ~= "Fight"
 	titleButton.Visible = state.phase ~= "Fight"
 	crouchLabel.Visible = state.crouched == true
+
+	for _, entry in ipairs(difficultyButtons) do
+		local selected = state.difficulty == entry.id
+		entry.stroke.Color = selected and GOLD or MUTED
+		entry.stroke.Thickness = selected and 1.8 or 1.1
+		entry.button.BackgroundTransparency = selected and 0.02 or 0.35
+	end
 
 	do
 		local list = state.titles or {}

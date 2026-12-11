@@ -214,6 +214,7 @@ local Config = {}
 Config.Dungeons = {
 	{
 		id = "keep",
+		rule = { id = "steady", name = "STEADY HALL", text = "No special rule. The baseline dungeon." },
 		name = "The Keep",
 		desc = "Ten rooms, ending with the Castle Ogre.",
 		bossKind = "Boss",
@@ -253,6 +254,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "crypt",
+		rule = { id = "cold", name = "BITTER COLD", text = "You move 15% slower.", playerSpeed = 0.85 },
 		name = "Frozen Crypt",
 		desc = "Ten frozen rooms, ending with the Bone Lord.",
 		requires = "keep",
@@ -295,6 +297,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "underworld",
+		rule = { id = "souls", name = "SOUL DRAIN", text = "No healing between rooms.", noHeal = true },
 		name = "The Underworld",
 		desc = "Ten dead rooms, ending with the Bone Lord.",
 		requires = "crypt",
@@ -335,6 +338,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "storm",
+		rule = { id = "gale", name = "GALE", text = "Tailwind: you and the enemies both move faster.", playerSpeed = 1.15, enemySpeed = 1.1 },
 		name = "The Storm Spire",
 		desc = "Ten windswept rooms, ending with the Storm Sovereign.",
 		requires = "underworld",
@@ -377,6 +381,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "sunken",
+		rule = { id = "flooded", name = "FLOODED", text = "Waist-deep water: you move 20% slower.", playerSpeed = 0.8 },
 		name = "The Sunken Cathedral",
 		desc = "Ten flooded rooms, ending with the Drowned Abbot.",
 		requires = "storm",
@@ -419,6 +424,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "blood",
+		rule = { id = "bleeding", name = "BLEEDING", text = "You start every run with 15% less max HP.", playerHp = 0.85 },
 		name = "The Crimson Court",
 		desc = "Ten halls of red marble, ending with the Blood Count.",
 		requires = "sunken",
@@ -461,6 +467,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "ash",
+		rule = { id = "scorching", name = "SCORCHING", text = "Enemies hit 15% harder.", enemyDamage = 1.15 },
 		name = "The Ashen Wastes",
 		desc = "Ten burnt rooms, ending with the Ashen Colossus.",
 		requires = "blood",
@@ -503,6 +510,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "verdant",
+		rule = { id = "regrowth", name = "REGROWTH", text = "Enemies slowly heal themselves.", regen = 0.015 },
 		name = "The Verdant Ruins",
 		desc = "Ten overgrown rooms, ending with the Ancient Treant.",
 		requires = "ash",
@@ -545,6 +553,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "clockwork",
+		rule = { id = "pistons", name = "PISTONS", text = "The floor slams on a timer: watch for the warning ring.", hazard = { every = 6, radius = 12, damage = 60, warning = 1.3 } },
 		name = "The Clockwork Vault",
 		desc = "Ten brass rooms, ending with the Iron Automaton.",
 		requires = "verdant",
@@ -587,6 +596,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "void",
+		rule = { id = "unstable", name = "UNSTABLE", text = "The rift moves you at random.", warp = { every = 18 } },
 		name = "The Void Rift",
 		desc = "Ten impossible rooms, ending with the Void Herald.",
 		requires = "clockwork",
@@ -941,6 +951,27 @@ Config.Crouch = {
 	hipDrop = 0.55,
 	cameraDrop = 0.8,
 }
+
+-- Difficulty modes: chosen in the MAP panel, applies to the whole server. Enemy
+-- count, speed and damage scale together, so Nightmare is a different fight, not
+-- just bigger numbers on the same fight.
+Config.Difficulties = {
+	{ id = "normal", name = "NORMAL", speed = 1, damage = 1, count = 1, color = Color3.fromRGB(200, 220, 240) },
+	{ id = "hard", name = "HARD", speed = 1.12, damage = 1.3, count = 1.15, color = Color3.fromRGB(255, 200, 110) },
+	{ id = "insane", name = "INSANE", speed = 1.25, damage = 1.6, count = 1.35, color = Color3.fromRGB(255, 130, 90) },
+	{ id = "nightmare", name = "NIGHTMARE", speed = 1.4, damage = 2.0, count = 1.6, color = Color3.fromRGB(210, 100, 255) },
+}
+Config.ActiveDifficulty = Config.Difficulties[1]
+Config.ActiveRule = nil -- set to the current dungeon's rule by the server
+
+function Config.difficultyFor(id)
+	for _, mode in ipairs(Config.Difficulties) do
+		if mode.id == id then
+			return mode
+		end
+	end
+	return Config.Difficulties[1]
+end
 
 -- The Abyss: endless mode. After the boss room the gate keeps opening, rooms get
 -- harder forever, and a death ends the run instead of restarting the room. The
@@ -1633,6 +1664,7 @@ local Classes = require(ReplicatedStorage:WaitForChild("Classes"))
 Players.CharacterAutoLoads = false
 
 local arena = World.build(Config.DefaultDungeon)
+Config.ActiveRule = Config.dungeon(Config.DefaultDungeon).rule
 World.buildLobby()
 Enemies.init(workspace)
 Shots.init(workspace)
@@ -1662,6 +1694,7 @@ local ShopResult = makeRemote("ShopResult")
 local ShopEquip = makeRemote("ShopEquip")
 local BuySword = makeRemote("BuySword")
 local SelectDungeon = makeRemote("SelectDungeon")
+local SelectDifficulty = makeRemote("SelectDifficulty")
 local BuyPass = makeRemote("BuyPass")
 local Sfx = makeRemote("Sfx")
 local SecretCode = makeRemote("SecretCode")
@@ -1921,7 +1954,7 @@ local function buildQueue(roomNumber)
 		list[#list + 1] = { kind = dungeon.bossKind or "Boss", delay = 2.5 }
 		return list
 	end
-	local count = Config.roomEnemyCount(roomNumber)
+	local count = math.floor(Config.roomEnemyCount(roomNumber) * (Config.ActiveDifficulty and Config.ActiveDifficulty.count or 1) + 0.5)
 	for i = 1, count do
 		list[#list + 1] = { kind = pickKind(roomNumber, rng:NextNumber()), delay = 1 + i * 0.55 }
 	end
@@ -1980,6 +2013,9 @@ local function stateFor(player)
 		tier = Fighters.tierFor(player),
 		combo = Fighters.combo(player),
 		title = equippedTitle(player).name,
+		difficulty = (Config.ActiveDifficulty and Config.ActiveDifficulty.id) or "normal",
+		ruleName = Config.ActiveRule and Config.ActiveRule.name or "",
+		ruleText = Config.ActiveRule and Config.ActiveRule.text or "",
 		chosenTitle = (PlayerData.get(player) and PlayerData.get(player).title) or "",
 		titles = (function()
 			local list = {}
@@ -2115,7 +2151,8 @@ local function giveUpgrades()
 	for _, player in ipairs(Players:GetPlayers()) do
 		local fighter = Fighters.get(player)
 		Fighters.revive(player)
-		Fighters.heal(player, Config.HealBetweenRooms)
+		local rule = Config.ActiveRule
+		Fighters.heal(player, Config.HealBetweenRooms * ((rule and rule.noHeal) and 0 or 1))
 		if fighter then
 			local options = Upgrades.roll(3, rng, fighter.upgradeIds)
 			local ids = {}
@@ -2800,6 +2837,20 @@ SecretCode.OnServerEvent:Connect(function(player, text)
 	end
 end)
 
+SelectDifficulty.OnServerEvent:Connect(function(player, id)
+	if typeof(id) ~= "string" then
+		return
+	end
+	if phase ~= "Lobby" then
+		Toast:FireClient(player, "Finish the run before changing difficulty")
+		return
+	end
+	local mode = Config.difficultyFor(id)
+	Config.ActiveDifficulty = mode
+	Toast:FireAllClients("DIFFICULTY: " .. mode.name)
+	broadcast()
+end)
+
 SelectDungeon.OnServerEvent:Connect(function(player, id)
 	if typeof(id) ~= "string" then
 		return
@@ -2822,6 +2873,7 @@ SelectDungeon.OnServerEvent:Connect(function(player, id)
 			end
 			currentDungeon = id
 			arena = World.build(currentDungeon)
+			Config.ActiveRule = dungeon.rule
 			for _, other in ipairs(Players:GetPlayers()) do
 				teleportPlayer(other, phase == "Lobby")
 			end
@@ -2831,6 +2883,88 @@ SelectDungeon.OnServerEvent:Connect(function(player, id)
 		end
 	end
 end)
+
+-- ---------------------------- dungeon rules ----------------------------
+-- Two rules need more than a stat: a periodic floor slam, and the Rift moving
+-- players around. Both only run during a fight.
+local hazardTimer = 0
+local warpTimer = 0
+
+local function runRuleHazard(dt)
+	local rule = Config.ActiveRule
+	if not rule or not rule.hazard then
+		return
+	end
+	hazardTimer = hazardTimer - dt
+	if hazardTimer > 0 then
+		return
+	end
+	hazardTimer = rule.hazard.every or 6
+
+	local players = Players:GetPlayers()
+	if #players == 0 then
+		return
+	end
+	local chosen = players[rng:NextInteger(1, #players)]
+	local character = chosen.Character
+	local hrp = character and character:FindFirstChild("HumanoidRootPart")
+	if not hrp then
+		return
+	end
+
+	local radius = rule.hazard.radius or 12
+	local spot = Vector3.new(hrp.Position.X, 0.4, hrp.Position.Z)
+	local ring = Instance.new("Part")
+	ring.Name = "RuleWarning"
+	ring.Anchored = true
+	ring.CanCollide = false
+	ring.CanQuery = false
+	ring.CanTouch = false
+	ring.Material = Enum.Material.Neon
+	ring.Color = Color3.fromRGB(255, 120, 60)
+	ring.Transparency = 0.35
+	ring.Size = Vector3.new(radius * 2, 0.25, radius * 2)
+	ring.CFrame = CFrame.new(spot)
+	ring.Parent = workspace
+
+	task.delay(rule.hazard.warning or 1.3, function()
+		if ring.Parent then
+			ring:Destroy()
+		end
+		for _, player in ipairs(Players:GetPlayers()) do
+			local char = player.Character
+			local root = char and char:FindFirstChild("HumanoidRootPart")
+			if root then
+				local dx = root.Position.X - spot.X
+				local dz = root.Position.Z - spot.Z
+				if math.sqrt(dx * dx + dz * dz) <= radius then
+					Fighters.damage(player, rule.hazard.damage or 60, nil)
+				end
+			end
+		end
+	end)
+end
+
+local function runRuleWarp(dt)
+	local rule = Config.ActiveRule
+	if not rule or not rule.warp then
+		return
+	end
+	warpTimer = warpTimer - dt
+	if warpTimer > 0 then
+		return
+	end
+	warpTimer = rule.warp.every or 18
+
+	local reach = 62 * (World.scale() or 1)
+	for _, player in ipairs(Players:GetPlayers()) do
+		local character = player.Character
+		if character and character.PrimaryPart then
+			character:PivotTo(CFrame.new(Vector3.new(rng:NextNumber(-reach, reach), 6, rng:NextNumber(-reach, reach))))
+		end
+	end
+	Toast:FireAllClients("THE RIFT MOVES YOU")
+end
 
 local stateClock = 0
 RunService.Heartbeat:Connect(function(dt)
@@ -2862,6 +2996,8 @@ RunService.Heartbeat:Connect(function(dt)
 		Enemies.update(dt)
 		Shots.update(dt)
 		Servants.update(dt)
+		runRuleHazard(dt)
+		runRuleWarp(dt)
 
 		if #Players:GetPlayers() > 0 and queueIndex > #queue and Enemies.count() == 0 then
 			roomCleared()
@@ -6721,8 +6857,8 @@ function Enemies.spawn(kind, position, room)
 		fill = makeHealthBar(root, def.barHeight * scale, def.boss),
 		hp = hp,
 		maxHp = hp,
-		speed = def.speed,
-		damage = def.damage * Config.enemyDamageScale(room or 1),
+		speed = def.speed * (Config.ActiveDifficulty and Config.ActiveDifficulty.speed or 1) * ((Config.ActiveRule and Config.ActiveRule.enemySpeed) or 1),
+		damage = def.damage * Config.enemyDamageScale(room or 1) * (Config.ActiveDifficulty and Config.ActiveDifficulty.damage or 1) * ((Config.ActiveRule and Config.ActiveRule.enemyDamage) or 1),
 		reward = def.reward,
 		reach = def.reach or 4.5,
 		ranged = def.ranged or false,
@@ -6738,6 +6874,7 @@ function Enemies.spawn(kind, position, room)
 		nextHeal = 0,
 		fireball = def.fireball,
 		nextFireball = 0,
+		nextSpecial = os.clock() + 6,
 		hearing = def.hearing or 70,
 		hearUntil = 0,
 		hitRadius = 2.0 * scale,
@@ -7123,8 +7260,7 @@ local function updateSupport(enemy, dt, target)
 	if not target then
 		return
 	end
-	local flat = Vector3.new(target.hrp.Position.X - pos.X, 0, target.hrp.Position.Z - pos.Z)
-	local dist = flat.Magnitude
+	local flat = Vector3.new(target.hrp.Position.X - pos.X, 0, target.hrp.Position.Z - pos.Z)	local dist = flat.Magnitude
 	local dir = dist > 0.1 and flat.Unit or Vector3.new(0, 0, 1)
 	if dist < 20 then
 		-- too close: back away
@@ -7139,6 +7275,10 @@ local function updateSupport(enemy, dt, target)
 		enemy.part.CFrame = faceAt(enemy, pos, dir, dt)
 	end
 end
+
+-- Forward declaration: the blind Warden uses the same boss specials, and its
+-- update function is defined above them.
+local bossSpecial
 
 local function updateWarden(enemy, dt)
 	local now = os.clock()
@@ -7198,6 +7338,11 @@ local function updateWarden(enemy, dt)
 
 	local goal = enemy.heardAt
 	if goal then
+		-- blind boss special: a roar that slams the floor when it has a fix on you
+		if now > (enemy.nextSpecial or 0) then
+			enemy.nextSpecial = now + (enemy.specialCooldown or 10)
+			bossSpecial(enemy, nil)
+		end
 		local flat = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
 		local dist = flat.Magnitude
 		local dir = dist > 0.1 and flat.Unit or Vector3.new(0, 0, 1)
@@ -7240,6 +7385,124 @@ local function updateWarden(enemy, dt)
 	end
 end
 
+-- One signature move per boss, so no two fights feel the same. Dispatched on a
+-- timer from updateBoss; each reuses the bolts, shocks and slams already here.
+bossSpecial = function(enemy, target)
+	local kind = enemy.kind
+	local pos = enemy.part.Position
+
+	if kind == "Boss" then
+		-- Castle Ogre hurls a boulder
+		if target then
+			spawnFireball(enemy, target, { damage = enemy.damage * 0.75, speed = 36 })
+		end
+	elseif kind == "BoneLord" then
+		-- Bone Lord sends a ring of bone spears outward and reanimates
+		spawnShockwave(enemy)
+		Enemies.spawn("Skeleton", pos + Vector3.new(8, 0, 0), 6)
+		Enemies.spawn("Skeleton", pos - Vector3.new(8, 0, 0), 6)
+	elseif kind == "StormSovereign" then
+		-- lightning falls where each player is standing, after a beat
+		for _, other in ipairs(Enemies.targets) do
+			if other.hrp then
+				local spot = other.hrp.Position
+				task.delay(0.65, function()
+					for _, hit in ipairs(Enemies.targets) do
+						if hit.hrp and hit.hrp.Parent and flatDistance(hit.hrp.Position, spot) < 7 then
+							if Enemies.onHitPlayer then
+								Enemies.onHitPlayer(hit.player, enemy.damage, enemy)
+							end
+						end
+					end
+				end)
+			end
+		end
+	elseif kind == "DrownedAbbot" then
+		-- the tide drags everyone toward the Abbot
+		for _, other in ipairs(Enemies.targets) do
+			local hrp = other.hrp
+			if hrp and hrp.Parent then
+				local pull = Vector3.new(pos.X - hrp.Position.X, 0, pos.Z - hrp.Position.Z)
+				if pull.Magnitude > 3 and pull.Magnitude < 44 then
+					hrp.CFrame = hrp.CFrame + pull.Unit * 9
+				end
+			end
+		end
+		spawnShockwave(enemy)
+	elseif kind == "BloodCount" then
+		-- drinks: heals himself for every player he catches
+		enemy.hp = math.min(enemy.maxHp, enemy.hp + enemy.maxHp * 0.06)
+		if enemy.fill then
+			enemy.fill.Size = UDim2.fromScale(math.clamp(enemy.hp / enemy.maxHp, 0, 1), 1)
+		end
+		for _, other in ipairs(Enemies.targets) do
+			if other.hrp and other.hrp.Parent and flatDistance(other.hrp.Position, pos) < 20 then
+				if Enemies.onHitPlayer then
+					Enemies.onHitPlayer(other.player, enemy.damage * 0.7, enemy)
+				end
+			end
+		end
+	elseif kind == "AshenColossus" then
+		-- three eruptions in a row
+		spawnShockwave(enemy)
+		task.delay(0.5, function()
+			if enemy.alive then
+				spawnShockwave(enemy)
+			end
+		end)
+		task.delay(1.0, function()
+			if enemy.alive then
+				spawnShockwave(enemy)
+			end
+		end)
+	elseif kind == "AncientTreant" then
+		-- roots: pins everyone standing near the treant
+		for _, other in ipairs(Enemies.targets) do
+			local hrp = other.hrp
+			if hrp and hrp.Parent and flatDistance(hrp.Position, pos) < 30 then
+				local humanoid = other.player.Character and other.player.Character:FindFirstChildOfClass("Humanoid")
+				if humanoid then
+					local base = humanoid.WalkSpeed
+					humanoid.WalkSpeed = 0
+					task.delay(1.6, function()
+						if humanoid.Parent then
+							humanoid.WalkSpeed = base
+						end
+					end)
+				end
+			end
+		end
+	elseif kind == "IronAutomaton" then
+		-- gear storm: two waves, offset
+		spawnShockwave(enemy)
+		task.delay(0.7, function()
+			if enemy.alive then
+				spawnShockwave(enemy)
+			end
+		end)
+	elseif kind == "VoidHerald" then
+		-- the rift folds: everything near the Herald is dragged in and cut
+		for _, other in ipairs(Enemies.targets) do
+			local hrp = other.hrp
+			if hrp and hrp.Parent then
+				local pull = Vector3.new(pos.X - hrp.Position.X, 0, pos.Z - hrp.Position.Z)
+				if pull.Magnitude < 48 and pull.Magnitude > 2 then
+					hrp.CFrame = hrp.CFrame + pull.Unit * 12
+				end
+			end
+		end
+		if Enemies.onHitPlayer then
+			for _, other in ipairs(Enemies.targets) do
+				if other.hrp and other.hrp.Parent and flatDistance(other.hrp.Position, pos) < 10 then
+					Enemies.onHitPlayer(other.player, enemy.damage * 0.8, enemy)
+				end
+			end
+		end
+	elseif kind == "IceWarden" then
+		spawnShockwave(enemy)
+	end
+end
+
 local function updateBoss(enemy, dt, target)
 	local now = os.clock()
 	if enemy.frozenUntil and enemy.frozenUntil > now then
@@ -7248,6 +7511,11 @@ local function updateBoss(enemy, dt, target)
 		return
 	end
 	local hpFrac = enemy.hp / enemy.maxHp
+
+	if target and now > (enemy.nextSpecial or 0) then
+		enemy.nextSpecial = now + (enemy.specialCooldown or 9)
+		bossSpecial(enemy, target)
+	end
 
 	for index, threshold in ipairs({ 0.66, 0.33 }) do
 		if not enemy.summoned[index] and hpFrac <= threshold then
@@ -7441,6 +7709,14 @@ function Enemies.update(dt)
 			table.remove(list, index)
 		elseif enemy.part and enemy.part.Parent then
 			enemy.isMoving = false
+			-- some dungeons make enemies heal themselves over time
+			local rule = Config.ActiveRule
+			if rule and rule.regen and enemy.hp < enemy.maxHp then
+				enemy.hp = math.min(enemy.maxHp, enemy.hp + enemy.maxHp * rule.regen * dt)
+				if enemy.fill then
+					enemy.fill.Size = UDim2.fromScale(math.clamp(enemy.hp / enemy.maxHp, 0, 1), 1)
+				end
+			end
 			local target, dist = nearestTarget(enemy.part.Position)
 			if enemy.isBoss then
 				if enemy.blind then
@@ -8784,7 +9060,9 @@ end
 maxHpFor = function(f, classDef)
 	local classBonus = classDef and (classDef.hpBonus or 0) or 0
 	local bundleBonus = f.godly and (Config.GodlyBonusHP or 0) or 0
-	return Config.PlayerMaxHP + classBonus + bundleBonus
+	local rule = Config.ActiveRule
+	local ruleMul = (rule and rule.playerHp) or 1
+	return math.floor((Config.PlayerMaxHP + classBonus + bundleBonus) * ruleMul)
 end
 
 function Fighters.setClass(player, classDef)
@@ -8796,7 +9074,7 @@ function Fighters.setClass(player, classDef)
 	f.classDamageMul = classDef.damageMul or 1
 	f.classCooldownMul = 1 / (classDef.swingMul or 1)
 	f.stats.maxHp = maxHpFor(f, classDef)
-	f.stats.walkSpeed = classDef.speed or Config.PlayerWalkSpeed
+	f.stats.walkSpeed = (classDef.speed or Config.PlayerWalkSpeed) * ((Config.ActiveRule and Config.ActiveRule.playerSpeed) or 1)
 	f.ammo = Config.SoldierMagSize
 	f.magSize = Config.SoldierMagSize
 	f.reloadEnds = nil
@@ -10387,7 +10665,7 @@ function Fighters.resetAll()
 		local classDef = Classes.get(f.classId or "Knight")
 		if classDef then
 			f.stats.maxHp = maxHpFor(f, classDef)
-			f.stats.walkSpeed = classDef.speed
+			f.stats.walkSpeed = classDef.speed * ((Config.ActiveRule and Config.ActiveRule.playerSpeed) or 1)
 			f.classDamageMul = classDef.damageMul
 			f.classCooldownMul = 1 / classDef.swingMul
 		end
@@ -11238,6 +11516,7 @@ local ShopOpenRemote = remotes:WaitForChild("ShopOpen")
 local LeaderboardRemote = remotes:WaitForChild("Leaderboard")
 local PickTitleRemote = remotes:WaitForChild("PickTitle")
 local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
+local SelectDifficultyRemote = remotes:WaitForChild("SelectDifficulty")
 local BuyPassRemote = remotes:WaitForChild("BuyPass")
 local SfxRemote = remotes:WaitForChild("Sfx")
 local SecretCodeRemote = remotes:WaitForChild("SecretCode")
@@ -12377,7 +12656,7 @@ local function makeCastleIcon(parent, palette)
 	return holder
 end
 
-local dungeonPanel = makeFrame(gui, UDim2.fromOffset(320, 368), UDim2.new(1, -74, 0, 70), STONE, 0.04, 10)
+local dungeonPanel = makeFrame(gui, UDim2.fromOffset(320, 430), UDim2.new(1, -74, 0, 70), STONE, 0.04, 10)
 dungeonPanel.AnchorPoint = Vector2.new(1, 0)
 stroke(dungeonPanel, GOLD, 1.3)
 dungeonPanel.Visible = false
@@ -12413,13 +12692,13 @@ local dungeonName = makeLabel(dungeonPanel, "", UDim2.new(1, -24, 0, 26), UDim2.
 local dungeonIndexLabel = makeLabel(dungeonPanel, "", UDim2.fromOffset(44, 18), UDim2.fromOffset(12, 232), 10, MUTED, Enum.Font.GothamBold)
 dungeonIndexLabel.TextXAlignment = Enum.TextXAlignment.Left
 local dungeonBadge = makeLabel(dungeonPanel, "", UDim2.new(1, -70, 0, 18), UDim2.fromOffset(12, 232), 10, GOLD, Enum.Font.GothamBold)
-local dungeonDesc = makeLabel(dungeonPanel, "", UDim2.new(1, -30, 0, 34), UDim2.fromOffset(15, 254), 11, MUTED)
+local dungeonDesc = makeLabel(dungeonPanel, "", UDim2.new(1, -30, 0, 46), UDim2.fromOffset(15, 252), 11, MUTED)
 dungeonDesc.TextWrapped = true
 dungeonDesc.TextYAlignment = Enum.TextYAlignment.Top
 
 local enterButton = Instance.new("TextButton")
 enterButton.Size = UDim2.fromOffset(296, 34)
-enterButton.Position = UDim2.fromOffset(12, 296)
+enterButton.Position = UDim2.fromOffset(12, 302)
 enterButton.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
 enterButton.BackgroundTransparency = 0.15
 enterButton.Text = "ENTER DUNGEON"
@@ -12431,8 +12710,32 @@ enterButton.Parent = dungeonPanel
 corner(enterButton, 8)
 stroke(enterButton, GOLD, 1.2)
 
-makeLabel(dungeonPanel, "easier", UDim2.fromOffset(40, 14), UDim2.fromOffset(8, 340), 10, MUTED)
-makeLabel(dungeonPanel, "harder", UDim2.fromOffset(40, 14), UDim2.new(1, -48, 0, 340), 10, MUTED)
+makeLabel(dungeonPanel, "easier", UDim2.fromOffset(40, 14), UDim2.fromOffset(8, 402), 10, MUTED)
+makeLabel(dungeonPanel, "harder", UDim2.fromOffset(40, 14), UDim2.new(1, -48, 0, 402), 10, MUTED)
+
+-- difficulty selector: whole-server, lobby only, server refuses mid-run
+makeLabel(dungeonPanel, "DIFFICULTY", UDim2.new(1, -24, 0, 16), UDim2.fromOffset(12, 340), 11, MUTED)
+local difficultyButtons = {}
+for i, mode in ipairs(GameConfig.Difficulties) do
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.fromOffset(70, 26)
+	btn.Position = UDim2.fromOffset(12 + (i - 1) * 74, 358)
+	btn.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
+	btn.BackgroundTransparency = 0.3
+	btn.Text = mode.name
+	btn.TextColor3 = mode.color
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 10
+	btn.BorderSizePixel = 0
+	btn.Parent = dungeonPanel
+	corner(btn, 7)
+	local btnStroke = stroke(btn, MUTED, 1.1)
+	btn.Activated:Connect(function()
+		playSfx("ui")
+		SelectDifficultyRemote:FireServer(mode.id)
+	end)
+	difficultyButtons[#difficultyButtons + 1] = { button = btn, stroke = btnStroke, id = mode.id }
+end
 
 local dungeonIndex = 1
 local lastState = nil
@@ -12480,7 +12783,12 @@ local function refreshDungeonPanel()
 
 	dungeonName.Text = string.upper(dungeon.name)
 	dungeonIndexLabel.Text = dungeonIndex .. " / " .. total
-	dungeonDesc.Text = dungeon.desc
+	local rule = dungeon.rule
+	if rule then
+		dungeonDesc.Text = (dungeon.desc or "") .. "\nRULE - " .. rule.name .. ": " .. rule.text
+	else
+		dungeonDesc.Text = dungeon.desc or ""
+	end
 	leftArrow.TextTransparency = dungeonIndex > 1 and 0 or 0.7
 	rightArrow.TextTransparency = dungeonIndex < total and 0 or 0.7
 
@@ -12803,6 +13111,13 @@ StateRemote.OnClientEvent:Connect(function(state)
 	classesButton.Visible = state.phase ~= "Fight"
 	titleButton.Visible = state.phase ~= "Fight"
 	crouchLabel.Visible = state.crouched == true
+
+	for _, entry in ipairs(difficultyButtons) do
+		local selected = state.difficulty == entry.id
+		entry.stroke.Color = selected and GOLD or MUTED
+		entry.stroke.Thickness = selected and 1.8 or 1.1
+		entry.button.BackgroundTransparency = selected and 0.02 or 0.35
+	end
 
 	do
 		local list = state.titles or {}

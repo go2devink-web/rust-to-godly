@@ -7,6 +7,7 @@ local Config = {}
 Config.Dungeons = {
 	{
 		id = "keep",
+		rule = { id = "steady", name = "STEADY HALL", text = "No special rule. The baseline dungeon." },
 		name = "The Keep",
 		desc = "Ten rooms, ending with the Castle Ogre.",
 		bossKind = "Boss",
@@ -46,6 +47,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "crypt",
+		rule = { id = "cold", name = "BITTER COLD", text = "You move 15% slower.", playerSpeed = 0.85 },
 		name = "Frozen Crypt",
 		desc = "Ten frozen rooms, ending with the Bone Lord.",
 		requires = "keep",
@@ -88,6 +90,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "underworld",
+		rule = { id = "souls", name = "SOUL DRAIN", text = "No healing between rooms.", noHeal = true },
 		name = "The Underworld",
 		desc = "Ten dead rooms, ending with the Bone Lord.",
 		requires = "crypt",
@@ -128,6 +131,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "storm",
+		rule = { id = "gale", name = "GALE", text = "Tailwind: you and the enemies both move faster.", playerSpeed = 1.15, enemySpeed = 1.1 },
 		name = "The Storm Spire",
 		desc = "Ten windswept rooms, ending with the Storm Sovereign.",
 		requires = "underworld",
@@ -170,6 +174,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "sunken",
+		rule = { id = "flooded", name = "FLOODED", text = "Waist-deep water: you move 20% slower.", playerSpeed = 0.8 },
 		name = "The Sunken Cathedral",
 		desc = "Ten flooded rooms, ending with the Drowned Abbot.",
 		requires = "storm",
@@ -212,6 +217,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "blood",
+		rule = { id = "bleeding", name = "BLEEDING", text = "You start every run with 15% less max HP.", playerHp = 0.85 },
 		name = "The Crimson Court",
 		desc = "Ten halls of red marble, ending with the Blood Count.",
 		requires = "sunken",
@@ -254,6 +260,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "ash",
+		rule = { id = "scorching", name = "SCORCHING", text = "Enemies hit 15% harder.", enemyDamage = 1.15 },
 		name = "The Ashen Wastes",
 		desc = "Ten burnt rooms, ending with the Ashen Colossus.",
 		requires = "blood",
@@ -296,6 +303,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "verdant",
+		rule = { id = "regrowth", name = "REGROWTH", text = "Enemies slowly heal themselves.", regen = 0.015 },
 		name = "The Verdant Ruins",
 		desc = "Ten overgrown rooms, ending with the Ancient Treant.",
 		requires = "ash",
@@ -338,6 +346,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "clockwork",
+		rule = { id = "pistons", name = "PISTONS", text = "The floor slams on a timer: watch for the warning ring.", hazard = { every = 6, radius = 12, damage = 60, warning = 1.3 } },
 		name = "The Clockwork Vault",
 		desc = "Ten brass rooms, ending with the Iron Automaton.",
 		requires = "verdant",
@@ -380,6 +389,7 @@ Config.Dungeons = {
 	},
 	{
 		id = "void",
+		rule = { id = "unstable", name = "UNSTABLE", text = "The rift moves you at random.", warp = { every = 18 } },
 		name = "The Void Rift",
 		desc = "Ten impossible rooms, ending with the Void Herald.",
 		requires = "clockwork",
@@ -734,6 +744,27 @@ Config.Crouch = {
 	hipDrop = 0.55,
 	cameraDrop = 0.8,
 }
+
+-- Difficulty modes: chosen in the MAP panel, applies to the whole server. Enemy
+-- count, speed and damage scale together, so Nightmare is a different fight, not
+-- just bigger numbers on the same fight.
+Config.Difficulties = {
+	{ id = "normal", name = "NORMAL", speed = 1, damage = 1, count = 1, color = Color3.fromRGB(200, 220, 240) },
+	{ id = "hard", name = "HARD", speed = 1.12, damage = 1.3, count = 1.15, color = Color3.fromRGB(255, 200, 110) },
+	{ id = "insane", name = "INSANE", speed = 1.25, damage = 1.6, count = 1.35, color = Color3.fromRGB(255, 130, 90) },
+	{ id = "nightmare", name = "NIGHTMARE", speed = 1.4, damage = 2.0, count = 1.6, color = Color3.fromRGB(210, 100, 255) },
+}
+Config.ActiveDifficulty = Config.Difficulties[1]
+Config.ActiveRule = nil -- set to the current dungeon's rule by the server
+
+function Config.difficultyFor(id)
+	for _, mode in ipairs(Config.Difficulties) do
+		if mode.id == id then
+			return mode
+		end
+	end
+	return Config.Difficulties[1]
+end
 
 -- The Abyss: endless mode. After the boss room the gate keeps opening, rooms get
 -- harder forever, and a death ends the run instead of restarting the room. The

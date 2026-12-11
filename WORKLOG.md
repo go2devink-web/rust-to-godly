@@ -1240,3 +1240,27 @@ feels empty. Plus the difficulty was a bit too hard.
   visible. Void stone/tower/court colours were lifted and the icon now reads.
 - HUD palette updated to match so the in-game icon and the sheet agree.
 - Verified: 12/12 files parse, sheet rendered and read back, place rebuilt.
+
+## 2026-12-11 - difficulty modes, dungeon rules, boss signature moves
+
+**Difficulty** (MAP panel, whole-server, lobby only): NORMAL / HARD / INSANE / NIGHTMARE scale
+enemy speed (1 -> 1.4), damage (1 -> 2.0) and count (1 -> 1.6). Stacks with the Abyss curve and
+with dungeon rules. Server refuses a change mid-run.
+
+**Dungeon rules**: each dungeon carries `rule = { ... }` in Config with a name, a line of text and
+whichever effects apply (playerSpeed, playerHp, noHeal, enemyDamage, enemySpeed, regen, hazard,
+warp). `Config.ActiveRule` is set when the dungeon changes; Fighters applies the player-side ones
+(speed in setClass/resetAll, max HP in maxHpFor, zero heal in giveUpgrades), Enemies applies the
+enemy-side ones at spawn and heals regen enemies in its update loop. Two need real code:
+`runRuleHazard` (warning ring -> delayed damage, or "pistons" would be a lie) and `runRuleWarp`
+(the Void Rift shuffles everyone around mid-fight).
+
+**Boss moves**: `bossSpecial(enemy, target)` on a ~9s timer, dispatched by kind:
+boulder (Ogre), bone shockwave + two skeletons (Bone Lord), lightning on every player's position
+(Storm Sovereign), tide pull (Drowned Abbot), drain that heals him (Blood Count), triple eruption
+(Ashen Colossus), root-pin for 1.6s (Ancient Treant), two-wave gear storm (Iron Automaton), rift
+pull (Void Herald), and a roar-slam for the blind Ice Warden. Forward-declared because the Warden's
+update sits above the specials - check-globals caught it.
+
+- MAP panel grew to fit a difficulty row and a rule line under each dungeon's description.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt (491 KB).
