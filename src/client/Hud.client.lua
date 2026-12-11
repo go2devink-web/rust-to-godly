@@ -79,6 +79,60 @@ end
 SfxRemote.OnClientEvent:Connect(function(eventName, position)
 	playSfx(eventName, position)
 end)
+
+-- ---------------------------------------------------------------------------- music
+-- One plucked bass note, pitched to a scale, is the whole orchestra. Patterns change when the
+-- boss room starts. A real uploaded track in Config.Music.track replaces this entirely.
+local music = GameConfig.Music or {}
+local musicMode = "explore"
+local currentReverb = nil
+
+local function playMusicNote(semitones, volume)
+	local sound = Instance.new("Sound")
+	sound.SoundId = music.soundId
+	sound.Volume = volume
+	sound.PlaybackSpeed = (music.rootPitch or 0.5) * (2 ^ (semitones / 12))
+	sound.Parent = SoundService
+	sound:Play()
+	sound.Ended:Connect(function()
+		sound:Destroy()
+	end)
+	task.delay(4, function()
+		if sound.Parent then
+			sound:Destroy()
+		end
+	end)
+end
+
+local function musicLoop()
+	while true do
+		local boss = musicMode == "boss"
+		local pattern = (boss and music.bossPattern) or music.pattern or {}
+		local bpm = (boss and music.bossBpm) or music.bpm or 64
+		local beat = 60 / math.max(30, bpm)
+		for _, step in ipairs(pattern) do
+			if GameConfig.Music and GameConfig.Music.enabled and music.soundId and music.soundId ~= "" then
+				if step ~= nil then
+					playMusicNote(step, music.volume or 0.14)
+				end
+			end
+			task.wait(beat)
+		end
+	end
+end
+
+if music.enabled then
+	if music.track and music.track ~= "" then
+		local track = Instance.new("Sound")
+		track.SoundId = music.track
+		track.Looped = true
+		track.Volume = music.volume or 0.14
+		track.Parent = SoundService
+		track:Play()
+	else
+		task.spawn(musicLoop)
+	end
+end
 local MUTED = Color3.fromRGB(176, 164, 148)
 local STONE = Color3.fromRGB(24, 21, 19)
 local RED = Color3.fromRGB(206, 62, 62)
@@ -1334,6 +1388,14 @@ StateRemote.OnClientEvent:Connect(function(state)
 
 	coinPill.Text = coinOwned and "2x MONEY - OWNED" or "2x MONEY"
 	damagePill.Text = damageOwned and "2x DAMAGE - OWNED" or "2x DAMAGE"
+
+	-- boss rooms get the faster, darker pattern; the crypt gets stone-hall reverb
+	musicMode = (state.phase == "Fight" and (state.room or 0) >= (state.maxRooms or 10)) and "boss" or "explore"
+	local wantReverb = (state.dungeon == "crypt") and Enum.ReverbType.Cave or Enum.ReverbType.NoReverb
+	if currentReverb ~= wantReverb then
+		currentReverb = wantReverb
+		SoundService.AmbientReverb = wantReverb
+	end
 
 	gearCoins.Text = "MONSTER " .. tostring(state.scrap or 0)
 

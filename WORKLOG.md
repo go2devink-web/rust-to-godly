@@ -737,3 +737,15 @@ oAttackUntil.
   with an unrelated ping; pasting a real id into Config.Sounds turns them on with no code change.
 - Verified: 12/12 files parse, no undefined identifiers, Sfx remote exists on both sides, place
   rebuilt.
+
+## 2026-12-11 - theme music
+
+- The client can't play a track that was never uploaded, so the theme is generated: a single
+  bundled bass note (`rbxasset://sounds/bass.wav`) played back at different speeds to make a scale,
+  sequenced through a 16-step D-minor pattern at 64 BPM.
+- Two patterns: exploring, and a faster/darker one that takes over in the boss room. Switching is
+  read once per 16-step cycle, so it changes on the next bar rather than mid-phrase.
+- `Config.Music.track` replaces the whole sequencer with a real uploaded track when one exists.
+- Sound engine switches to Cave reverb in the crypt and NoReverb in the keep, so the two dungeons
+  sound different even with the same samples.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.

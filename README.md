@@ -282,6 +282,21 @@ To use a real sound: **Creator Store** → filter Audio → free → copy the as
 that event's `id` in `Config.Sounds`. `volume`, `pitch` and `jitter` (random pitch spread) are
 per-event. `Config.SoundEnabled = false` mutes everything in one line.
 
+### Theme music
+
+There is no music track bundled with the Roblox client - but there is a short plucked bass note, and
+a note played back at a different speed is a different pitch. So the theme is a tiny sequencer:
+one bass note, pitched through a D-minor pattern at 64 BPM, with a faster, darker pattern for the
+boss room. It reads as a low medieval pulse rather than a melody, which suits a dungeon.
+
+- `Config.Music.pattern` is an array of semitone offsets (`nil` = rest). Change the numbers and the
+  tune changes.
+- `Config.Music.bpm` / `bossBpm` set the tempo; `rootPitch` transposes everything.
+- `Config.Music.track` - put a real uploaded music id here and it loops that instead of the
+  sequencer, with no other change.
+- `Config.Music.enabled = false` stops it.
+- The crypt also switches the sound engine to Cave reverb, so hits and bolts echo differently there.
+
 Currently audible from the bundled set: enemy deaths, coins, reloads, purchases, button clicks and
 victory. Sword hits, hurt and boss roars are deliberately left silent rather than faked with an
 unrelated ping — drop an id in and they start working with no code change.

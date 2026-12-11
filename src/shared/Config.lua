@@ -285,6 +285,24 @@ Config.Sounds = {
 	victory   = { id = "rbxasset://sounds/bass.wav", volume = 0.5, pitch = 1 },
 	defeat    = { id = "", volume = 0.8, pitch = 0.7 },
 }
+
+-- Theme music. There is no bundled music track in the Roblox client, but there IS a short bass
+-- note, and a note played back at different speeds is a different pitch - so this is a small
+-- sequencer: one plucked bass note, pitched to a scale, looped at a tempo. It reads as a low
+-- medieval pulse rather than a tune, which suits a dungeon with no uploaded audio.
+-- To use a real track: put its asset id in `track` and it plays instead of the sequencer.
+Config.Music = {
+	enabled = true,
+	volume = 0.14,
+	soundId = "rbxasset://sounds/bass.wav",
+	track = "", -- fill with a real music asset id to replace the sequencer entirely
+	rootPitch = 0.5, -- 0.5 = an octave down; raise to 0.7 for something brighter
+	bpm = 64,
+	-- semitone offsets from the root; nil is a rest. D minor, because of course it is.
+	pattern = { 0, nil, 0, 3, 0, nil, 5, 3, 0, nil, 0, 7, 5, 3, 2, nil },
+	bossBpm = 88,
+	bossPattern = { 0, 0, 0, 12, 0, 0, 10, 0, 0, 0, 0, 12, 7, 5, 3, 2 },
+}
 Config.PlayerDoubleJumpPower = 58
 Config.HealBetweenRooms = 300
 
