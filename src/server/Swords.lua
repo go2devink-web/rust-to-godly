@@ -9,6 +9,10 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Swords = {}
 
 local swings = {}
+-- Characters carrying a sword: { hand = <RightHand part> }. The carry pose is
+-- rebuilt every frame from the hand's live position, so the blade stays upright
+-- no matter what the arm animation is doing.
+local holds = {}
 
 local GUNMETAL_RIFLE = Color3.fromRGB(44, 46, 48)
 local OLIVE_RIFLE = Color3.fromRGB(66, 78, 52)
@@ -33,6 +37,44 @@ local function findMount(character)
 	return character:FindFirstChild("UpperTorso")
 		or character:FindFirstChild("Torso")
 		or character:FindFirstChild("HumanoidRootPart")
+end
+
+-- The part a carried weapon hangs off: the right hand in R15, or the right arm in R6.
+local function findHand(character)
+	return character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
+end
+
+-- Whatever part the weapon's Motor6D lives on.
+local function weaponMount(character)
+	return findHand(character) or findMount(character)
+end
+
+-- Hand-held placement. The old code put the blade 4.8 studs in front of the chest
+-- and 0.9 to the right, welded to the torso, which is why it looked like it was
+-- growing out of the hip. Here the grip sits in the fist and the blade stands up
+-- and tips forward, so the character is visibly carrying it.
+-- The blade's centre is 4.6 studs above the grip, so the blade centre goes that
+-- far along the blade axis from the hand.
+local function heldBase(character, hand, lean)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local bodyCF = root and root.CFrame or hand.CFrame
+	local look = bodyCF.LookVector
+	local flatLook = Vector3.new(look.X, 0, look.Z)
+	if flatLook.Magnitude < 0.01 then
+		flatLook = Vector3.new(0, 0, 1)
+	end
+	flatLook = flatLook.Unit
+
+	local yAxis = (Vector3.new(0, 1, 0) + flatLook * (lean or 0.34) + Vector3.new(-flatLook.Z, 0, flatLook.X) * 0.18).Unit
+	local right = Vector3.new(-flatLook.Z, 0, flatLook.X)
+	local xAxis = right - yAxis * right:Dot(yAxis)
+	if xAxis.Magnitude < 0.01 then
+		xAxis = Vector3.new(1, 0, 0)
+	end
+	xAxis = xAxis.Unit
+	local zAxis = xAxis:Cross(yAxis)
+
+	return CFrame.fromMatrix(hand.Position + yAxis * 4.6, xAxis, yAxis, zAxis)
 end
 
 -- Where the blade sits, relative to the torso: out in front, slightly to the right,
@@ -83,6 +125,18 @@ function Swords.remove(character)
 	local oldRobes = character:FindFirstChild("NecroRobes")
 	if oldRobes then
 		oldRobes:Destroy()
+	end
+	holds[character] = nil
+	-- The sword motors live on the hand now, so destroying the blade leaves them
+	-- behind. Drop any stale ones before the next equip creates a new one.
+	for _, part in ipairs({ "RightHand", "Right Arm", "UpperTorso", "Torso", "HumanoidRootPart" }) do
+		local holder = character:FindFirstChild(part)
+		if holder then
+			local motor = holder:FindFirstChild("SwordMotor")
+			if motor then
+				motor:Destroy()
+			end
+		end
 	end
 end
 
@@ -164,13 +218,17 @@ end
 
 function Swords.equipGreatsword(character, tier)
 	Swords.remove(character)
-	local mount = findMount(character)
+	local hand = findHand(character)
+	local mount = hand or findMount(character)
 	if not mount then
 		return nil
 	end
 
 	local sword = Config.swordForTier(tier)
-	local base = swordBase(mount, 4.8)
+	local base = hand and heldBase(character, hand) or swordBase(mount, 4.8)
+	if hand then
+		holds[character] = { hand = hand }
+	end
 	local gripOffset = mount.CFrame:Inverse() * base
 	local trailColor = sword.color:Lerp(Color3.new(1, 1, 1), 0.4)
 
@@ -394,12 +452,16 @@ end
 
 function Swords.equipScythe(character)
 	Swords.remove(character)
-	local mount = findMount(character)
+	local hand = findHand(character)
+	local mount = hand or findMount(character)
 	if not mount then
 		return nil
 	end
 
-	local base = swordBase(mount, 3.6)
+	local base = hand and heldBase(character, hand) or swordBase(mount, 3.6)
+	if hand then
+		holds[character] = { hand = hand }
+	end
 
 	local model = Instance.new("Model")
 	model.Name = "EquippedScythe"
@@ -622,13 +684,17 @@ end
 
 function Swords.equip(character, tier)
 	Swords.remove(character)
-	local mount = findMount(character)
+	local hand = findHand(character)
+	local mount = hand or findMount(character)
 	if not mount then
 		return nil
 	end
 
 	local sword = Config.swordForTier(tier)
-	local base = swordBase(mount, 3.4)
+	local base = hand and heldBase(character, hand) or swordBase(mount, 3.4)
+	if hand then
+		holds[character] = { hand = hand }
+	end
 	local gripOffset = mount.CFrame:Inverse() * base
 	local trailColor = sword.color:Lerp(Color3.new(1, 1, 1), 0.45)
 
@@ -736,7 +802,8 @@ end
 
 -- Re-point the sword forward. Cheap safety net after a respawn.
 function Swords.realign(character)
-	local mount = findMount(character)
+	local hand = findHand(character)
+	local mount = hand or findMount(character)
 	local model = character:FindFirstChild("EquippedSword")
 	if not mount or not model then
 		return
@@ -745,12 +812,16 @@ function Swords.realign(character)
 	if not motor then
 		return
 	end
-	motor.C0 = mount.CFrame:Inverse() * swordBase(mount, 3.4)
+	if hand then
+		motor.C0 = hand.CFrame:Inverse() * heldBase(character, hand)
+	else
+		motor.C0 = mount.CFrame:Inverse() * swordBase(mount, 3.4)
+	end
 	swings[mount] = nil
 end
 
 function Swords.swing(character, swingDuration, style)
-	local mount = findMount(character)
+	local mount = weaponMount(character)
 	if not mount then
 		return
 	end
@@ -769,6 +840,21 @@ function Swords.swing(character, swingDuration, style)
 end
 
 function Swords.update(dt)
+	-- Keep the carried sword upright in the fist. Rebuilt from the hand's live
+	-- position instead of baked in at equip time, so arm animation cannot leave it
+	-- pointing sideways, and so the old torso weld cannot creep back.
+	for character, entry in pairs(holds) do
+		local hand = entry.hand
+		if not character.Parent or not hand.Parent then
+			holds[character] = nil
+		elseif not swings[hand] then
+			local motor = hand:FindFirstChild("SwordMotor")
+			if motor then
+				motor.C0 = hand.CFrame:Inverse() * heldBase(character, hand)
+			end
+		end
+	end
+
 	for mount, state in pairs(swings) do
 		if not mount.Parent or not state.motor.Parent then
 			swings[mount] = nil
@@ -779,17 +865,18 @@ function Swords.update(dt)
 
 			if state.style == "overhead" then
 				-- raise the blade overhead, then chop straight down
-				local pitch = math.rad(-125 + 165 * t)
-				local yaw = math.rad(-8 + 16 * t)
-				state.motor.C0 = state.base * CFrame.Angles(pitch, yaw, 0)
+				local pitch = math.rad(-120 + 160 * t)
+				state.motor.C0 = state.base * CFrame.Angles(pitch, 0, math.rad(-6 + 12 * t))
 			elseif state.style == "right" then
-				local yaw = math.rad(95 - 190 * t)
-				local pitch = math.rad(-18 * arc)
-				state.motor.C0 = state.base * CFrame.Angles(pitch, yaw, 0)
+				-- the blade now pivots at the hand, so a roll about Z sweeps it across
+				-- the body instead of spinning it around its own length
+				local roll = math.rad(-105 + 210 * t)
+				local pitch = math.rad(-16 * arc)
+				state.motor.C0 = state.base * CFrame.Angles(pitch, 0, roll)
 			else
-				local yaw = math.rad(-95 + 190 * t)
-				local pitch = math.rad(-18 * arc)
-				state.motor.C0 = state.base * CFrame.Angles(pitch, yaw, 0)
+				local roll = math.rad(105 - 210 * t)
+				local pitch = math.rad(-16 * arc)
+				state.motor.C0 = state.base * CFrame.Angles(pitch, 0, roll)
 			end
 
 			if t >= 1 then

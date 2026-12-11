@@ -830,3 +830,25 @@ feels empty. Plus the difficulty was a bit too hard.
   state tick after buying.
 - README updated to describe the column.
 - Verified: 12/12 files parse, place rebuilt.
+
+## 2026-12-11 - the sword is held in the hand, not floating at the hip
+
+- Cause: the blade was welded to `UpperTorso` and positioned by `swordBase` at 4.8 studs
+  in front of the chest, 0.9 right, 0.9 up, tilted 20 degrees. Nothing about it touched the
+  player - that is the "coming out of your hip" look.
+- Added `findHand` (RightHand, falling back to R6's Right Arm) and `heldBase`: the grip sits
+  in the fist, the blade stands up 4.6 studs above it (the grip length), tipped 19 degrees forward
+  and 10 degrees outboard so it clears the head.
+- The Motor6D is now parented to the hand, so the sword follows the arm. Equip, `realign`,
+  `equipScythe` and the plain `equip` all use the same path.
+- The carry pose is rebuilt every frame in `Swords.update` from the hand's live position, rather
+  than baked in once at equip time - otherwise whatever pose the arm happened to be in at spawn
+  would have been frozen into the weld and the blade would hang sideways.
+- Swings: the blade now pivots at the hand, so the old rotation about the blade's own length did
+  almost nothing. Side swings roll about Z (a real sweep across the body); the overhead chop still
+  pitches down.
+- `Swords.remove` now clears stale `SwordMotor`s left on the hand, since the motor no longer
+  dies with the torso.
+- New `tools/preview-sword.js` renders `preview/sword-hold.png` from a plain R15 rig using the
+  same maths, which is how the grip position was checked without Studio.
+- Verified: 12/12 files parse, place rebuilt, preview rendered.
