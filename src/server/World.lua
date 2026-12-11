@@ -592,13 +592,11 @@ function World.buildLobby()
 	keyGlow.Brightness = 1.2
 	keyGlow.Parent = keyModel.PrimaryPart
 
-	local keyPrompt = Instance.new("ProximityPrompt")
-	keyPrompt.ActionText = "Take"
-	keyPrompt.ObjectText = "Old Brass Key"
-	keyPrompt.HoldDuration = 0.3
-	keyPrompt.MaxActivationDistance = 6
-	keyPrompt.RequiresLineOfSight = false
-	keyPrompt.Parent = keyModel.PrimaryPart
+	local keyClick = Instance.new("ClickDetector")
+	keyClick.MaxActivationDistance = 12
+	keyClick.Parent = keyModel.PrimaryPart
+	-- the click needs to be able to hit the ring itself
+	keyModel.PrimaryPart.CanQuery = true
 
 	local gatePrompt = Instance.new("ProximityPrompt")
 	gatePrompt.ActionText = "Unlock"
@@ -609,7 +607,7 @@ function World.buildLobby()
 	gatePrompt.Parent = doorRight
 
 	lobbySecrets = {
-		keyPrompt = keyPrompt,
+		keyClick = keyClick,
 		keyModel = keyModel,
 		gatePrompt = gatePrompt,
 		doorLeft = doorLeft,

@@ -134,7 +134,7 @@ no hints in game, on purpose.
 
 - Walk **behind the notice board** in the lobby and read the back: **"ESCAPE THE CASTLE"**.
 - An **Old Brass Key** sits against the left wall, low down behind the banner, with a faint gold
-  glint. Walk up to it and press **E**.
+  glint. **Click it** to take it (there is no prompt - nothing tells you it is pickable).
 - Take it to the **castle gate** at the far end of the hall and press **E**: both doors slide into
   the walls, and you get **THE MATRIX** plus **1000 coins**.
 - **Launch window only.** The reward is handed out for **30 days from the release date** in

@@ -1053,3 +1053,14 @@ feels empty. Plus the difficulty was a bit too hard.
 - Not a location hint: it confirms a key exists, so a player who finds the note knows to search the
   hall instead of assuming the locked gate is just scenery. The hiding spot is still unmarked.
 - Verified: 12/12 files parse, place rebuilt.
+
+## 2026-12-11 - the key is clicked, not prompted
+
+- Replaced the key's ProximityPrompt with a **ClickDetector** (12 studs). No floating prompt, no
+  "Take" label - the only way to know it is pickable is to try clicking it, which fits a secret
+  better than a UI element appearing on approach.
+- `keyModel.PrimaryPart.CanQuery = true` so the click ray can actually hit the ring; the rest of
+  the key can stay non-queryable.
+- Handled in `hookLobbySecrets` via `MouseClick`, same keyHolders logic as before. Works for
+  touch taps too.
+- Verified: 12/12 files parse, place rebuilt.

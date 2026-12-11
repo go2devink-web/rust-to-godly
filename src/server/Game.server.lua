@@ -199,8 +199,8 @@ local function hookLobbySecrets()
 		return
 	end
 
-	if secrets.keyPrompt then
-		secrets.keyPrompt.Triggered:Connect(function(player)
+	if secrets.keyClick then
+		secrets.keyClick.MouseClick:Connect(function(player)
 			if keyHolders[player] then
 				Toast:FireClient(player, "You already have the key.")
 				return
