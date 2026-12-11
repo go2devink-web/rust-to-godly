@@ -465,6 +465,11 @@ function Fighters.damage(player, amount, source)
 	if source then
 		f.aggro = f.aggro or {}
 		f.aggro[source] = (f.aggro[source] or 0) + applied
+		-- the golem's fists are heavy: a hit leaves you slow for a moment
+		if source.kind == "IceGolem" then
+			f.slowUntil = os.clock() + 1.4
+			humanoid.WalkSpeed = math.max(6, f.stats.walkSpeed * 0.5)
+		end
 	end
 
 	if Fighters.flashRemote then
@@ -1975,9 +1980,18 @@ function Fighters.update(dt)
 			end
 		end
 
-		if f.boostUntil and now > f.boostUntil then			f.boostUntil = nil
+		if f.slowUntil and now > f.slowUntil then
+			f.slowUntil = nil
 			local humanoid = getHumanoid(player)
-			if humanoid then
+			if humanoid and (not f.boostUntil or now > f.boostUntil) then
+				humanoid.WalkSpeed = f.stats.walkSpeed
+			end
+		end
+
+		if f.boostUntil and now > f.boostUntil then
+			f.boostUntil = nil
+			local humanoid = getHumanoid(player)
+			if humanoid and (not f.slowUntil or now > f.slowUntil) then
 				humanoid.WalkSpeed = f.stats.walkSpeed
 			end
 		end

@@ -677,3 +677,16 @@ oAttackUntil.
   gates instead of popping out of thin air in the middle of the floor.
 - Player spawn, class chest and the crystal well stay where they were: they are all near the
   centre-south, which is still inside the bigger floor.
+
+## 2026-12-11 - the Ice Golem is now a real threat
+
+- Size 1.5 -> 1.85 (close to the Bone Lord's 2.2), so it towers over the wraiths by 75%.
+- 520 HP (was 340), 125 damage (was 95), 45 monster coins (was 30), reach 8 (was 7.2), and it is
+  slower at 4.6 studs/s so you can still outrun it - just not for long.
+- New mechanic: a golem hit **chills you** - walk speed halved for 1.4 seconds. This is the first
+  enemy that changes how you move rather than just how much health you lose. Applied in
+  Fighters.damage, restored in the update loop, and it does not cancel a Sprint boost if one is
+  still running.
+- Silhouette work so it reads as dangerous from behind: an ice ridge down the spine, a jaw with
+  two fangs, and a bigger glow (range 26 instead of 12) so it lights the floor as it approaches.
+- Verified: 12/12 files parse, no undefined identifiers, golem re-rendered at the new scale.

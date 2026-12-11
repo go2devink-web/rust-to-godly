@@ -544,12 +544,12 @@ local KINDS = {
 		end,
 	},
 	IceGolem = {
-		hp = 340,
-		speed = 5.0,
-		damage = 95,
-		reward = 30,
-		reach = 7.2,
-		scale = 1.5,
+		hp = 520,
+		speed = 4.6,
+		damage = 125,
+		reward = 45,
+		reach = 8.0,
+		scale = 1.85,
 		skin = Color3.fromRGB(150, 196, 226),
 		torsoColor = Color3.fromRGB(126, 172, 206),
 		legColor = Color3.fromRGB(104, 146, 180),
@@ -557,6 +557,8 @@ local KINDS = {
 		material = Enum.Material.Ice,
 		barHeight = 5.2,
 		glowColor = Color3.fromRGB(120, 210, 255),
+		glowRange = 26,
+		glowBrightness = 1.3,
 		dress = function(body)
 			local attach = body.attach
 			local ICE = Color3.fromRGB(196, 232, 255)
@@ -579,6 +581,13 @@ local KINDS = {
 			attach(body.upperArmR, "FistR", Vector3.new(1.25, 1.1, 1.25), Vector3.new(0, -0.9, 0), ICE, Enum.Material.Ice)
 			attach(body.upperArmL, "ShardL", Vector3.new(0.3, 1.1, 0.3), Vector3.new(-0.55, 0.6, 0), ICE, Enum.Material.Ice, 0, 0, math.rad(24))
 			attach(body.upperArmR, "ShardR", Vector3.new(0.3, 1.1, 0.3), Vector3.new(0.55, 0.6, 0), ICE, Enum.Material.Ice, 0, 0, math.rad(-24))
+			-- silhouette from behind: a ridge of ice along the spine
+			for i = 1, 3 do
+				attach(body.upperTorso, "BackSpike" .. i, Vector3.new(0.42, 1.15, 0.42), Vector3.new((i - 2) * 0.62, 1.0, 0.68), ICE, Enum.Material.Ice, math.rad(-20), 0, 0)
+			end
+			attach(body.head, "Jaw", Vector3.new(1.1, 0.4, 0.5), Vector3.new(0, -0.55, -0.55), DEEP, Enum.Material.Ice)
+			attach(body.head, "JawFangL", Vector3.new(0.2, 0.45, 0.2), Vector3.new(-0.34, -0.6, -0.72), ICE, Enum.Material.Ice)
+			attach(body.head, "JawFangR", Vector3.new(0.2, 0.45, 0.2), Vector3.new(0.34, -0.6, -0.72), ICE, Enum.Material.Ice)
 		end,
 	},
 	Boss = {
@@ -848,8 +857,8 @@ function Enemies.spawn(kind, position, room)
 	local glowColor = def.glowColor or (def.boss and Color3.fromRGB(255, 90, 60)) or def.headColor or def.skin
 	local light = Instance.new("PointLight")
 	light.Color = glowColor
-	light.Range = def.boss and 55 or 12
-	light.Brightness = def.boss and 2.2 or 0.35
+	light.Range = def.glowRange or (def.boss and 55 or 12)
+	light.Brightness = def.glowBrightness or (def.boss and 2.2 or 0.35)
 	light.Parent = body.upperTorso
 
 	local enemy = {
