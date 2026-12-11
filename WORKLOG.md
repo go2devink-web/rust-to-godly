@@ -1228,3 +1228,15 @@ feels empty. Plus the difficulty was a bit too hard.
 - Roster tool now covers all ten dungeons; every new dungeon's cast rendered and checked.
 - Verified: 12/12 files parse, no undefined identifiers, ten dungeon sheets rendered, place rebuilt
   (479 KB).
+
+## 2026-12-11 - map icons for all ten dungeons
+
+- Every dungeon already had a `DUNGEON_ICONS` palette, so `makeCastleIcon` drew a castle in its
+  colours - but the old mock tool only ever drew the Keep, so six of them had never been looked at.
+- Rewrote `tools/preview-map-icons.js`: it draws the castle once per palette into a labelled
+  sheet (`preview/map-icons-all.png`), with a 5x7 bitmap font for the names.
+- Two problems the sheet exposed: the font was **missing the letter Z** (FROZEN CRYPT read
+  "FRO EN CRYPT"), and the **Void Rift palette was nearly black on black** - the castle was barely
+  visible. Void stone/tower/court colours were lifted and the icon now reads.
+- HUD palette updated to match so the in-game icon and the sheet agree.
+- Verified: 12/12 files parse, sheet rendered and read back, place rebuilt.

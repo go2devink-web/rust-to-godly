@@ -525,6 +525,7 @@ tools/preview-enemies.js   <- renders preview/enemies-*.png from the real part d
 tools/preview-sword.js     <- renders a character holding the sword (grip placement check)
 tools/preview-hound.js     <- renders the three-headed Hell Hound (quadruped)
 tools/preview-roster.js    <- labelled roster of a dungeon's enemies (preview/crypt-roster.png)
+tools/preview-map-icons.js <- the MAP castle icon in all ten dungeon palettes
 preview/enemies-1..4.png   <- front and side view of every enemy (two per image)
 ```
 
