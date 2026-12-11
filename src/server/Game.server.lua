@@ -19,6 +19,7 @@ local Classes = require(ReplicatedStorage:WaitForChild("Classes"))
 Players.CharacterAutoLoads = false
 
 local arena = World.build(Config.DefaultDungeon)
+World.buildLobby()
 Enemies.init(workspace)
 Shots.init(workspace)
 Servants.init(workspace)
@@ -254,13 +255,14 @@ local function gatherTargets()
 	return targets
 end
 
-local function teleportPlayer(player)
+local function teleportPlayer(player, toLobby)
 	local character = player.Character
 	if not character then
 		return
 	end
 	local offset = Vector3.new(rng:NextNumber(-8, 8), 0, rng:NextNumber(-4, 4))
-	character:PivotTo(CFrame.new(Config.PlayerSpawn + offset))
+	local base = toLobby and Config.LobbySpawn or Config.PlayerSpawn
+	character:PivotTo(CFrame.new(base + offset))
 end
 
 local function stateFor(player)
@@ -328,6 +330,7 @@ end
 
 local function startLobby()
 	phase = "Lobby"
+	Fighters.lobbyMode = true
 	timeLeft = Config.LobbyTime
 	room = 0
 	resetRoomState()
@@ -339,6 +342,11 @@ local function startLobby()
 	Cards:FireAllClients({})
 	Fighters.reviveEnabled = true
 	Fighters.resetAll()
+
+	-- back to the waiting hall: the arena is for fighting, not for standing in
+	for _, player in ipairs(Players:GetPlayers()) do
+		teleportPlayer(player, true)
+	end
 end
 
 local function startRoom()
@@ -350,6 +358,7 @@ local function startRoom()
 
 	room = room + 1
 	phase = "Fight"
+	Fighters.lobbyMode = false
 	timeLeft = 0
 	resetRoomState()
 	Enemies.clear()
@@ -654,6 +663,9 @@ local function joinPlayer(player)	PlayerData.load(player)
 	player.CharacterAdded:Connect(function()
 		task.wait(0.6)
 		refreshTitle(player, false)
+		if phase == "Lobby" then
+			teleportPlayer(player, true)
+		end
 	end)
 	refreshTitle(player, false)
 end
@@ -1077,7 +1089,7 @@ SelectDungeon.OnServerEvent:Connect(function(player, id)
 			currentDungeon = id
 			arena = World.build(currentDungeon)
 			for _, other in ipairs(Players:GetPlayers()) do
-				teleportPlayer(other)
+				teleportPlayer(other, phase == "Lobby")
 			end
 			Toast:FireAllClients("Dungeon set to " .. dungeon.name)
 			broadcast()

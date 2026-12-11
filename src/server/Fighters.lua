@@ -61,15 +61,20 @@ local function getRoot(player)
 	return character:FindFirstChild("HumanoidRootPart")
 end
 
+-- Game.server flips this while the lobby phase is running, so a fresh character
+-- lands in the waiting hall instead of inside the dungeon.
+Fighters.lobbyMode = true
+
 local function teleportToSpawn(player, offset)	local character = player.Character
 	if not character then
 		return
 	end
+	local base = Fighters.lobbyMode and Config.LobbySpawn or Config.PlayerSpawn
 	if not character.PrimaryPart then
-		character:PivotTo(CFrame.new(Config.PlayerSpawn))
+		character:PivotTo(CFrame.new(base))
 		return
 	end
-	character:PivotTo(CFrame.new(Config.PlayerSpawn + Vector3.new(offset or 0, 0, 0)))
+	character:PivotTo(CFrame.new(base + Vector3.new(offset or 0, 0, 0)))
 end
 
 local function refreshWeapon(player)

@@ -436,6 +436,8 @@ Config.EnemySpawnPoints = {
 	Vector3.new(64, 4, 64),
 }
 Config.PlayerSpawn = Vector3.new(0, 5, 58)
+-- Where players wait between runs (a separate hall, built by World.buildLobby).
+Config.LobbySpawn = Vector3.new(0, 5, 414)
 
 function Config.roomEnemyCount(room)
 	-- Was 6 + 2 per room up to 20. Reports said that was a bit too hard, so the

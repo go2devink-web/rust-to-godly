@@ -59,7 +59,12 @@ use your abilities, and tapping the world also swings.
 
 ## How a run works
 
-- **Lobby** (9s) â†’ **Room 1** â†’ boons â†’ **Room 2** â†’ â€¦ â†’ **Room 10: boss** â†’ Victory â†’ **the Abyss**.
+- **Lobby hall** (9s) â†’ **Room 1** â†’ boons â†’ **Room 2** â†’ â€¦ â†’ **Room 10: boss** â†’ Victory â†’ **the Abyss**.
+
+The lobby is its own building, about 400 studs away from the arena: a stone hall with four lit
+braziers, banners, a gate and a gold spawn pad. You wait, shop and pick classes there, then the
+game teleports you into the dungeon when the countdown ends and back again when the run is over.
+Nothing spawns you inside the arena any more, and there is no SpawnLocation in it.
 - Every enemy you kill drops **monster coins** (goblin 4, skeleton 7, archer 9, knight 14,
   goblin warrior 16, goblin brute 30, boss 200). Press **B** to open the weapon shop and buy
   the next sword: **Silver 30, Diamond 100, Radioactive 200**. Monster coins reset each run.

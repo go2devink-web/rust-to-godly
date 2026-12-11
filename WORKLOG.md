@@ -1004,3 +1004,16 @@ feels empty. Plus the difficulty was a bit too hard.
 - Respawn clears the crouch flag so you do not come back flagged silent with normal speed.
 - README: controls table, Warden noise table and the two caveats.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+
+## 2026-12-11 - a real lobby hall, spawn is no longer inside the dungeon
+
+- `World.buildLobby` builds a separate stone hall at `LOBBY_ORIGIN = (0, 0, 400)`: 68x68 floor,
+  low walls, four corner posts with lit braziers, banners on the side walls, a gate on the far wall
+  and a gold dais you spawn on. Built once at startup, never rebuilt with the arena.
+- The arena's SpawnLocation is gone on purpose, so a respawn cannot drop you into a room you are
+  mid-fight in. The only SpawnLocation in the place is the lobby's.
+- `Config.LobbySpawn = (0, 5, 414)`. `teleportPlayer(player, toLobby)` picks the lobby or the
+  arena spawn; the lobby phase, the first joiner and dungeon switches all use it.
+- `Fighters.lobbyMode` is a flag Game.server sets with the phase, so `teleportToSpawn` (used on
+  join and after a class change) also lands in the lobby instead of the arena.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.

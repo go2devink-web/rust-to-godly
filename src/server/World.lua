@@ -435,18 +435,98 @@ local function buildSpawnPad(folder)
 		Material = Enum.Material.Cobblestone,
 	})
 	pad.Parent = folder
+	-- No SpawnLocation here on purpose: respawns belong in the lobby, not mid-dungeon.
+end
+
+-- A separate waiting hall, far from the arena. Players sit in here between runs
+-- instead of standing in the dungeon they are about to fight in.
+local LOBBY_ORIGIN = Vector3.new(0, 0, 400)
+
+function World.lobbySpawn()
+	return CFrame.new(LOBBY_ORIGIN + Vector3.new(0, 4, 18))
+end
+
+function World.buildLobby()
+	local old = workspace:FindFirstChild("Lobby")
+	if old then
+		old:Destroy()
+	end
+
+	local folder = Instance.new("Folder")
+	folder.Name = "Lobby"
+	folder.Parent = workspace
+
+	local stone = Color3.fromRGB(112, 108, 100)
+	local dark = Color3.fromRGB(66, 63, 58)
+	local light = Color3.fromRGB(146, 141, 130)
+	local gold = Color3.fromRGB(232, 190, 96)
+	local fire = Color3.fromRGB(255, 150, 60)
+
+	local function part(name, size, position, color, material, collide)
+		local p = newPart({
+			Name = name,
+			Size = size,
+			Position = position,
+			Color = color,
+			Material = material or Enum.Material.Slate,
+			CanCollide = collide ~= false,
+		})
+		p.Parent = folder
+		return p
+	end
+
+	local half = 34
+	part("LobbyFloor", Vector3.new(half * 2, 4, half * 2), LOBBY_ORIGIN + Vector3.new(0, -2, 0), stone, Enum.Material.Cobblestone)
+
+	-- low walls, open at the back where the spawn is
+	for _, side in ipairs({ -1, 1 }) do
+		part("LobbyWall", Vector3.new(half * 2 + 4, 14, 4), LOBBY_ORIGIN + Vector3.new(0, 7, side * half), stone, Enum.Material.Brick)
+		part("LobbyWall", Vector3.new(4, 14, half * 2 + 4), LOBBY_ORIGIN + Vector3.new(side * half, 7, 0), stone, Enum.Material.Brick)
+	end
+
+	-- four corner posts with braziers on top
+	for _, sx in ipairs({ -1, 1 }) do
+		for _, sz in ipairs({ -1, 1 }) do
+			part("LobbyPost", Vector3.new(5, 20, 5), LOBBY_ORIGIN + Vector3.new(sx * (half - 3), 10, sz * (half - 3)), dark, Enum.Material.Slate)
+			local bowl = part("LobbyBowl", Vector3.new(6, 1.6, 6), LOBBY_ORIGIN + Vector3.new(sx * (half - 3), 21, sz * (half - 3)), dark, Enum.Material.Metal)
+			local flame = part("LobbyFlame", Vector3.new(3.2, 1.6, 3.2), LOBBY_ORIGIN + Vector3.new(sx * (half - 3), 22.4, sz * (half - 3)), fire, Enum.Material.Neon, false)
+			local light = Instance.new("PointLight")
+			light.Color = fire
+			light.Range = 46
+			light.Brightness = 2.4
+			light.Parent = flame
+			bowl.CanQuery = false
+		end
+	end
+
+	-- a gate on the far wall, purely to make it read as a place with an exit
+	part("LobbyGateL", Vector3.new(4, 20, 6), LOBBY_ORIGIN + Vector3.new(-9, 10, -half), light, Enum.Material.Slate)
+	part("LobbyGateR", Vector3.new(4, 20, 6), LOBBY_ORIGIN + Vector3.new(9, 10, -half), light, Enum.Material.Slate)
+	part("LobbyLintel", Vector3.new(26, 5, 7), LOBBY_ORIGIN + Vector3.new(0, 22, -half), dark, Enum.Material.Slate)
+
+	-- banners on the side walls
+	for _, side in ipairs({ -1, 1 }) do
+		part("LobbyBanner", Vector3.new(0.3, 10, 7), LOBBY_ORIGIN + Vector3.new(side * (half - 0.4), 11, 0), Color3.fromRGB(92, 52, 58), Enum.Material.Fabric, false)
+		part("LobbyBannerTrim", Vector3.new(0.4, 0.8, 7.2), LOBBY_ORIGIN + Vector3.new(side * (half - 0.4), 6.4, 0), gold, Enum.Material.Metal, false)
+	end
+
+	-- raised dais and the pad you actually spawn on
+	part("LobbyDais", Vector3.new(26, 1, 26), LOBBY_ORIGIN + Vector3.new(0, 0.5, 14), light, Enum.Material.Cobblestone)
+	local pad = part("LobbyPad", Vector3.new(18, 0.4, 18), LOBBY_ORIGIN + Vector3.new(0, 1.2, 14), gold, Enum.Material.Neon, false)
 
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "SpawnLocation"
 	spawn.Size = Vector3.new(12, 0.8, 12)
-	spawn.Position = Vector3.new(0, 1.2, 58)
+	spawn.Position = LOBBY_ORIGIN + Vector3.new(0, 1.6, 14)
 	spawn.Anchored = true
 	spawn.Neutral = true
 	spawn.Duration = 0
-	spawn.Transparency = 0.4
-	spawn.Material = Enum.Material.Neon
-	spawn.Color = GOLD
+	spawn.Transparency = 1
+	spawn.CanCollide = false
 	spawn.Parent = folder
+
+	pad.CanQuery = false
+	return folder
 end
 
 
