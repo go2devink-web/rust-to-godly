@@ -852,3 +852,22 @@ feels empty. Plus the difficulty was a bit too hard.
 - New `tools/preview-sword.js` renders `preview/sword-hold.png` from a plain R15 rig using the
   same maths, which is how the grip position was checked without Studio.
 - Verified: 12/12 files parse, place rebuilt, preview rendered.
+
+## 2026-12-11 - a proper sword model instead of one slab
+
+- Both sizes now come out of one builder, `buildSwordModel` + `swordSpec`. The old code had two
+  near-identical copies with a single box blade, one bar for a guard and a cube pommel.
+- Blade: five sections that narrow toward the point (1.00 -> 0.88 -> 0.72 -> 0.52 -> 0.26 of the
+  width) and get thinner in cross-section as they rise, so there is an actual taper instead of a
+  slab with a flat top.
+- Fuller: a shallow rib down both faces of the wide section, in a darker shade.
+- Crossguard: central block plus two quillons that angle up and out 14 degrees.
+- Grip: leather cylinder with three darker wrap bands (cylinder parts, so it is round).
+- Pommel: cylinder, plus a glowing stone on tier 3 and up. Tier 2+ keeps the neon centre line and
+  the point light.
+- The proportions are derived from the blade length, so the 4.8-stud sword and the 7.6-stud
+  greatsword are the same design at two sizes. `heldBase` now takes the fist distance from the
+  sword's own spec - before this the hand sat near the pommel on the small sword because the 4.6
+  offset had been tuned for the greatsword.
+- Verified: 12/12 files parse, place rebuilt, preview/sword-hold.png re-rendered (tools/
+  make-sword-preview.js mirrors the same numbers so both sizes can be eyeballed off-line).
