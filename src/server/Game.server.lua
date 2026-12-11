@@ -133,6 +133,9 @@ local function equippedTitle(player)
 			local need = title.clears.times or 1
 			unlocked = unlocked or PlayerData.clearCount(player, title.clears.id) >= need
 		end
+		if title.item and PlayerData.owns(player, title.item) then
+			unlocked = true
+		end
 		if unlocked and (title.rank or 0) >= (best.rank or 0) then
 			best = title
 		end
@@ -184,6 +187,51 @@ local function refreshTitle(player, announce)
 	end
 	shownTitle[player] = title.id
 end
+
+-- ---------------------------- the secret ----------------------------
+-- A key hidden against the lobby wall, and the castle gate it opens. The clue
+-- ("ESCAPE THE CASTLE") is painted on the back of the notice board.
+local keyHolders = {}
+
+local function hookLobbySecrets()
+	local secrets = World.lobbySecrets()
+	if not secrets then
+		return
+	end
+
+	if secrets.keyPrompt then
+		secrets.keyPrompt.Triggered:Connect(function(player)
+			if keyHolders[player] then
+				Toast:FireClient(player, "You already have the key.")
+				return
+			end
+			keyHolders[player] = true
+			Toast:FireClient(player, "AN OLD BRASS KEY.  The gate at the far end of the hall might take it.")
+		end)
+	end
+
+	if secrets.gatePrompt then
+		secrets.gatePrompt.Triggered:Connect(function(player)
+			local already = PlayerData.get(player) and PlayerData.owns(player, "matrix")
+			if not already then
+				if not keyHolders[player] then
+					Toast:FireClient(player, "LOCKED.  Something in this hall must open it.")
+					return
+				end
+				PlayerData.grant(player, "matrix")
+				PlayerData.save(player)
+			end
+			World.openLobbyGate()
+			refreshTitle(player, true)
+			Toast:FireClient(player, "THE GATE OPENS.  ESCAPE THE CASTLE.")
+			if not already then
+				Toast:FireClient(player, "NEW TITLE: THE MATRIX")
+			end
+		end)
+	end
+end
+
+hookLobbySecrets()
 
 Fighters.init({ Flash = Flash, Toast = Toast, Sfx = Sfx })
 
@@ -679,6 +727,7 @@ Players.PlayerRemoving:Connect(function(player)
 	PlayerData.release(player)
 	Fighters.remove(player)
 	shownTitle[player] = nil
+	keyHolders[player] = nil
 	actionLog[player] = nil
 	upgradeOptions[player] = nil
 	task.delay(2, refreshBoard)

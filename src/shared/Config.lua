@@ -260,6 +260,8 @@ Config.Titles = {
 	-- so they sit at the top of it.
 	{ id = "odyssey", name = "THE ODYSSEY", rank = 7, clears = { id = "keep", times = 100 }, color = Color3.fromRGB(255, 200, 120) },
 	{ id = "frostgiant", name = "FROST GIANT", rank = 8, clears = { id = "crypt", times = 100 }, color = Color3.fromRGB(150, 230, 255) },
+	-- secret: find the key hidden in the lobby, open the castle gate, escape.
+	{ id = "matrix", name = "THE MATRIX", rank = 9, item = "matrix", color = Color3.fromRGB(130, 255, 160) },
 }
 
 -- Enemy damage is a flat number per kind, so the abyss needs its own multiplier on

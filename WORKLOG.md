@@ -1017,3 +1017,21 @@ feels empty. Plus the difficulty was a bit too hard.
 - `Fighters.lobbyMode` is a flag Game.server sets with the phase, so `teleportToSpawn` (used on
   join and after a class change) also lands in the lobby instead of the arena.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+
+## 2026-12-11 - THE MATRIX: a hidden key and an escapable castle gate
+
+- Lobby now has a **notice board** near the back wall with "THE ABYSS / DEEPEST FLOORS" on the
+  front and, on the back (facing the wall), **"ESCAPE THE CASTLE"** in red. SurfaceGui on both
+  faces, so you have to physically walk behind it.
+- An **Old Brass Key** hangs low against the left wall behind the banner: ring, shaft, two teeth,
+  a small gold point light as a glint, and a ProximityPrompt ("Take", 6 studs, no line of sight).
+- The gate is real now: the front wall had to be split into two segments around an 18-stud doorway,
+  with two sliding doors in it and a lit walkway behind. World.openLobbyGate tweens both doors
+  into the walls once per server.
+- World.lobbySecrets() hands the prompts to Game.server, which wires them: key -> keyHolders,
+  gate -> grant item `matrix` + refresh the title tag. Wrong order says "LOCKED. Something in
+  this hall must open it." The prompt stays enabled after opening so later players can still earn
+  the title; they just find the gate already open.
+- Config.Titles gained a generic `item = "matrix"` requirement, handled in `equippedTitle`,
+  so any future secret can be granted as an item and shown as a title.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.

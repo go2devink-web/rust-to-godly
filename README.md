@@ -127,6 +127,22 @@ The ladder lives in `Config.Titles` - each entry is a name, a colour, a `rank` (
 beats what), and either a `floor` or a `clear` requirement. Add one entry and it works; no other
 code changes.
 
+### THE MATRIX (secret)
+
+**Spoiler.** One title is not on the ladder above.
+
+- Walk **behind the notice board** in the lobby and read the back: **"ESCAPE THE CASTLE"**.
+- An **Old Brass Key** sits against the left wall, low down behind the banner, with a faint gold
+  glint. Walk up to it and press **E**.
+- Take it to the **castle gate** at the far end of the hall and press **E**: both doors slide into
+  the walls, the walkway beyond lights up, and you get **THE MATRIX** permanently.
+- The gate stays open for the rest of the server session; the title saves to your account.
+
+If you ever want to re-lock it for testing, clear the `matrix` entry from the saved `owned` list in
+your DataStore entry.
+
+## The Class Chest (coins)
+
 The board is an **OrderedDataStore**, so it needs the same
 **Game Settings -> Security -> Enable Studio Access to API Services** tick as the coin wallet.
 Without it the game still runs, floors still save to your account, and the board just stays empty.

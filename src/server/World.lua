@@ -2,6 +2,7 @@
 -- four gates where enemies come from, torches, pillars and a central dais.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
@@ -28,6 +29,7 @@ local arena = nil
 local bossMode = false
 local theme = nil
 local dungeonId = nil
+local lobbySecrets = nil
 
 local function newPart(props)
 	local p = Instance.new("Part")
@@ -478,10 +480,14 @@ function World.buildLobby()
 	local half = 34
 	part("LobbyFloor", Vector3.new(half * 2, 4, half * 2), LOBBY_ORIGIN + Vector3.new(0, -2, 0), stone, Enum.Material.Cobblestone)
 
-	-- low walls, open at the back where the spawn is
+	-- side walls, a solid back wall, and a front wall with an 18-stud doorway for the gate
 	for _, side in ipairs({ -1, 1 }) do
-		part("LobbyWall", Vector3.new(half * 2 + 4, 14, 4), LOBBY_ORIGIN + Vector3.new(0, 7, side * half), stone, Enum.Material.Brick)
 		part("LobbyWall", Vector3.new(4, 14, half * 2 + 4), LOBBY_ORIGIN + Vector3.new(side * half, 7, 0), stone, Enum.Material.Brick)
+	end
+	part("LobbyWall", Vector3.new(half * 2 + 4, 14, 4), LOBBY_ORIGIN + Vector3.new(0, 7, half), stone, Enum.Material.Brick)
+	local segment = (half * 2 - 18) / 2
+	for _, side in ipairs({ -1, 1 }) do
+		part("LobbyWall", Vector3.new(segment, 14, 4), LOBBY_ORIGIN + Vector3.new(side * (9 + segment / 2), 7, -half), stone, Enum.Material.Brick)
 	end
 
 	-- four corner posts with braziers on top
@@ -503,6 +509,113 @@ function World.buildLobby()
 	part("LobbyGateL", Vector3.new(4, 20, 6), LOBBY_ORIGIN + Vector3.new(-9, 10, -half), light, Enum.Material.Slate)
 	part("LobbyGateR", Vector3.new(4, 20, 6), LOBBY_ORIGIN + Vector3.new(9, 10, -half), light, Enum.Material.Slate)
 	part("LobbyLintel", Vector3.new(26, 5, 7), LOBBY_ORIGIN + Vector3.new(0, 22, -half), dark, Enum.Material.Slate)
+
+	-- the gate itself: two sliding doors, opened by a key that is hidden in the hall
+	local doorLeft = part("LobbyDoorL", Vector3.new(8.6, 18, 1.2), LOBBY_ORIGIN + Vector3.new(-4.6, 9, -half + 0.8), Color3.fromRGB(84, 80, 72), Enum.Material.WoodPlanks)
+	local doorRight = part("LobbyDoorR", Vector3.new(8.6, 18, 1.2), LOBBY_ORIGIN + Vector3.new(4.6, 9, -half + 0.8), Color3.fromRGB(84, 80, 72), Enum.Material.WoodPlanks)
+
+	-- what is behind it: a short walkway and a way out of the castle
+	part("LobbyExitFloor", Vector3.new(16, 2, 40), LOBBY_ORIGIN + Vector3.new(0, -0.5, -half - 20), stone, Enum.Material.Cobblestone)
+	for _, side in ipairs({ -1, 1 }) do
+		part("LobbyExitWall", Vector3.new(2, 9, 40), LOBBY_ORIGIN + Vector3.new(side * 8, 4.5, -half - 20), dark, Enum.Material.Brick)
+	end
+	local farLight = part("LobbyExitLight", Vector3.new(14, 9, 1), LOBBY_ORIGIN + Vector3.new(0, 5, -half - 38), Color3.fromRGB(255, 245, 210), Enum.Material.Neon, false)
+	local exitGlow = Instance.new("PointLight")
+	exitGlow.Color = Color3.fromRGB(255, 245, 210)
+	exitGlow.Range = 60
+	exitGlow.Brightness = 3
+	exitGlow.Parent = farLight
+
+	-- the notice board: the lobby's leaderboard stand. The clue is on its back.
+	part("BoardPostL", Vector3.new(1, 12, 1), LOBBY_ORIGIN + Vector3.new(-7, 7, half - 6), dark, Enum.Material.Wood)
+	part("BoardPostR", Vector3.new(1, 12, 1), LOBBY_ORIGIN + Vector3.new(7, 7, half - 6), dark, Enum.Material.Wood)
+	local board = part("NoticeBoard", Vector3.new(18, 10, 0.8), LOBBY_ORIGIN + Vector3.new(0, 14, half - 6), Color3.fromRGB(70, 50, 34), Enum.Material.WoodPlanks)
+	local front = Instance.new("SurfaceGui")
+	front.Face = Enum.NormalId.Front
+	front.CanvasSize = Vector2.new(360, 200)
+	front.Parent = board
+	local frontText = Instance.new("TextLabel")
+	frontText.Size = UDim2.fromScale(1, 1)
+	frontText.BackgroundTransparency = 1
+	frontText.Font = Enum.Font.Antique
+	frontText.TextScaled = true
+	frontText.TextColor3 = Color3.fromRGB(236, 224, 196)
+	frontText.Text = "THE ABYSS\nDEEPEST FLOORS"
+	frontText.Parent = front
+
+	-- the clue, on the back of the board, facing the wall: you have to walk behind it
+	local back = Instance.new("SurfaceGui")
+	back.Face = Enum.NormalId.Back
+	back.CanvasSize = Vector2.new(360, 200)
+	back.Parent = board
+	local backText = Instance.new("TextLabel")
+	backText.Size = UDim2.fromScale(1, 1)
+	backText.BackgroundTransparency = 1
+	backText.Font = Enum.Font.Antique
+	backText.TextScaled = true
+	backText.TextColor3 = Color3.fromRGB(200, 60, 50)
+	backText.Text = "ESCAPE\nTHE CASTLE"
+	backText.Parent = back
+
+	-- the key, tucked against the wall behind a banner, with just enough of a glint
+	local keyModel = Instance.new("Model")
+	keyModel.Name = "HiddenKey"
+	keyModel.Parent = folder
+	local keyParts = {
+		{ "KeyRing", Vector3.new(2.0, 2.0, 0.4), Vector3.new(0, 0, 0), Enum.PartType.Cylinder },
+		{ "KeyShaft", Vector3.new(0.35, 3.2, 0.35), Vector3.new(0, -1.6, 0), nil },
+		{ "KeyTooth", Vector3.new(1.1, 0.35, 0.35), Vector3.new(0.6, -3.0, 0), nil },
+		{ "KeyTooth2", Vector3.new(0.8, 0.35, 0.35), Vector3.new(0.45, -2.3, 0), nil },
+	}
+	for _, spec in ipairs(keyParts) do
+		local piece = newPart({
+			Name = spec[1],
+			Size = spec[2],
+			Color = Color3.fromRGB(232, 196, 100),
+			Material = Enum.Material.Metal,
+			CanCollide = false,
+			CanQuery = false,
+			CFrame = CFrame.new(LOBBY_ORIGIN + Vector3.new(-half + 1.2, 2.2, 8) + spec[3])
+				* CFrame.Angles(0, math.rad(90), 0),
+		})
+		if spec[4] then
+			piece.Shape = spec[4]
+		end
+		piece.Parent = keyModel
+		if not keyModel.PrimaryPart then
+			keyModel.PrimaryPart = piece
+		end
+	end
+	local keyGlow = Instance.new("PointLight")
+	keyGlow.Color = Color3.fromRGB(255, 225, 150)
+	keyGlow.Range = 9
+	keyGlow.Brightness = 1.2
+	keyGlow.Parent = keyModel.PrimaryPart
+
+	local keyPrompt = Instance.new("ProximityPrompt")
+	keyPrompt.ActionText = "Take"
+	keyPrompt.ObjectText = "Old Brass Key"
+	keyPrompt.HoldDuration = 0.3
+	keyPrompt.MaxActivationDistance = 6
+	keyPrompt.RequiresLineOfSight = false
+	keyPrompt.Parent = keyModel.PrimaryPart
+
+	local gatePrompt = Instance.new("ProximityPrompt")
+	gatePrompt.ActionText = "Unlock"
+	gatePrompt.ObjectText = "Castle Gate"
+	gatePrompt.HoldDuration = 0.6
+	gatePrompt.MaxActivationDistance = 10
+	gatePrompt.RequiresLineOfSight = false
+	gatePrompt.Parent = doorRight
+
+	lobbySecrets = {
+		keyPrompt = keyPrompt,
+		keyModel = keyModel,
+		gatePrompt = gatePrompt,
+		doorLeft = doorLeft,
+		doorRight = doorRight,
+		opened = false,
+	}
 
 	-- banners on the side walls
 	for _, side in ipairs({ -1, 1 }) do
@@ -527,6 +640,26 @@ function World.buildLobby()
 
 	pad.CanQuery = false
 	return folder
+end
+
+-- Handed to Game.server so it can wire the key and the gate.
+function World.lobbySecrets()
+	return lobbySecrets
+end
+
+-- Slides both doors into the walls. Called once, when a player unlocks the gate.
+function World.openLobbyGate()
+	local secrets = lobbySecrets
+	if not secrets or secrets.opened then
+		return false
+	end
+	secrets.opened = true
+	local info = TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	local openLeft = secrets.doorLeft.CFrame * CFrame.new(-10.5, 0, 0)
+	local openRight = secrets.doorRight.CFrame * CFrame.new(10.5, 0, 0)
+	TweenService:Create(secrets.doorLeft, info, { CFrame = openLeft }):Play()
+	TweenService:Create(secrets.doorRight, info, { CFrame = openRight }):Play()
+	return true
 end
 
 
