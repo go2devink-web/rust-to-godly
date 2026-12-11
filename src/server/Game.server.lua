@@ -113,6 +113,73 @@ local function recordAbyssRun(player, floor)
 	end)
 end
 
+-- ---------------------------- titles ----------------------------
+-- A visible ladder: the best unlocked title is worn automatically above the head.
+local shownTitle = {}
+
+local function equippedTitle(player)
+	local data = PlayerData.get(player)
+	local best = Config.Titles[1]
+	for _, title in ipairs(Config.Titles) do
+		local unlocked = false
+		if title.floor then
+			unlocked = (data and (data.bestFloor or 0) or 0) >= title.floor
+		end
+		if title.clear and PlayerData.hasCleared(player, title.clear) then
+			unlocked = true
+		end
+		if unlocked and (title.rank or 0) >= (best.rank or 0) then
+			best = title
+		end
+	end
+	return best
+end
+
+local function applyTitleTag(player)
+	local character = player.Character
+	local head = character and character:FindFirstChild("Head")
+	if not head then
+		return nil
+	end
+	local existing = head:FindFirstChild("TitleTag")
+	if existing then
+		existing:Destroy()
+	end
+
+	local title = equippedTitle(player)
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "TitleTag"
+	gui.Size = UDim2.fromOffset(230, 44)
+	gui.StudsOffset = Vector3.new(0, 1.5, 0)
+	gui.AlwaysOnTop = false
+	gui.MaxDistance = 120
+	gui.Parent = head
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBlack
+	label.TextScaled = true
+	label.TextColor3 = title.color or Color3.fromRGB(255, 220, 120)
+	label.TextStrokeTransparency = 0.25
+	label.Text = title.name
+	label.Parent = gui
+
+	return title
+end
+
+local function refreshTitle(player, announce)
+	local title = applyTitleTag(player)
+	if not title then
+		return
+	end
+	local previous = shownTitle[player]
+	if announce and previous and previous ~= title.id then
+		Toast:FireClient(player, "NEW TITLE: " .. title.name)
+	end
+	shownTitle[player] = title.id
+end
+
 Fighters.init({ Flash = Flash, Toast = Toast, Sfx = Sfx })
 
 -- one place to fire a sound: everyone, one player, or a point in the world
@@ -218,6 +285,8 @@ local function stateFor(player)
 		scrap = fighter and (fighter.scrap or 0) or 0,
 		tier = Fighters.tierFor(player),
 		combo = Fighters.combo(player),
+		title = equippedTitle(player).name,
+		bestFloor = (PlayerData.get(player) and PlayerData.get(player).bestFloor) or 0,
 		godly = fighter and fighter.godly or false,
 		doubleCoins = fighter and fighter.doubleCoins or false,
 		doubleDamage = fighter and fighter.doubleDamage or false,
@@ -376,6 +445,7 @@ Fighters.onDeath = function(player)
 		sfx("defeat", nil, player)
 		for _, other in ipairs(Players:GetPlayers()) do
 			recordAbyssRun(other, floor)
+			refreshTitle(other, true)
 			local best = PlayerData.get(other) and PlayerData.get(other).bestFloor or floor
 			Toast:FireClient(other, "RUN OVER - ABYSS " .. floor .. "   (best " .. best .. ")")
 		end
@@ -421,6 +491,7 @@ local function roomCleared()
 			for _, player in ipairs(Players:GetPlayers()) do
 				if PlayerData.markCleared(player, currentDungeon) then
 					PlayerData.save(player)
+					refreshTitle(player, true)
 					for _, other in ipairs(Config.Dungeons) do
 						if other.requires == currentDungeon then
 							Toast:FireClient(player, "NEW DUNGEON UNLOCKED: " .. other.name)
@@ -564,6 +635,13 @@ local function joinPlayer(player)	PlayerData.load(player)
 	end
 	Leaderboard:FireClient(player, boardTop)
 	State:FireClient(player, stateFor(player))
+
+	-- the title tag has to be rebuilt on every respawn, since the head is new
+	player.CharacterAdded:Connect(function()
+		task.wait(0.6)
+		refreshTitle(player, false)
+	end)
+	refreshTitle(player, false)
 end
 
 Players.PlayerAdded:Connect(joinPlayer)
@@ -574,6 +652,7 @@ end
 Players.PlayerRemoving:Connect(function(player)
 	PlayerData.release(player)
 	Fighters.remove(player)
+	shownTitle[player] = nil
 	actionLog[player] = nil
 	upgradeOptions[player] = nil
 	task.delay(2, refreshBoard)

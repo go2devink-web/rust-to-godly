@@ -941,3 +941,19 @@ feels empty. Plus the difficulty was a bit too hard.
 - `PlayerData.bestFloor` saves the personal best separately, so it survives even when the
   DataStore is off in Studio.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+
+## 2026-12-11 - titles above your head
+
+- `Config.Titles` is the ladder: name, colour, `rank` (which decides what beats what), and
+  either a `floor` (abyss depth) or a `clear` (dungeon id). Adding an entry needs no other code.
+- ROOKIE / DELVER (F3) / KEEP BREAKER / CRYPT BREAKER / ABYSS WALKER (F8) / UNBROKEN (F15) /
+  RUST TO GODLY (F25).
+- The **best unlocked title is worn automatically** - there is no menu, which avoids building a
+  selector screen for a cosmetic you can probably only choose one way anyway.
+- `applyTitleTag` builds a BillboardGui on the head (1.5 studs above it, 120 stud distance) and
+  is rebuilt on every CharacterAdded, since respawning makes a new head.
+- `refreshTitle(player, true)` fires on an abyss death and on a first dungeon clear, so a new
+  title announces itself. It compares against the last shown id to avoid a toast every respawn.
+- The HUD lobby panel gained a footer: `TITLE: X    BEST Fn`, fed by `state.title` and
+  `state.bestFloor`.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.

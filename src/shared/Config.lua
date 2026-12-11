@@ -238,6 +238,19 @@ Config.Endless = {
 	coinsPerFloor = 25, -- monster coins for clearing one abyss room
 }
 
+-- Titles: a visible ladder of "how far have you been". The highest unlocked one
+-- is worn automatically - above your head and in the HUD. `rank` decides which is
+-- better; `floor` = abyss floor needed, `clear` = dungeon id that unlocks it.
+Config.Titles = {
+	{ id = "rookie", name = "ROOKIE", rank = 0, color = Color3.fromRGB(200, 200, 200) },
+	{ id = "delver", name = "DELVER", rank = 1, floor = 3, color = Color3.fromRGB(150, 220, 255) },
+	{ id = "keep", name = "KEEP BREAKER", rank = 2, clear = "keep", color = Color3.fromRGB(235, 190, 110) },
+	{ id = "crypt", name = "CRYPT BREAKER", rank = 3, clear = "crypt", color = Color3.fromRGB(160, 220, 255) },
+	{ id = "walker", name = "ABYSS WALKER", rank = 4, floor = 8, color = Color3.fromRGB(190, 150, 255) },
+	{ id = "unbroken", name = "UNBROKEN", rank = 5, floor = 15, color = Color3.fromRGB(255, 140, 90) },
+	{ id = "godly", name = "RUST TO GODLY", rank = 6, floor = 25, color = Color3.fromRGB(255, 215, 90) },
+}
+
 -- Enemy damage is a flat number per kind, so the abyss needs its own multiplier on
 -- top of the normal curve: +9% damage per floor past the boss.
 function Config.enemyDamageScale(room)

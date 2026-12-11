@@ -100,6 +100,25 @@ Beating the boss no longer ends the run. After the victory screen the gate keeps
 
 Knobs, all in `Config.Endless`: `enabled`, `roomsPerBoss`, `coinsPerFloor`.
 
+## Titles
+
+The best title you've earned is worn automatically, floating above your head (and shown in the
+lobby panel). There is no menu - it always shows your highest.
+
+| Title | Earned by |
+|---|---|
+| ROOKIE | everyone, from the start |
+| DELVER | reach Abyss 3 |
+| KEEP BREAKER | clear The Keep |
+| CRYPT BREAKER | clear the Frozen Crypt |
+| ABYSS WALKER | reach Abyss 8 |
+| UNBROKEN | reach Abyss 15 |
+| RUST TO GODLY | reach Abyss 25 |
+
+The ladder lives in `Config.Titles` - each entry is a name, a colour, a `rank` (which decides what
+beats what), and either a `floor` or a `clear` requirement. Add one entry and it works; no other
+code changes.
+
 The board is an **OrderedDataStore**, so it needs the same
 **Game Settings -> Security -> Enable Studio Access to API Services** tick as the coin wallet.
 Without it the game still runs, floors still save to your account, and the board just stays empty.
