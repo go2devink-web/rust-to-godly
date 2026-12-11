@@ -66,7 +66,8 @@ A real quadruped: horizontal barrel body, four legs on joints, a tail, a spine r
 heads** on fanned necks. It is the only enemy in the game not built on the humanoid rig, because a
 hound built on a humanoid skeleton is just a person in a dog mask.
 
-- Runs at 13.5 studs/s - the fastest thing in the game after a sprinting player.
+- Runs at 13.5 studs/s - the fastest thing in the game after a sprinting player - and stands a head
+  taller than a player, with red eyes and embers streaming off its back.
 - **Middle mouth fireball:** every ~3.4s, if you are within 26 studs, the centre head spits a glowing
   ball (30 damage, 44 studs/s). It travels straight, so pillars stop it, and it is easy to sidestep
   at range - the danger is being caught while a second and third head bite at you up close.

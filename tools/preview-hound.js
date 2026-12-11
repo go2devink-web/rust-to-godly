@@ -561,22 +561,24 @@ function writePng(file, width, height, rgb) {
 // The numbers mirror buildBeastBody() in src/server/Enemies.lua.
 // Run: node tools/preview-hound.js
 
-const ASH = col(96, 88, 96);
-const DARK = col(62, 56, 64);
-const SOUL = col(120, 255, 170);
+const ASH = col(92, 82, 88);
+const DARK = col(58, 50, 58);
+const SOUL = col(255, 96, 40);
+const EMBER = col(255, 60, 40);
 const SPIKE = col(58, 52, 60);
 const SNOUT = col(120, 110, 120);
 const JAW = col(70, 62, 70);
 const METAL = col(160, 164, 176);
 const BONE = col(200, 196, 186);
 const PAW = col(70, 62, 70);
+const S = 1.3;
 
 const parts = [];
 let group = 0;
 
 function place(name, size, offset, color, rx, ry, rz) {
-  const cf = mul(translate(offset[0], offset[1], offset[2]), angles(rx || 0, ry || 0, rz || 0));
-  parts.push(part("hound", name, V(size[0], size[1], size[2]), cf, color));
+  const cf = mul(translate(offset[0] * S, offset[1] * S, offset[2] * S), angles(rx || 0, ry || 0, rz || 0));
+  parts.push(part("hound", name, V(size[0] * S, size[1] * S, size[2] * S), cf, color));
 }
 
 // torso assembly
@@ -602,10 +604,11 @@ heads.forEach((spot, index) => {
   place("Head", [0.92, 0.85, 1.15], [spot.x, spot.y, spot.z], ASH, 0, spot.yaw, 0);
   place("Snout", [0.58, 0.48, 0.8], [spot.x + fx * 0.86, spot.y - 0.16, spot.z + fz * 0.86], SNOUT, 0, spot.yaw, 0);
   place("Jaw", [0.54, 0.2, 0.75], [spot.x + fx * 0.88, spot.y - 0.44, spot.z + fz * 0.88], JAW, 0, spot.yaw, 0);
+  place("MouthGlow", [0.46, 0.14, 0.5], [spot.x + fx * 0.95, spot.y - 0.34, spot.z + fz * 0.95], EMBER, 0, spot.yaw, 0);
   for (const side of [-1, 1]) {
     place("Eye", [0.2, 0.18, 0.12],
       [spot.x + fx * 0.58 - Math.cos(spot.yaw) * 0.24 * side, spot.y + 0.15, spot.z + fz * 0.58 + Math.sin(spot.yaw) * 0.24 * side],
-      SOUL, 0, spot.yaw, 0);
+      EMBER, 0, spot.yaw, 0);
     place("Ear", [0.18, 0.58, 0.32],
       [spot.x - Math.cos(spot.yaw) * 0.32 * side, spot.y + 0.62, spot.z + Math.sin(spot.yaw) * 0.32 * side + 0.12],
       ASH, 0, spot.yaw, (Math.PI * -16 * side) / 180);

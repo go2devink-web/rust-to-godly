@@ -63,6 +63,7 @@ local function buildBeastBody(model, root, spec)
 	local ASH = spec.skin
 	local DARK = spec.legColor or ASH
 	local SOUL = spec.glowColor or Color3.fromRGB(255, 140, 50)
+	local EMBER = Color3.fromRGB(255, 60, 40)
 	local rig = { legs = {} }
 
 	local function place(name, size, offset, color, material, rx, ry, rz)
@@ -95,9 +96,36 @@ local function buildBeastBody(model, root, spec)
 		weld(torso, spike)
 	end
 
-	-- a hot seam down the back, the "breathes fire" tell
-	local seam = place("EmberSeam", Vector3.new(0.28, 0.16, 2.9), Vector3.new(0, 0.68, 0), SOUL, Enum.Material.Neon)
+	-- a hot seam down the back, the "breathes fire" tell, with embers rising off it
+	local seam = place("EmberSeam", Vector3.new(0.34, 0.2, 2.9), Vector3.new(0, 0.68, 0), SOUL, Enum.Material.Neon)
 	weld(torso, seam)
+
+	local embers = Instance.new("ParticleEmitter")
+	embers.Name = "Embers"
+	embers.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	embers.Color = ColorSequence.new(Color3.fromRGB(255, 150, 60), Color3.fromRGB(255, 50, 20))
+	embers.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.7),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	embers.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.1),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	embers.Lifetime = NumberRange.new(0.5, 1.2)
+	embers.Rate = 30
+	embers.Speed = NumberRange.new(1.5, 4.5)
+	embers.SpreadAngle = Vector2.new(35, 35)
+	embers.EmissionDirection = Enum.NormalId.Top
+	embers.LightEmission = 0.8
+	embers.Parent = seam
+
+	-- glowing cracks in the shoulders, so the fire shows from the side too
+	for _, side in ipairs({ -1, 1 }) do
+		local crack = place("EmberCrack", Vector3.new(0.14, 0.9, 0.5),
+			Vector3.new(0.86 * side, 0.1, -1.2), SOUL, Enum.Material.Neon, 0, 0, math.rad(18 * side))
+		weld(chest, crack)
+	end
 
 	-- three heads on fanned necks, spread wide enough to read as three
 	local heads = {
@@ -123,12 +151,17 @@ local function buildBeastBody(model, root, spec)
 			Vector3.new(spot.x + forwardX * 0.88, spot.y - 0.44, spot.z + forwardZ * 0.88), Color3.fromRGB(70, 62, 70), nil, 0, spot.yaw, 0)
 		weld(head, jaw)
 
+		-- a lit throat, so the mouth reads as the source of the fireball
+		local mouth = place("MouthGlow", Vector3.new(0.46, 0.14, 0.5),
+			Vector3.new(spot.x + forwardX * 0.95, spot.y - 0.34, spot.z + forwardZ * 0.95), EMBER, Enum.Material.Neon, 0, spot.yaw, 0)
+		weld(head, mouth)
+
 		for _, side in ipairs({ -1, 1 }) do
 			local eye = place("Eye", Vector3.new(0.2, 0.18, 0.12),
 				Vector3.new(spot.x + forwardX * 0.58 - math.cos(spot.yaw) * 0.24 * side,
 					spot.y + 0.15,
 					spot.z + forwardZ * 0.58 + math.sin(spot.yaw) * 0.24 * side),
-				SOUL, Enum.Material.Neon, 0, spot.yaw, 0)
+				EMBER, Enum.Material.Neon, 0, spot.yaw, 0)
 			weld(head, eye)
 
 			local ear = place("Ear", Vector3.new(0.18, 0.58, 0.32),
@@ -175,13 +208,13 @@ local function buildBeastBody(model, root, spec)
 	weld(hips, tailA)
 	local tailB = place("TailB", Vector3.new(0.32, 0.32, 0.8), Vector3.new(0, 0.62, 3.15), ASH, nil, math.rad(-34), 0, 0)
 	weld(tailA, tailB)
-	local tailTip = place("TailTip", Vector3.new(0.34, 0.34, 0.34), Vector3.new(0, 1.0, 3.6), SOUL, Enum.Material.Neon)
+	local tailTip = place("TailTip", Vector3.new(0.34, 0.34, 0.34), Vector3.new(0, 1.0, 3.6), EMBER, Enum.Material.Neon)
 	weld(tailB, tailTip)
 
 	-- collar and a stud, so it reads as something that was chained up
 	local collar = place("Collar", Vector3.new(1.9, 0.35, 0.6), Vector3.new(0, 0.35, -1.35), Color3.fromRGB(160, 164, 176), Enum.Material.Metal)
 	weld(torso, collar)
-	local stud = place("CollarStud", Vector3.new(0.34, 0.34, 0.34), Vector3.new(0, 0.55, -1.35), SOUL, Enum.Material.Neon)
+	local stud = place("CollarStud", Vector3.new(0.34, 0.34, 0.34), Vector3.new(0, 0.55, -1.35), EMBER, Enum.Material.Neon)
 	weld(collar, stud)
 
 	return { rig = rig, torso = torso, chest = chest, head = heads[1] and model:FindFirstChild("Head1") }
@@ -865,17 +898,17 @@ local KINDS = {
 		end,
 	},
 	HellHound = {
-		hp = 90,
+		hp = 140,
 		speed = 13.5,
-		damage = 26,
-		reward = 10,
-		reach = 5.0,
-		scale = 1.0,
+		damage = 34,
+		reward = 14,
+		reach = 6.0,
+		scale = 1.3,
 		beast = true, -- quadruped rig, built by buildBeastBody
 		stand = 2.9, -- root height above the soles
-		skin = Color3.fromRGB(96, 88, 96),
-		legColor = Color3.fromRGB(62, 56, 64),
-		glowColor = Color3.fromRGB(120, 255, 170),
+		skin = Color3.fromRGB(92, 82, 88),
+		legColor = Color3.fromRGB(58, 50, 58),
+		glowColor = Color3.fromRGB(255, 96, 40),
 		fireball = { cooldown = 3.4, range = 26, damage = 30, speed = 44 },
 		material = Enum.Material.Slate,
 		barHeight = 4.4,

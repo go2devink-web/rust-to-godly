@@ -1103,3 +1103,15 @@ feels empty. Plus the difficulty was a bit too hard.
   heads were spread to +/-0.98 and the horns removed; checked with a new `tools/preview-hound.js`
   (the humanoid preview tool cannot draw a quadruped), which mirrors the hound's numbers.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt, hound preview rendered.
+
+## 2026-12-11 - bigger, red-eyed, on fire
+
+- Hell Hound scaled 1.0 -> 1.3 (about a head taller than a player), HP 90 -> 140, damage 26 -> 34,
+  reach 5 -> 6: it now reads as an elite rather than a room-1 trash mob.
+- Eyes, throat glow, tail tip and collar stud are **red-orange** now instead of soulfire green.
+- Fire made physical: a **ParticleEmitter** on the ember seam (30 rate, 0.5-1.2s life, sparkles_main
+  texture - a Roblox built-in, so no upload needed) plus glowing cracks in both shoulders.
+- Renderer kept in sync (tools/preview-hound.js gained a S = 1.3 factor and the new colours), and the
+  result was checked before shipping.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt (386 KB), hound preview
+  rendered (53 parts).
