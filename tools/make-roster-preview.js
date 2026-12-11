@@ -117,6 +117,42 @@ const DUNGEONS = {
     { kind: "ThunderKnight", label: "THUNDER KNIGHT" },
     { kind: "StormSovereign", label: "STORM SOVEREIGN  -  BOSS" },
   ],
+  sunken: [
+    { kind: "DrownedThrall", label: "DROWNED THRALL" },
+    { kind: "Skeleton", label: "SKELETON" },
+    { kind: "TidePriest", label: "TIDE PRIEST" },
+    { kind: "DrownedAbbot", label: "DROWNED ABBOT  -  BOSS" },
+  ],
+  blood: [
+    { kind: "VampireSpawn", label: "VAMPIRE SPAWN" },
+    { kind: "Archer", label: "ARCHER" },
+    { kind: "BloodKnight", label: "BLOOD KNIGHT" },
+    { kind: "BloodCount", label: "BLOOD COUNT  -  BOSS" },
+  ],
+  ash: [
+    { kind: "AshRaider", label: "ASH RAIDER" },
+    { kind: "Orc", label: "ORC" },
+    { kind: "SandWitch", label: "SAND WITCH" },
+    { kind: "AshenColossus", label: "ASHEN COLOSSUS  -  BOSS" },
+  ],
+  verdant: [
+    { kind: "Thornling", label: "THORNLING" },
+    { kind: "GoblinShaman", label: "GOBLIN SHAMAN" },
+    { kind: "RootColossus", label: "ROOT COLOSSUS" },
+    { kind: "AncientTreant", label: "ANCIENT TREANT  -  BOSS" },
+  ],
+  clockwork: [
+    { kind: "BrassSentry", label: "BRASS SENTRY" },
+    { kind: "Knight", label: "KNIGHT" },
+    { kind: "PistonBrute", label: "PISTON BRUTE" },
+    { kind: "IronAutomaton", label: "IRON AUTOMATON  -  BOSS" },
+  ],
+  void: [
+    { kind: "VoidSpawn", label: "VOID SPAWN" },
+    { kind: "Skeleton", label: "SKELETON" },
+    { kind: "RiftEye", label: "RIFT EYE" },
+    { kind: "VoidHerald", label: "VOID HERALD  -  BOSS" },
+  ],
 };
 
 const which = process.argv[2] || "crypt";

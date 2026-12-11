@@ -168,6 +168,258 @@ Config.Dungeons = {
 			tint = Color3.fromRGB(246, 250, 255),
 		},
 	},
+	{
+		id = "sunken",
+		name = "The Sunken Cathedral",
+		desc = "Ten flooded rooms, ending with the Drowned Abbot.",
+		requires = "storm",
+		bossKind = "DrownedAbbot",
+		bossName = "THE DROWNED ABBOT",
+		bossToast = "THE DROWNED ABBOT RISES FROM THE FONT",
+		bossGuardToast = "THE CONGREGATION ANSWERS",
+		victoryToast = "THE CATHEDRAL DRAINS - VICTORY!",
+		theme = {
+			water = true,
+			half = 98,
+			stone = Color3.fromRGB(96, 128, 130),
+			stoneDark = Color3.fromRGB(44, 68, 72),
+			stoneLight = Color3.fromRGB(158, 190, 190),
+			fire = Color3.fromRGB(120, 235, 215),
+			accent = Color3.fromRGB(198, 236, 226),
+			floor = Color3.fromRGB(58, 84, 88),
+			seam = Color3.fromRGB(34, 52, 56),
+			roof = Color3.fromRGB(50, 96, 108),
+			gateGlow = Color3.fromRGB(110, 220, 200),
+			spawnPad = Color3.fromRGB(170, 214, 206),
+			floorMaterial = Enum.Material.Slate,
+			wallMaterial = Enum.Material.Marble,
+			ambient = Color3.fromRGB(58, 84, 88),
+			outdoorAmbient = Color3.fromRGB(70, 98, 102),
+			brightness = 1.7,
+			clockTime = 20.4,
+			fogColor = Color3.fromRGB(36, 62, 66),
+			bossFog = Color3.fromRGB(20, 46, 52),
+			bossAmbient = Color3.fromRGB(36, 62, 70),
+			fogStart = 110,
+			fogEnd = 420,
+			atmosphereDensity = 0.5,
+			atmosphereColor = Color3.fromRGB(170, 206, 206),
+			atmosphereDecay = Color3.fromRGB(50, 82, 88),
+			haze = 1.9,
+			bloom = 0.85,
+			tint = Color3.fromRGB(220, 244, 240),
+		},
+	},
+	{
+		id = "blood",
+		name = "The Crimson Court",
+		desc = "Ten halls of red marble, ending with the Blood Count.",
+		requires = "sunken",
+		bossKind = "BloodCount",
+		bossName = "THE BLOOD COUNT",
+		bossToast = "THE BLOOD COUNT DESCENDS FROM HIS THRONE",
+		bossGuardToast = "THE COURT RISES",
+		victoryToast = "THE COURT IS EMPTY - VICTORY!",
+		theme = {
+			blood = true,
+			half = 94,
+			stone = Color3.fromRGB(96, 52, 58),
+			stoneDark = Color3.fromRGB(48, 22, 28),
+			stoneLight = Color3.fromRGB(160, 96, 100),
+			fire = Color3.fromRGB(255, 90, 90),
+			accent = Color3.fromRGB(238, 200, 120),
+			floor = Color3.fromRGB(58, 30, 34),
+			seam = Color3.fromRGB(34, 16, 20),
+			roof = Color3.fromRGB(120, 30, 44),
+			gateGlow = Color3.fromRGB(255, 60, 60),
+			spawnPad = Color3.fromRGB(180, 120, 110),
+			floorMaterial = Enum.Material.Marble,
+			wallMaterial = Enum.Material.Brick,
+			ambient = Color3.fromRGB(64, 32, 38),
+			outdoorAmbient = Color3.fromRGB(74, 38, 44),
+			brightness = 1.4,
+			clockTime = 0.6,
+			fogColor = Color3.fromRGB(48, 16, 22),
+			bossFog = Color3.fromRGB(80, 12, 20),
+			bossAmbient = Color3.fromRGB(80, 30, 36),
+			fogStart = 130,
+			fogEnd = 460,
+			atmosphereDensity = 0.42,
+			atmosphereColor = Color3.fromRGB(220, 170, 170),
+			atmosphereDecay = Color3.fromRGB(80, 40, 44),
+			haze = 1.6,
+			bloom = 1,
+			tint = Color3.fromRGB(255, 232, 232),
+		},
+	},
+	{
+		id = "ash",
+		name = "The Ashen Wastes",
+		desc = "Ten burnt rooms, ending with the Ashen Colossus.",
+		requires = "blood",
+		bossKind = "AshenColossus",
+		bossName = "THE ASHEN COLOSSUS",
+		bossToast = "THE ASHEN COLOSSUS CRACKS OPEN",
+		bossGuardToast = "THE WASTES STIR",
+		victoryToast = "THE WASTES GROW COLD - VICTORY!",
+		theme = {
+			ash = true,
+			half = 108,
+			stone = Color3.fromRGB(122, 104, 88),
+			stoneDark = Color3.fromRGB(70, 58, 50),
+			stoneLight = Color3.fromRGB(176, 154, 132),
+			fire = Color3.fromRGB(255, 170, 90),
+			accent = Color3.fromRGB(232, 196, 130),
+			floor = Color3.fromRGB(146, 126, 104),
+			seam = Color3.fromRGB(92, 76, 62),
+			roof = Color3.fromRGB(120, 82, 60),
+			gateGlow = Color3.fromRGB(255, 150, 70),
+			spawnPad = Color3.fromRGB(206, 178, 140),
+			floorMaterial = Enum.Material.Sandstone,
+			wallMaterial = Enum.Material.Sandstone,
+			ambient = Color3.fromRGB(120, 100, 84),
+			outdoorAmbient = Color3.fromRGB(140, 118, 98),
+			brightness = 2.4,
+			clockTime = 16.6,
+			fogColor = Color3.fromRGB(150, 122, 96),
+			bossFog = Color3.fromRGB(120, 70, 40),
+			bossAmbient = Color3.fromRGB(130, 96, 72),
+			fogStart = 200,
+			fogEnd = 620,
+			atmosphereDensity = 0.35,
+			atmosphereColor = Color3.fromRGB(236, 206, 170),
+			atmosphereDecay = Color3.fromRGB(150, 116, 84),
+			haze = 1.4,
+			bloom = 0.7,
+			tint = Color3.fromRGB(255, 244, 226),
+		},
+	},
+	{
+		id = "verdant",
+		name = "The Verdant Ruins",
+		desc = "Ten overgrown rooms, ending with the Ancient Treant.",
+		requires = "ash",
+		bossKind = "AncientTreant",
+		bossName = "THE ANCIENT TREANT",
+		bossToast = "THE ANCIENT TREANT UNROOTS ITSELF",
+		bossGuardToast = "THE GROVE AWAKENS",
+		victoryToast = "THE RUINS ARE QUIET - VICTORY!",
+		theme = {
+			jungle = true,
+			half = 106,
+			stone = Color3.fromRGB(96, 122, 82),
+			stoneDark = Color3.fromRGB(52, 72, 48),
+			stoneLight = Color3.fromRGB(150, 176, 128),
+			fire = Color3.fromRGB(180, 255, 150),
+			accent = Color3.fromRGB(226, 232, 150),
+			floor = Color3.fromRGB(86, 108, 70),
+			seam = Color3.fromRGB(52, 70, 44),
+			roof = Color3.fromRGB(60, 96, 66),
+			gateGlow = Color3.fromRGB(140, 255, 160),
+			spawnPad = Color3.fromRGB(190, 206, 150),
+			floorMaterial = Enum.Material.Grass,
+			wallMaterial = Enum.Material.Slate,
+			ambient = Color3.fromRGB(84, 108, 76),
+			outdoorAmbient = Color3.fromRGB(100, 126, 88),
+			brightness = 2.6,
+			clockTime = 9.6,
+			fogColor = Color3.fromRGB(78, 110, 82),
+			bossFog = Color3.fromRGB(50, 84, 54),
+			bossAmbient = Color3.fromRGB(78, 106, 70),
+			fogStart = 170,
+			fogEnd = 540,
+			atmosphereDensity = 0.36,
+			atmosphereColor = Color3.fromRGB(200, 226, 170),
+			atmosphereDecay = Color3.fromRGB(96, 132, 84),
+			haze = 1.5,
+			bloom = 0.8,
+			tint = Color3.fromRGB(240, 255, 224),
+		},
+	},
+	{
+		id = "clockwork",
+		name = "The Clockwork Vault",
+		desc = "Ten brass rooms, ending with the Iron Automaton.",
+		requires = "verdant",
+		bossKind = "IronAutomaton",
+		bossName = "THE IRON AUTOMATON",
+		bossToast = "THE AUTOMATON WAKES FROM ITS SLUMBER",
+		bossGuardToast = "THE VAULT GEARS TURN",
+		victoryToast = "THE VAULT WOUND DOWN - VICTORY!",
+		theme = {
+			clockwork = true,
+			half = 92,
+			stone = Color3.fromRGB(124, 104, 72),
+			stoneDark = Color3.fromRGB(66, 56, 40),
+			stoneLight = Color3.fromRGB(186, 158, 106),
+			fire = Color3.fromRGB(255, 190, 90),
+			accent = Color3.fromRGB(255, 214, 140),
+			floor = Color3.fromRGB(78, 66, 50),
+			seam = Color3.fromRGB(46, 38, 28),
+			roof = Color3.fromRGB(96, 74, 46),
+			gateGlow = Color3.fromRGB(255, 180, 80),
+			spawnPad = Color3.fromRGB(196, 170, 120),
+			floorMaterial = Enum.Material.Metal,
+			wallMaterial = Enum.Material.DiamondPlate,
+			ambient = Color3.fromRGB(70, 60, 46),
+			outdoorAmbient = Color3.fromRGB(84, 72, 54),
+			brightness = 1.8,
+			clockTime = 12,
+			fogColor = Color3.fromRGB(66, 56, 44),
+			bossFog = Color3.fromRGB(96, 60, 24),
+			bossAmbient = Color3.fromRGB(86, 68, 46),
+			fogStart = 120,
+			fogEnd = 400,
+			atmosphereDensity = 0.4,
+			atmosphereColor = Color3.fromRGB(214, 194, 160),
+			atmosphereDecay = Color3.fromRGB(84, 68, 46),
+			haze = 1.5,
+			bloom = 0.9,
+			tint = Color3.fromRGB(255, 244, 220),
+		},
+	},
+	{
+		id = "void",
+		name = "The Void Rift",
+		desc = "Ten impossible rooms, ending with the Void Herald.",
+		requires = "clockwork",
+		bossKind = "VoidHerald",
+		bossName = "THE VOID HERALD",
+		bossToast = "THE VOID HERALD SPEAKS YOUR NAME",
+		bossGuardToast = "THE RIFT OPENS WIDER",
+		victoryToast = "THE RIFT CLOSES - VICTORY!",
+		theme = {
+			void = true,
+			half = 110,
+			stone = Color3.fromRGB(58, 48, 78),
+			stoneDark = Color3.fromRGB(24, 20, 36),
+			stoneLight = Color3.fromRGB(100, 84, 132),
+			fire = Color3.fromRGB(200, 130, 255),
+			accent = Color3.fromRGB(226, 200, 255),
+			floor = Color3.fromRGB(36, 30, 52),
+			seam = Color3.fromRGB(18, 14, 26),
+			roof = Color3.fromRGB(74, 40, 110),
+			gateGlow = Color3.fromRGB(190, 110, 255),
+			spawnPad = Color3.fromRGB(140, 118, 180),
+			floorMaterial = Enum.Material.Slate,
+			wallMaterial = Enum.Material.Basalt,
+			ambient = Color3.fromRGB(34, 28, 52),
+			outdoorAmbient = Color3.fromRGB(44, 36, 66),
+			brightness = 0.9,
+			clockTime = 0,
+			fogColor = Color3.fromRGB(22, 16, 36),
+			bossFog = Color3.fromRGB(40, 12, 60),
+			bossAmbient = Color3.fromRGB(48, 30, 72),
+			fogStart = 90,
+			fogEnd = 380,
+			atmosphereDensity = 0.55,
+			atmosphereColor = Color3.fromRGB(180, 160, 220),
+			atmosphereDecay = Color3.fromRGB(40, 30, 60),
+			haze = 2.1,
+			bloom = 1.1,
+			tint = Color3.fromRGB(228, 220, 255),
+		},
+	},
 }
 Config.DefaultDungeon = "keep"
 
@@ -407,11 +659,61 @@ local function stormMix(roomNumber, roll)
 	return "ThunderKnight"
 end
 
+-- The later dungeons share one shape: a fast melee enemy, a ranged or heavy one,
+-- and a borrowed filler from an earlier dungeon to keep rooms varied.
+local function simpleMix(first, second, filler)
+	return function(roomNumber, roll)
+		if roomNumber <= 1 then
+			if roll < 0.7 then
+				return first
+			end
+			return filler
+		end
+		if roomNumber == 2 then
+			if roll < 0.45 then
+				return first
+			end
+			if roll < 0.65 then
+				return second
+			end
+			return filler
+		end
+		if roomNumber == 3 then
+			if roll < 0.3 then
+				return first
+			end
+			if roll < 0.52 then
+				return second
+			end
+			if roll < 0.8 then
+				return filler
+			end
+			return first
+		end
+		if roll < 0.38 then
+			return first
+		end
+		if roll < 0.66 then
+			return second
+		end
+		if roll < 0.88 then
+			return filler
+		end
+		return second
+	end
+end
+
 Config.DungeonMix = {
 	keep = keepMix,
 	crypt = cryptMix,
 	underworld = underworldMix,
 	storm = stormMix,
+	sunken = simpleMix("DrownedThrall", "TidePriest", "Skeleton"),
+	blood = simpleMix("VampireSpawn", "BloodKnight", "Archer"),
+	ash = simpleMix("AshRaider", "SandWitch", "Orc"),
+	verdant = simpleMix("Thornling", "RootColossus", "GoblinShaman"),
+	clockwork = simpleMix("BrassSentry", "PistonBrute", "Knight"),
+	void = simpleMix("VoidSpawn", "RiftEye", "Skeleton"),
 }
 
 -- Returns the enemy kind a dungeon sends for a given room and roll.
@@ -452,15 +754,21 @@ Config.Titles = {
 	{ id = "crypt", name = "CRYPT BREAKER", rank = 3, clear = "crypt", color = Color3.fromRGB(160, 220, 255) },
 	{ id = "deathless", name = "DEATHLESS", rank = 4, clear = "underworld", color = Color3.fromRGB(150, 255, 200) },
 	{ id = "storm", name = "STORM BREAKER", rank = 5, clear = "storm", color = Color3.fromRGB(170, 220, 255) },
-	{ id = "walker", name = "ABYSS WALKER", rank = 6, floor = 8, color = Color3.fromRGB(190, 150, 255) },
-	{ id = "unbroken", name = "UNBROKEN", rank = 7, floor = 15, color = Color3.fromRGB(255, 140, 90) },
-	{ id = "godly", name = "RUST TO GODLY", rank = 8, floor = 25, color = Color3.fromRGB(255, 215, 90) },
+	{ id = "tide", name = "TIDEBREAKER", rank = 6, clear = "sunken", color = Color3.fromRGB(120, 235, 215) },
+	{ id = "crimson", name = "CRIMSON", rank = 7, clear = "blood", color = Color3.fromRGB(230, 70, 80) },
+	{ id = "ashen", name = "ASHEN", rank = 8, clear = "ash", color = Color3.fromRGB(255, 180, 110) },
+	{ id = "verdant", name = "VERDANT", rank = 9, clear = "verdant", color = Color3.fromRGB(160, 240, 140) },
+	{ id = "clockwork", name = "CLOCKWATCHER", rank = 10, clear = "clockwork", color = Color3.fromRGB(255, 210, 140) },
+	{ id = "voidwalker", name = "VOIDWALKER", rank = 11, clear = "void", color = Color3.fromRGB(210, 160, 255) },
+	{ id = "walker", name = "ABYSS WALKER", rank = 12, floor = 8, color = Color3.fromRGB(190, 150, 255) },
+	{ id = "unbroken", name = "UNBROKEN", rank = 13, floor = 15, color = Color3.fromRGB(255, 140, 90) },
+	{ id = "godly", name = "RUST TO GODLY", rank = 14, floor = 25, color = Color3.fromRGB(255, 215, 90) },
 	-- grind titles: 100 clears of a dungeon. Harder than most of the floor ladder,
 	-- so they sit at the top of it.
-	{ id = "odyssey", name = "THE ODYSSEY", rank = 9, clears = { id = "keep", times = 100 }, color = Color3.fromRGB(255, 200, 120) },
-	{ id = "frostgiant", name = "FROST GIANT", rank = 10, clears = { id = "crypt", times = 100 }, color = Color3.fromRGB(150, 230, 255) },
+	{ id = "odyssey", name = "THE ODYSSEY", rank = 15, clears = { id = "keep", times = 100 }, color = Color3.fromRGB(255, 200, 120) },
+	{ id = "frostgiant", name = "FROST GIANT", rank = 16, clears = { id = "crypt", times = 100 }, color = Color3.fromRGB(150, 230, 255) },
 	-- secret: find the key hidden in the lobby, open the castle gate, escape.
-	{ id = "matrix", name = "THE MATRIX", rank = 11, item = "matrix", color = Color3.fromRGB(130, 255, 160) },
+	{ id = "matrix", name = "THE MATRIX", rank = 17, item = "matrix", color = Color3.fromRGB(130, 255, 160) },
 }
 
 -- The secret behind the lobby notice board: a hidden key and the castle gate.

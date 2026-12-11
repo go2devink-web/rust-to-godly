@@ -916,6 +916,165 @@ local function buildStormDecor(folder)
 	end
 end
 
+-- Shared furniture for the later dungeons: each theme gets its own props, but the
+-- pattern is the same - pools, props along the walls, and something that moves.
+local function buildThemeDecor(folder, kind)
+	local rng = Random.new(9000 + #kind * 17)
+	local half = HALF
+	local function put(name, size, cframe, color, material, collide)
+		local p = newPart({
+			Name = name,
+			Size = size,
+			Color = color,
+			Material = material or Enum.Material.Slate,
+			CanCollide = collide ~= false,
+		})
+		p.CFrame = cframe
+		p.Parent = folder
+		return p
+	end
+	local function alongWall(i)
+		local side = i % 4
+		local t = rng:NextNumber(-half + 16, half - 16)
+		if side == 0 then
+			return t, -half + 10, 0
+		elseif side == 1 then
+			return t, half - 10, math.pi
+		elseif side == 2 then
+			return -half + 10, t, math.pi / 2
+		end
+		return half - 10, t, -math.pi / 2
+	end
+
+	if kind == "water" then
+		local TEAL = Color3.fromRGB(120, 235, 215)
+		local STONE = Color3.fromRGB(96, 128, 130)
+		for i = 1, 6 do
+			local x, z, _ = alongWall(i)
+			local r = rng:NextNumber(6, 9)
+			local rim = put("TideRim", Vector3.new(r * 2 + 1.4, 0.3, r * 2 + 1.4), CFrame.new(x, 0.06, z) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(44, 68, 72), Enum.Material.Basalt, false)
+			rim.Shape = Enum.PartType.Cylinder
+			local pool = put("TidePool", Vector3.new(r * 2, 0.1, r * 2), CFrame.new(x, 0.16, z) * CFrame.Angles(0, 0, math.rad(90)), TEAL, Enum.Material.Neon, false)
+			pool.Shape = Enum.PartType.Cylinder
+			pool.Transparency = 0.3
+			pool.CanQuery = false
+			local light = Instance.new("PointLight")
+			light.Color = TEAL
+			light.Range = r * 2.4 + 10
+			light.Brightness = 1.5
+			light.Parent = pool
+			souls[#souls + 1] = { part = pool, light = light, seed = x + z, base = 0.3 }
+		end
+		-- broken pews and drowned pillars
+		for i = 1, 8 do
+			local x, z, rot = alongWall(i + 2)
+			put("Pew", Vector3.new(7, 1.4, 1.6), CFrame.new(x, 0.7, z) * CFrame.Angles(0, rot + rng:NextNumber(-0.3, 0.3), math.rad(rng:NextNumber(-6, 6))), Color3.fromRGB(66, 52, 38), Enum.Material.Wood)
+			local height = rng:NextNumber(8, 14)
+			put("DrownedPillar", Vector3.new(2.6, height, 2.6), CFrame.new(x + 4, height / 2, z + 4) * CFrame.Angles(0, 0, math.rad(rng:NextNumber(-4, 4))), STONE, Enum.Material.Marble)
+			put("Weed", Vector3.new(0.3, 2.6, 0.3), CFrame.new(x - 2, 1.4, z - 1), TEAL, Enum.Material.Neon, false).CanQuery = false
+		end
+	elseif kind == "blood" then
+		local RED = Color3.fromRGB(255, 80, 80)
+		local GOLD = Color3.fromRGB(238, 200, 120)
+		for i = 1, 8 do
+			local x, z, rot = alongWall(i)
+			local stand = put("Candelabra", Vector3.new(0.6, 6, 0.6), CFrame.new(x, 3, z), Color3.fromRGB(90, 40, 44), Enum.Material.Metal)
+			put("CandleTray", Vector3.new(2.6, 0.3, 2.6), CFrame.new(x, 6, z), GOLD, Enum.Material.Metal)
+			for k = 1, 4 do
+				local a = (k / 4) * math.pi * 2
+				put("Candle", Vector3.new(0.4, 1.0, 0.4), CFrame.new(x + math.cos(a) * 0.9, 6.7, z + math.sin(a) * 0.9), Color3.fromRGB(240, 230, 210), Enum.Material.Slate)
+				local flame = put("CandleFlame", Vector3.new(0.34, 0.6, 0.34), CFrame.new(x + math.cos(a) * 0.9, 7.4, z + math.sin(a) * 0.9), RED, Enum.Material.Neon, false)
+				local light = Instance.new("PointLight")
+				light.Color = RED
+				light.Range = 26
+				light.Brightness = 1.4
+				light.Parent = flame
+				souls[#souls + 1] = { part = flame, light = light, seed = i + k, base = 0 }
+			end
+			put("BloodBanner", Vector3.new(6, 10, 0.24), CFrame.new(x, 13, z) * CFrame.Angles(0, rot, 0), Color3.fromRGB(110, 20, 32), Enum.Material.Fabric, false).CanQuery = false
+		end
+		for i = 1, 5 do
+			local x, z, _ = alongWall(i + 3)
+			local rug = put("Rug", Vector3.new(9, 0.08, 22), CFrame.new(x, 0.06, z), Color3.fromRGB(120, 28, 40), Enum.Material.Fabric, false)
+			rug.CanQuery = false
+		end
+	elseif kind == "ash" then
+		local EMBER = Color3.fromRGB(255, 150, 60)
+		local BURNT = Color3.fromRGB(58, 46, 38)
+		for i = 1, 10 do
+			local x, z, _ = alongWall(i)
+			local height = rng:NextNumber(6, 13)
+			put("BurntTrunk", Vector3.new(1.6, height, 1.6), CFrame.new(x, height / 2, z) * CFrame.Angles(rng:NextNumber(-0.1, 0.1), 0, rng:NextNumber(-0.1, 0.1)), BURNT, Enum.Material.Wood)
+			for b = 1, 3 do
+				put("Branch", Vector3.new(0.5, 3.2, 0.5), CFrame.new(x, height * 0.7, z) * CFrame.Angles(0, rng:NextNumber(0, 6), math.rad(rng:NextNumber(30, 60) * (b % 2 == 0 and 1 or -1))), BURNT, Enum.Material.Wood, false)
+			end
+		end
+		for i = 1, 7 do
+			local x, z, _ = alongWall(i + 2)
+			local s = rng:NextNumber(6, 12)
+			put("AshDune", Vector3.new(s * 1.6, 1.4, s), CFrame.new(x, 0.6, z) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), Color3.fromRGB(150, 130, 108), Enum.Material.Sand, false)
+			put("Ember", Vector3.new(0.5, 0.1, 0.5), CFrame.new(x + rng:NextNumber(-4, 4), 0.12, z + rng:NextNumber(-3, 3)), EMBER, Enum.Material.Neon, false).CanQuery = false
+		end
+	elseif kind == "jungle" then
+		local BARK = Color3.fromRGB(78, 60, 40)
+		local LEAF = Color3.fromRGB(92, 168, 80)
+		local GLOW = Color3.fromRGB(180, 255, 150)
+		for i = 1, 9 do
+			local x, z, _ = alongWall(i)
+			local height = rng:NextNumber(12, 20)
+			put("Trunk", Vector3.new(2.0, height, 2.0), CFrame.new(x, height / 2, z), BARK, Enum.Material.Wood)
+			put("Canopy", Vector3.new(rng:NextNumber(8, 12), 3.0, rng:NextNumber(8, 12)), CFrame.new(x, height, z), LEAF, Enum.Material.Grass, false).CanQuery = false
+			for v = 1, 3 do
+				local a = (v / 3) * math.pi * 2
+				put("Vine", Vector3.new(0.2, rng:NextNumber(4, 8), 0.2), CFrame.new(x + math.cos(a) * 1.3, height * 0.55, z + math.sin(a) * 1.3), LEAF, Enum.Material.Grass, false).CanQuery = false
+			end
+		end
+		for i = 1, 10 do
+			local x, z, _ = alongWall(i + 4)
+			local s = rng:NextNumber(1.4, 3)
+			put("MossRock", Vector3.new(s * 1.6, s, s * 1.4), CFrame.new(x, s * 0.5, z) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), Color3.fromRGB(110, 124, 96), Enum.Material.Slate, false)
+			put("GlowFern", Vector3.new(0.5, 0.9, 0.5), CFrame.new(x + 1.5, 0.5, z + 1), GLOW, Enum.Material.Neon, false).CanQuery = false
+		end
+	elseif kind == "clockwork" then
+		local BRASS = Color3.fromRGB(198, 158, 92)
+		local IRON = Color3.fromRGB(96, 92, 86)
+		local GLOW = Color3.fromRGB(255, 190, 90)
+		for i = 1, 10 do
+			local x, z, rot = alongWall(i)
+			local size = rng:NextNumber(5, 9)
+			local gear = put("WallGear", Vector3.new(size, 0.6, size), CFrame.new(x, rng:NextNumber(8, 16), z) * CFrame.Angles(0, rot + math.pi / 2, math.rad(90)), BRASS, Enum.Material.Metal, false)
+			gear.CanQuery = false
+			put("GearHub", Vector3.new(size * 0.3, 0.9, size * 0.3), gear.CFrame, IRON, Enum.Material.Metal, false).CanQuery = false
+		end
+		for i = 1, 8 do
+			local x, z, _ = alongWall(i + 2)
+			put("Crate", Vector3.new(3, 3, 3), CFrame.new(x, 1.5, z) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), BRASS, Enum.Material.Metal)
+			put("Pipe", Vector3.new(0.7, rng:NextNumber(6, 12), 0.7), CFrame.new(x, 4, z + 2), IRON, Enum.Material.Metal, false)
+			local spark = put("SparkVent", Vector3.new(0.5, 0.5, 0.5), CFrame.new(x, 0.6, z - 1.8), GLOW, Enum.Material.Neon, false)
+			spark.CanQuery = false
+			arcs[#arcs + 1] = { part = spark, seed = i * 2.3 }
+		end
+	elseif kind == "void" then
+		local GLOW = Color3.fromRGB(200, 130, 255)
+		local ROCK = Color3.fromRGB(40, 32, 56)
+		for i = 1, 10 do
+			local x, z, _ = alongWall(i)
+			local size = rng:NextNumber(3, 6)
+			local rock = put("FloatingRock", Vector3.new(size, size * 0.8, size), CFrame.new(x, rng:NextNumber(6, 16), z) * CFrame.Angles(rng:NextNumber(0, 3), rng:NextNumber(0, 6), rng:NextNumber(0, 3)), ROCK, Enum.Material.Basalt, false)
+			rock.CanQuery = false
+			souls[#souls + 1] = { part = rock, seed = i * 5.5, bob = rock.CFrame }
+			put("RiftShard", Vector3.new(0.4, rng:NextNumber(3, 7), 0.4), CFrame.new(x + 2, rng:NextNumber(5, 12), z + 2) * CFrame.Angles(0, 0, math.rad(rng:NextNumber(-20, 20))), GLOW, Enum.Material.Neon, false).CanQuery = false
+		end
+		for i = 1, 6 do
+			local x, z, _ = alongWall(i + 3)
+			local ring = put("VoidRing", Vector3.new(rng:NextNumber(6, 10), 0.25, rng:NextNumber(6, 10)), CFrame.new(x, 0.3, z), GLOW, Enum.Material.Neon, false)
+			ring.Transparency = 0.45
+			ring.CanQuery = false
+			souls[#souls + 1] = { part = ring, seed = i * 9, base = 0.45 }
+		end
+	end
+end
+
 -- The Frozen Crypt's own furniture: icicles off the battlements, ice shards along the
 -- ground, drifts against the walls and frost crystals on the pillars.
 local function buildIceDecor(folder)
@@ -1264,6 +1423,11 @@ function World.build(dungeonId)
 	end
 	if theme.storm then
 		buildStormDecor(arena)
+	end
+	for _, key in ipairs({ "water", "blood", "ash", "jungle", "clockwork", "void" }) do
+		if theme[key] then
+			buildThemeDecor(arena, key)
+		end
 	end
 	buildProps(arena)
 

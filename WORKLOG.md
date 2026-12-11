@@ -1208,3 +1208,23 @@ feels empty. Plus the difficulty was a bit too hard.
   5x7 font path for long labels (scale 3 above 14 chars) - which exposed a real bug: text centred on
   a half pixel wrote nothing, because the buffer index was fractional. Fixed by flooring x/y.
 - Verified: 12/12 files parse, no undefined identifiers, three roster sheets rendered, place rebuilt.
+
+## 2026-12-11 - six more dungeons (5-10)
+
+- Chain: Keep -> Crypt -> Underworld -> Storm -> Sunken -> Blood -> Ash -> Verdant -> Clockwork -> Void.
+- Six theme blocks with their own palettes, fog, atmosphere and sizes (half 92-110).
+- 12 new regular enemies + 6 bosses, all built in the house style:
+  DrownedThrall/TidePriest/DrownedAbbot, VampireSpawn/BloodKnight/BloodCount,
+  AshRaider/SandWitch/AshenColossus, Thornling/RootColossus/AncientTreant,
+  BrassSentry/PistonBrute/IronAutomaton, VoidSpawn/RiftEye/VoidHerald.
+- `simpleMix(first, second, filler)` builds each later dungeon's spawn table from three names, so
+  adding a dungeon does not need a hand-written mix function.
+- `buildThemeDecor(folder, kind)` covers six prop sets: tide pools and broken pews, candelabras and
+  rugs, ash dunes and burnt trees, jungle trees and glowing ferns, wall gears and spark vents, and
+  floating rocks with violet rifts. Floating/burning props hook into the existing `souls` and
+  `arcs` animation lists.
+- Six HUD map palettes, six clear titles (TIDEBREAKER, CRIMSON, ASHEN, VERDANT, CLOCKWATCHER,
+  VOIDWALKER) and the floor ladder shifted up to make room.
+- Roster tool now covers all ten dungeons; every new dungeon's cast rendered and checked.
+- Verified: 12/12 files parse, no undefined identifiers, ten dungeon sheets rendered, place rebuilt
+  (479 KB).

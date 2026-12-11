@@ -42,10 +42,10 @@ That is the whole game. Nothing to install, no plugins, no assets to upload.
 | Reload (Soldier) | `T` - or just empty the magazine |
 | Secret code | `;` opens a box, type the code, Enter |
 
-Dungeons unlock in order: beating **The Keep** unlocks the **Frozen Crypt**, beating the Crypt
-unlocks **The Underworld**, and beating the Underworld unlocks **The Storm Spire** (all saved per
-player). Locked dungeons show LOCKED and the server rejects the request until you clear the one
-before it.
+Dungeons unlock in order: beating **The Keep** unlocks the **Frozen Crypt**, then **The Underworld**,
+**The Storm Spire**, **The Sunken Cathedral**, **The Crimson Court**, **The Ashen Wastes**,
+**The Verdant Ruins**, **The Clockwork Vault** and finally **The Void Rift** (all saved per player).
+Locked dungeons show LOCKED and the server rejects the request until you clear the one before it.
 
 **The three dungeons are genuinely different places.** The Keep is warm stone with a green courtyard
 and the Castle Ogre. The Frozen Crypt is a night-time ice hall: blue marble walls, an ice floor,
@@ -206,6 +206,25 @@ the whole sky flashes white every eleven seconds.
   it does not care.
 - Plus the Keep's **Knight** and **Archer**, borrowed to fill the ranks.
 - Boss: **the Storm Sovereign** - crowned, caped, 2600 HP, carrying a spear taller than a player.
+
+## Dungeons 5-10
+
+After the Spire the chain keeps going, each with its own palette, lighting, props and cast. All six
+work the same way: 10 rooms, a boss at 10, then the Abyss.
+
+| # | Dungeon | Look | Boss | Its own enemies |
+|---|---|---|---|---|
+| 5 | **The Sunken Cathedral** | flooded teal marble, tide pools, broken pews, drowned pillars | Drowned Abbot | Drowned Thrall, Tide Priest |
+| 6 | **The Crimson Court** | red marble, candelabras, blood-red rugs and banners | Blood Count | Vampire Spawn, Blood Knight |
+| 7 | **The Ashen Wastes** | burnt brown sandstone, ash dunes, dead trees, embers | Ashen Colossus | Ash Raider, Sand Witch |
+| 8 | **The Verdant Ruins** | overgrown grass floor, huge trees, vines, glowing ferns | Ancient Treant | Thornling, Root Colossus |
+| 9 | **The Clockwork Vault** | brass and iron, wall gears, pipes, spark vents | Iron Automaton | Brass Sentry, Piston Brute |
+| 10 | **The Void Rift** | black basalt, floating rocks, violet rifts, no sun | Void Herald | Void Spawn, Rift Eye |
+
+Earlier enemies fill the ranks in each (Skeletons in the Cathedral and Rift, Knights in the Vault,
+Orcs in the Wastes, and so on), so rooms still mix.
+
+**Titles:** TIDEBREAKER, CRIMSON, ASHEN, VERDANT, CLOCKWATCHER, VOIDWALKER - one per clear.
 
 ## The Class Chest (coins)
 
