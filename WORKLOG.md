@@ -1299,3 +1299,10 @@ update sits above the specials - check-globals caught it.
 - Trade-off, stated plainly: the character no longer uses Roblox's default walk/idle animations, it
   uses ours. It matches the game's blocky enemies, but it is a different look.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+
+## 2026-12-11 - sprint moved from Shift to Ctrl
+
+- Shift is bound to Roblox's shift-lock switch, so sprinting kept flipping the camera. Sprint is
+  now **LeftControl** (right ctrl also works).
+- Updated every class hint line, the ability key label, and the README controls table.
+- Verified: 12/12 files parse, place rebuilt.

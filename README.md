@@ -30,7 +30,7 @@ That is the whole game. Nothing to install, no plugins, no assets to upload.
 |--------|-------------|
 | Swing sword | Left mouse button (hold to keep swinging) |
 | Jump | `Space` (press again mid-air for a double jump) |
-| Sprint | `Shift` (burst of speed, 3s cooldown) |
+| Sprint | `Ctrl` (burst of speed, 3s cooldown) - Shift is avoided because Roblox binds it to shift-lock |
 | Crouch | `S` (hold - slower, lower, and silent to the Ice Warden) |
 | Titles | `Y` (or the TITLES button top-right) - pick which earned title to wear |
 | Shift lock | on by default, toggle with `X` or the SET panel |
@@ -437,7 +437,7 @@ Equip the Archer at the chest and your sword is replaced with a bow.
 - **Q - Arrow Rain** (18s cooldown): 10-20 arrows fall from the sky around you, each hitting
   a small area on impact.
 - **R - Berserk** (26s cooldown): +40% fire rate for 10 seconds.
-- **Shift - Sprint** still works.
+- **Ctrl - Sprint** still works.
 - The arrow damage scales with your sword tier, boons and class multiplier, so the class
   keeps up as rooms get harder.
 - On touch screens the SLASH button becomes SHOOT and fires a half-charged arrow.
@@ -455,7 +455,7 @@ Equip the Mage and your sword becomes a glowing staff.
   second later for huge area damage across 16 studs.
 - **R - Chain Lightning** (16s): a bolt jumps to up to 5 enemies, losing 15% damage per jump,
   with a visible arc between each target.
-- **Shift - Sprint** still works.
+- **Ctrl - Sprint** still works.
 - Trade-off: the slowest class (speed 16). Everything hits hard, but getting cornered hurts.
 
 ## The Godly Bundle (300 Robux)
