@@ -353,7 +353,7 @@ Tuning: `blind`, `hearing` and `reach` on the `IceWarden` entry in `Enemies.lua`
 
 ## Blade skins
 
-Three cosmetic skins per sword tier - **15 in total** - bought with coins. Same stats, different
+Three cosmetic skins per weapon - **27 in total**, five sword tiers plus the bow, staff, rifle and scythe - bought with coins. Same stats, different
 blade colour, glow and edge light. Press **`K`** (or the **SKINS** button) to open the list; click a
 skin to buy it, click it again to wear it.
 
@@ -364,6 +364,10 @@ skin to buy it, click it again to wear it.
 | Diamond | Glacier 400, Toxic 450, Amethyst 500 |
 | Radioactive | Plague 500, Solar 600, Void 700 |
 | Godly | Ashen Gold 800, Celestial 900, Crimson God 1000 |
+| Bow | Ember 250, Frost 300, Void 350 |
+| Staff | Ember 250, Glacier 300, Toxic 350 |
+| Rifle | Desert 250, Arctic 300, Obsidian 350 |
+| Scythe | Blood Reaper 250, Soul Reaper 300, Void Reaper 350 |
 
 They exist because coins had nowhere to go once every class was owned. A skin you buy is yours
 forever, worn automatically for that tier, and only applies to the blade you are carrying.

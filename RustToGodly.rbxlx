@@ -1015,6 +1015,40 @@ Config.Skins = {
 		{ id = "celestial", name = "CELESTIAL", price = 900, color = Color3.fromRGB(250, 252, 255), glow = Color3.fromRGB(210, 240, 255) },
 		{ id = "crimson", name = "CRIMSON GOD", price = 1000, color = Color3.fromRGB(226, 96, 96), glow = Color3.fromRGB(255, 90, 80) },
 	},
+	-- the class weapons get skins too
+	bow = {
+		{ id = "ember", name = "EMBER BOW", price = 250, color = Color3.fromRGB(226, 130, 70), glow = Color3.fromRGB(255, 150, 60) },
+		{ id = "frost", name = "FROST BOW", price = 300, color = Color3.fromRGB(190, 222, 238), glow = Color3.fromRGB(150, 220, 255) },
+		{ id = "void", name = "VOID BOW", price = 350, color = Color3.fromRGB(62, 50, 80), glow = Color3.fromRGB(200, 130, 255) },
+	},
+	staff = {
+		{ id = "ember", name = "EMBER STAFF", price = 250, color = Color3.fromRGB(226, 140, 80), glow = Color3.fromRGB(255, 140, 60) },
+		{ id = "glacier", name = "GLACIER STAFF", price = 300, color = Color3.fromRGB(190, 228, 248), glow = Color3.fromRGB(140, 225, 255) },
+		{ id = "toxic", name = "TOXIC STAFF", price = 350, color = Color3.fromRGB(150, 226, 120), glow = Color3.fromRGB(120, 255, 90) },
+	},
+	rifle = {
+		{ id = "desert", name = "DESERT RIFLE", price = 250, color = Color3.fromRGB(186, 160, 116), glow = Color3.fromRGB(255, 190, 90) },
+		{ id = "arctic", name = "ARCTIC RIFLE", price = 300, color = Color3.fromRGB(196, 214, 232), glow = Color3.fromRGB(150, 210, 255) },
+		{ id = "obsidian", name = "OBSIDIAN RIFLE", price = 350, color = Color3.fromRGB(48, 44, 56), glow = Color3.fromRGB(190, 130, 255) },
+	},
+	scythe = {
+		{ id = "blood", name = "BLOOD REAPER", price = 250, color = Color3.fromRGB(196, 62, 66), glow = Color3.fromRGB(255, 70, 80) },
+		{ id = "soul", name = "SOUL REAPER", price = 300, color = Color3.fromRGB(150, 255, 200), glow = Color3.fromRGB(120, 255, 170) },
+		{ id = "void", name = "VOID REAPER", price = 350, color = Color3.fromRGB(56, 46, 74), glow = Color3.fromRGB(200, 130, 255) },
+	},
+}
+
+-- Everything that can be skinned, in panel order: five swords, then the class weapons.
+Config.SkinTiers = {
+	{ id = "rusty", name = "Rusty Sword" },
+	{ id = "silver", name = "Silver Sword" },
+	{ id = "diamond", name = "Diamond Sword" },
+	{ id = "radioactive", name = "Radioactive Sword" },
+	{ id = "godly", name = "Godly Sword" },
+	{ id = "bow", name = "Bow" },
+	{ id = "staff", name = "Staff" },
+	{ id = "rifle", name = "Rifle" },
+	{ id = "scythe", name = "Scythe" },
 }
 
 function Config.skinsFor(swordId)
@@ -8569,7 +8603,30 @@ end
 local bows = {}
 
 -- A recurve bow, mounted on the torso like the sword. Fires straight ahead.
-function Swords.equipBow(character)
+-- Recolour a class weapon with a bought skin: neon parts take the glow colour,
+-- wood stays wood, everything else takes the skin colour.
+local function applyWeaponSkin(model, skin)
+	if not skin or not model then
+		return
+	end
+	for _, part in ipairs(model:GetChildren()) do
+		if part:IsA("BasePart") then
+			local isWood = part.Name:find("Shaft") or part.Name:find("Grip") or part.Name:find("Stock")
+			if part.Material == Enum.Material.Neon then
+				part.Color = skin.glow
+			elseif not isWood then
+				part.Color = skin.color
+			end
+			for _, child in ipairs(part:GetChildren()) do
+				if child:IsA("PointLight") then
+					child.Color = skin.glow
+				end
+			end
+		end
+	end
+end
+
+function Swords.equipBow(character, skinId)
 	Swords.remove(character)
 	local mount = findMount(character)
 	if not mount then
@@ -8639,6 +8696,7 @@ function Swords.equipBow(character)
 	motor.Parent = mount
 
 	bows[character] = { motor = motor, base = motor.C0 }
+	applyWeaponSkin(model, skinId and Config.skinFor("bow", skinId) or nil)
 	return model
 end
 
@@ -8815,7 +8873,7 @@ function Swords.equipNecroRobes(character)
 	return model
 end
 
-function Swords.equipScythe(character)
+function Swords.equipScythe(character, skinId)
 	Swords.remove(character)
 	local hand = findHand(character)
 	local mount = hand or findMount(character)
@@ -8890,10 +8948,11 @@ function Swords.equipScythe(character)
 	motor.C1 = CFrame.new()
 	motor.Parent = mount
 
+	applyWeaponSkin(model, skinId and Config.skinFor("scythe", skinId) or nil)
 	return model
 end
 
-function Swords.equipRifle(character)
+function Swords.equipRifle(character, skinId)
 	Swords.remove(character)
 	local mount = findMount(character)
 	if not mount then
@@ -8980,10 +9039,11 @@ function Swords.equipRifle(character)
 	motor.C1 = CFrame.new()
 	motor.Parent = mount
 
+	applyWeaponSkin(model, skinId and Config.skinFor("rifle", skinId) or nil)
 	return model
 end
 
-function Swords.equipStaff(character)	Swords.remove(character)
+function Swords.equipStaff(character, skinId)	Swords.remove(character)
 	local mount = findMount(character)
 	if not mount then
 		return nil
@@ -9034,6 +9094,7 @@ function Swords.equipStaff(character)	Swords.remove(character)
 	motor.C1 = CFrame.new()
 	motor.Parent = mount
 
+	applyWeaponSkin(model, skinId and Config.skinFor("staff", skinId) or nil)
 	return model
 end
 
@@ -9258,10 +9319,14 @@ local function teleportToSpawn(player, offset)	local character = player.Characte
 	character:PivotTo(CFrame.new(base + Vector3.new(offset or 0, 0, 0)))
 end
 
--- Which cosmetic skin to use for the tier the player is currently holding.
+-- Which cosmetic skin to use for whatever the player is actually holding.
+local CLASS_WEAPON = { Archer = "bow", Mage = "staff", Soldier = "rifle", Necromancer = "scythe" }
 local function currentSkin(f)
-	local sword = Config.swordForTier(f.tier or 1)
-	return f.skinChoices and f.skinChoices[sword.id] or nil
+	local weaponId = CLASS_WEAPON[f.classId]
+	if not weaponId then
+		weaponId = Config.swordForTier(f.tier or 1).id
+	end
+	return f.skinChoices and f.skinChoices[weaponId] or nil
 end
 
 local function refreshWeapon(player)
@@ -9271,16 +9336,16 @@ local function refreshWeapon(player)
 		return
 	end
 	if f.classId == "Archer" then
-		Swords.equipBow(character)
+		Swords.equipBow(character, currentSkin(f))
 	elseif f.classId == "Mage" then
-		Swords.equipStaff(character)
+		Swords.equipStaff(character, currentSkin(f))
 	elseif f.classId == "Paladin" then
 		Swords.equipGreatsword(character, Fighters.tierFor(player), currentSkin(f))
 	elseif f.classId == "Soldier" then
-		Swords.equipRifle(character)
+		Swords.equipRifle(character, currentSkin(f))
 	elseif f.classId == "Necromancer" then
 		Swords.equipNecroRobes(character)
-		Swords.equipScythe(character)
+		Swords.equipScythe(character, currentSkin(f))
 	elseif f.classId == "Angelic" then
 		Swords.equipAngelicArmor(character)
 		Swords.equipAngelicGreatsword(character, Fighters.tierFor(player), currentSkin(f))
@@ -12925,7 +12990,7 @@ skinButton.Parent = gui
 corner(skinButton, 10)
 stroke(skinButton, GOLD, 1.3)
 
-local skinPanel = makeFrame(gui, UDim2.fromOffset(430, 612), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
+local skinPanel = makeFrame(gui, UDim2.fromOffset(430, 520), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
 skinPanel.AnchorPoint = Vector2.new(0.5, 0.5)
 skinPanel.Visible = false
 stroke(skinPanel, GOLD, 1.6)
@@ -12935,7 +13000,7 @@ skinHeader.TextXAlignment = Enum.TextXAlignment.Left
 local skinRows = {}
 local skinRolling = false
 local rowIndex = 0
-for _, tierDef in ipairs(GameConfig.Swords) do
+for _, tierDef in ipairs(GameConfig.SkinTiers or GameConfig.Swords) do
 	for _, skin in ipairs(GameConfig.skinsFor(tierDef.id)) do
 		rowIndex = rowIndex + 1
 		local key = tierDef.id .. ":" .. skin.id
@@ -12969,7 +13034,7 @@ end)
 -- roll a random skin: same gamble as the class chest
 local skinRollButton = Instance.new("TextButton")
 skinRollButton.Size = UDim2.new(1, -32, 0, 34)
-skinRollButton.Position = UDim2.fromOffset(16, 524)
+skinRollButton.Position = UDim2.fromOffset(16, 432)
 skinRollButton.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
 skinRollButton.BackgroundTransparency = 0.1
 skinRollButton.Text = "ROLL A SKIN  -  " .. tostring((GameConfig.SkinRoll and GameConfig.SkinRoll.cost) or 50) .. " coins"
@@ -12989,7 +13054,7 @@ skinRollButton.Activated:Connect(function()
 	SkinRollRemote:FireServer()
 end)
 
-local skinResultLabel = makeLabel(skinPanel, "", UDim2.new(1, -32, 0, 22), UDim2.fromOffset(16, 566), 12, MUTED)
+local skinResultLabel = makeLabel(skinPanel, "", UDim2.new(1, -32, 0, 22), UDim2.fromOffset(16, 472), 12, MUTED)
 skinResultLabel.TextXAlignment = Enum.TextXAlignment.Left
 
 -- the roll: a highlight hops between rows, then lands on the winner

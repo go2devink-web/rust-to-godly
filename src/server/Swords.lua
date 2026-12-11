@@ -291,7 +291,30 @@ end
 local bows = {}
 
 -- A recurve bow, mounted on the torso like the sword. Fires straight ahead.
-function Swords.equipBow(character)
+-- Recolour a class weapon with a bought skin: neon parts take the glow colour,
+-- wood stays wood, everything else takes the skin colour.
+local function applyWeaponSkin(model, skin)
+	if not skin or not model then
+		return
+	end
+	for _, part in ipairs(model:GetChildren()) do
+		if part:IsA("BasePart") then
+			local isWood = part.Name:find("Shaft") or part.Name:find("Grip") or part.Name:find("Stock")
+			if part.Material == Enum.Material.Neon then
+				part.Color = skin.glow
+			elseif not isWood then
+				part.Color = skin.color
+			end
+			for _, child in ipairs(part:GetChildren()) do
+				if child:IsA("PointLight") then
+					child.Color = skin.glow
+				end
+			end
+		end
+	end
+end
+
+function Swords.equipBow(character, skinId)
 	Swords.remove(character)
 	local mount = findMount(character)
 	if not mount then
@@ -361,6 +384,7 @@ function Swords.equipBow(character)
 	motor.Parent = mount
 
 	bows[character] = { motor = motor, base = motor.C0 }
+	applyWeaponSkin(model, skinId and Config.skinFor("bow", skinId) or nil)
 	return model
 end
 
@@ -537,7 +561,7 @@ function Swords.equipNecroRobes(character)
 	return model
 end
 
-function Swords.equipScythe(character)
+function Swords.equipScythe(character, skinId)
 	Swords.remove(character)
 	local hand = findHand(character)
 	local mount = hand or findMount(character)
@@ -612,10 +636,11 @@ function Swords.equipScythe(character)
 	motor.C1 = CFrame.new()
 	motor.Parent = mount
 
+	applyWeaponSkin(model, skinId and Config.skinFor("scythe", skinId) or nil)
 	return model
 end
 
-function Swords.equipRifle(character)
+function Swords.equipRifle(character, skinId)
 	Swords.remove(character)
 	local mount = findMount(character)
 	if not mount then
@@ -702,10 +727,11 @@ function Swords.equipRifle(character)
 	motor.C1 = CFrame.new()
 	motor.Parent = mount
 
+	applyWeaponSkin(model, skinId and Config.skinFor("rifle", skinId) or nil)
 	return model
 end
 
-function Swords.equipStaff(character)	Swords.remove(character)
+function Swords.equipStaff(character, skinId)	Swords.remove(character)
 	local mount = findMount(character)
 	if not mount then
 		return nil
@@ -756,6 +782,7 @@ function Swords.equipStaff(character)	Swords.remove(character)
 	motor.C1 = CFrame.new()
 	motor.Parent = mount
 
+	applyWeaponSkin(model, skinId and Config.skinFor("staff", skinId) or nil)
 	return model
 end
 

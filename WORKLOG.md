@@ -1371,3 +1371,17 @@ update sits above the specials - check-globals caught it.
   overwritten by the 0.12s state tick.
 - Blocked during a fight, like the class chest.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+
+## 2026-12-11 - skins for the class weapons too
+
+- Added `bow`, `staff`, `rifle` and `scythe` skin sets (3 each), taking the total from 15 to
+  **27**. `Config.SkinTiers` is the panel/roll order: five swords then four class weapons.
+- `Swords.applyWeaponSkin` recolours a built weapon: neon parts take the glow colour, wood (Shaft /
+  Grip / Stock) stays wood, everything else takes the skin colour, and PointLights follow the glow.
+  Called at the end of equipBow / equipStaff / equipRifle / equipScythe.
+- `Fighters.currentSkin` now resolves by **class weapon** first (Archer->bow, Mage->staff,
+  Soldier->rifle, Necromancer->scythe) and falls back to the sword tier, so a skin follows the thing
+  you are actually holding.
+- Roll pool and the SKINS panel both iterate `Config.SkinTiers`; the panel went to a two-column
+  layout (27 rows) with the roll button under it.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt (527 KB).

@@ -808,6 +808,40 @@ Config.Skins = {
 		{ id = "celestial", name = "CELESTIAL", price = 900, color = Color3.fromRGB(250, 252, 255), glow = Color3.fromRGB(210, 240, 255) },
 		{ id = "crimson", name = "CRIMSON GOD", price = 1000, color = Color3.fromRGB(226, 96, 96), glow = Color3.fromRGB(255, 90, 80) },
 	},
+	-- the class weapons get skins too
+	bow = {
+		{ id = "ember", name = "EMBER BOW", price = 250, color = Color3.fromRGB(226, 130, 70), glow = Color3.fromRGB(255, 150, 60) },
+		{ id = "frost", name = "FROST BOW", price = 300, color = Color3.fromRGB(190, 222, 238), glow = Color3.fromRGB(150, 220, 255) },
+		{ id = "void", name = "VOID BOW", price = 350, color = Color3.fromRGB(62, 50, 80), glow = Color3.fromRGB(200, 130, 255) },
+	},
+	staff = {
+		{ id = "ember", name = "EMBER STAFF", price = 250, color = Color3.fromRGB(226, 140, 80), glow = Color3.fromRGB(255, 140, 60) },
+		{ id = "glacier", name = "GLACIER STAFF", price = 300, color = Color3.fromRGB(190, 228, 248), glow = Color3.fromRGB(140, 225, 255) },
+		{ id = "toxic", name = "TOXIC STAFF", price = 350, color = Color3.fromRGB(150, 226, 120), glow = Color3.fromRGB(120, 255, 90) },
+	},
+	rifle = {
+		{ id = "desert", name = "DESERT RIFLE", price = 250, color = Color3.fromRGB(186, 160, 116), glow = Color3.fromRGB(255, 190, 90) },
+		{ id = "arctic", name = "ARCTIC RIFLE", price = 300, color = Color3.fromRGB(196, 214, 232), glow = Color3.fromRGB(150, 210, 255) },
+		{ id = "obsidian", name = "OBSIDIAN RIFLE", price = 350, color = Color3.fromRGB(48, 44, 56), glow = Color3.fromRGB(190, 130, 255) },
+	},
+	scythe = {
+		{ id = "blood", name = "BLOOD REAPER", price = 250, color = Color3.fromRGB(196, 62, 66), glow = Color3.fromRGB(255, 70, 80) },
+		{ id = "soul", name = "SOUL REAPER", price = 300, color = Color3.fromRGB(150, 255, 200), glow = Color3.fromRGB(120, 255, 170) },
+		{ id = "void", name = "VOID REAPER", price = 350, color = Color3.fromRGB(56, 46, 74), glow = Color3.fromRGB(200, 130, 255) },
+	},
+}
+
+-- Everything that can be skinned, in panel order: five swords, then the class weapons.
+Config.SkinTiers = {
+	{ id = "rusty", name = "Rusty Sword" },
+	{ id = "silver", name = "Silver Sword" },
+	{ id = "diamond", name = "Diamond Sword" },
+	{ id = "radioactive", name = "Radioactive Sword" },
+	{ id = "godly", name = "Godly Sword" },
+	{ id = "bow", name = "Bow" },
+	{ id = "staff", name = "Staff" },
+	{ id = "rifle", name = "Rifle" },
+	{ id = "scythe", name = "Scythe" },
 }
 
 function Config.skinsFor(swordId)

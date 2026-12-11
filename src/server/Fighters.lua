@@ -82,10 +82,14 @@ local function teleportToSpawn(player, offset)	local character = player.Characte
 	character:PivotTo(CFrame.new(base + Vector3.new(offset or 0, 0, 0)))
 end
 
--- Which cosmetic skin to use for the tier the player is currently holding.
+-- Which cosmetic skin to use for whatever the player is actually holding.
+local CLASS_WEAPON = { Archer = "bow", Mage = "staff", Soldier = "rifle", Necromancer = "scythe" }
 local function currentSkin(f)
-	local sword = Config.swordForTier(f.tier or 1)
-	return f.skinChoices and f.skinChoices[sword.id] or nil
+	local weaponId = CLASS_WEAPON[f.classId]
+	if not weaponId then
+		weaponId = Config.swordForTier(f.tier or 1).id
+	end
+	return f.skinChoices and f.skinChoices[weaponId] or nil
 end
 
 local function refreshWeapon(player)
@@ -95,16 +99,16 @@ local function refreshWeapon(player)
 		return
 	end
 	if f.classId == "Archer" then
-		Swords.equipBow(character)
+		Swords.equipBow(character, currentSkin(f))
 	elseif f.classId == "Mage" then
-		Swords.equipStaff(character)
+		Swords.equipStaff(character, currentSkin(f))
 	elseif f.classId == "Paladin" then
 		Swords.equipGreatsword(character, Fighters.tierFor(player), currentSkin(f))
 	elseif f.classId == "Soldier" then
-		Swords.equipRifle(character)
+		Swords.equipRifle(character, currentSkin(f))
 	elseif f.classId == "Necromancer" then
 		Swords.equipNecroRobes(character)
-		Swords.equipScythe(character)
+		Swords.equipScythe(character, currentSkin(f))
 	elseif f.classId == "Angelic" then
 		Swords.equipAngelicArmor(character)
 		Swords.equipAngelicGreatsword(character, Fighters.tierFor(player), currentSkin(f))

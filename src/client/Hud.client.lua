@@ -828,7 +828,7 @@ skinButton.Parent = gui
 corner(skinButton, 10)
 stroke(skinButton, GOLD, 1.3)
 
-local skinPanel = makeFrame(gui, UDim2.fromOffset(430, 612), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
+local skinPanel = makeFrame(gui, UDim2.fromOffset(430, 520), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
 skinPanel.AnchorPoint = Vector2.new(0.5, 0.5)
 skinPanel.Visible = false
 stroke(skinPanel, GOLD, 1.6)
@@ -838,7 +838,7 @@ skinHeader.TextXAlignment = Enum.TextXAlignment.Left
 local skinRows = {}
 local skinRolling = false
 local rowIndex = 0
-for _, tierDef in ipairs(GameConfig.Swords) do
+for _, tierDef in ipairs(GameConfig.SkinTiers or GameConfig.Swords) do
 	for _, skin in ipairs(GameConfig.skinsFor(tierDef.id)) do
 		rowIndex = rowIndex + 1
 		local key = tierDef.id .. ":" .. skin.id
@@ -872,7 +872,7 @@ end)
 -- roll a random skin: same gamble as the class chest
 local skinRollButton = Instance.new("TextButton")
 skinRollButton.Size = UDim2.new(1, -32, 0, 34)
-skinRollButton.Position = UDim2.fromOffset(16, 524)
+skinRollButton.Position = UDim2.fromOffset(16, 432)
 skinRollButton.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
 skinRollButton.BackgroundTransparency = 0.1
 skinRollButton.Text = "ROLL A SKIN  -  " .. tostring((GameConfig.SkinRoll and GameConfig.SkinRoll.cost) or 50) .. " coins"
@@ -892,7 +892,7 @@ skinRollButton.Activated:Connect(function()
 	SkinRollRemote:FireServer()
 end)
 
-local skinResultLabel = makeLabel(skinPanel, "", UDim2.new(1, -32, 0, 22), UDim2.fromOffset(16, 566), 12, MUTED)
+local skinResultLabel = makeLabel(skinPanel, "", UDim2.new(1, -32, 0, 22), UDim2.fromOffset(16, 472), 12, MUTED)
 skinResultLabel.TextXAlignment = Enum.TextXAlignment.Left
 
 -- the roll: a highlight hops between rows, then lands on the winner
