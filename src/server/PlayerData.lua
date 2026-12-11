@@ -18,6 +18,7 @@ local function blank()
 		owned = {},
 		cleared = {},
 		class = "Knight",
+		bestFloor = 0, -- deepest Abyss floor ever reached
 	}
 end
 
@@ -50,6 +51,9 @@ function PlayerData.load(player)
 	end
 	if type(data.class) ~= "string" then
 		data.class = "Knight"
+	end
+	if type(data.bestFloor) ~= "number" then
+		data.bestFloor = 0
 	end
 
 	cache[player] = data
@@ -106,6 +110,16 @@ function PlayerData.grant(player, itemId)
 		data.owned[#data.owned + 1] = itemId
 	end
 	return data.owned
+end
+
+function PlayerData.recordFloor(player, floor)
+	local data = cache[player] or PlayerData.load(player)
+	if floor > (data.bestFloor or 0) then
+		data.bestFloor = floor
+		PlayerData.save(player)
+		return true
+	end
+	return false
 end
 
 function PlayerData.save(player)

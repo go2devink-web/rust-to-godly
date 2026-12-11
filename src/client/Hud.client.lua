@@ -23,6 +23,7 @@ local FlashRemote = remotes:WaitForChild("Flash")
 local BuySword = remotes:WaitForChild("BuySword")
 local ShopEquipRemote = remotes:WaitForChild("ShopEquip")
 local ShopOpenRemote = remotes:WaitForChild("ShopOpen")
+local LeaderboardRemote = remotes:WaitForChild("Leaderboard")
 local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
 local BuyPassRemote = remotes:WaitForChild("BuyPass")
 local SfxRemote = remotes:WaitForChild("Sfx")
@@ -660,6 +661,37 @@ stroke(classesButton, GOLD, 1.3)
 classesButton.Activated:Connect(function()
 	playSfx("ui")
 	ShopOpenRemote:FireServer()
+end)
+
+-- ABYSS board: the five deepest runs. Built once, filled by the server.
+local boardPanel = makeFrame(gui, UDim2.fromOffset(212, 166), UDim2.new(1, -16, 0, 70), STONE, 0.25, 10)
+boardPanel.AnchorPoint = Vector2.new(1, 0)
+boardPanel.Visible = false
+stroke(boardPanel, GOLD, 1.2)
+local boardTitle = makeLabel(boardPanel, "ABYSS  -  DEEPEST", UDim2.new(1, -16, 0, 18), UDim2.fromOffset(8, 6), 12, GOLD, Enum.Font.Antique)
+boardTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local boardRows = {}
+for i = 1, 5 do
+	local row = makeLabel(boardPanel, "", UDim2.new(1, -16, 0, 20), UDim2.fromOffset(8, 26 + (i - 1) * 25), 12, PARCHMENT)
+	row.TextXAlignment = Enum.TextXAlignment.Left
+	boardRows[i] = row
+end
+
+LeaderboardRemote.OnClientEvent:Connect(function(list)
+	local hasAny = false
+	for i, row in ipairs(boardRows) do
+		local entry = list and list[i]
+		if entry then
+			row.Text = i .. ".  " .. tostring(entry.name) .. "    F" .. tostring(entry.floor)
+			hasAny = true
+		else
+			row.Text = ""
+		end
+	end
+	if not hasAny and boardRows[1] then
+		boardRows[1].Text = "no runs yet"
+	end
 end)
 
 -- game pass banner: long bar on the left edge (the right edge is the ability column),
@@ -1397,6 +1429,8 @@ StateRemote.OnClientEvent:Connect(function(state)
 	roomLabel.Text = "ROOM " .. state.room .. " / " .. state.maxRooms
 	if state.room == 0 then
 		roomLabel.Text = "THE KEEP"
+	elseif state.room > state.maxRooms then
+		roomLabel.Text = "ABYSS " .. (state.room - state.maxRooms)
 	end
 	if state.phase == "Lobby" then
 		phaseLabel.Text = "THE GATE OPENS IN " .. state.time .. "s"
@@ -1411,6 +1445,7 @@ StateRemote.OnClientEvent:Connect(function(state)
 	end
 
 	classesButton.Visible = state.phase ~= "Fight"
+	boardPanel.Visible = state.phase == "Lobby" or state.phase == "Defeat"
 
 	local hp = math.max(0, math.floor(state.hp))
 	local maxHp = state.maxHp > 0 and state.maxHp or 1

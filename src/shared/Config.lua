@@ -229,6 +229,25 @@ Config.UpgradeTime = 18
 Config.EndTime = 9
 Config.ReviveTime = 4
 
+-- The Abyss: endless mode. After the boss room the gate keeps opening, rooms get
+-- harder forever, and a death ends the run instead of restarting the room. The
+-- floor you reached is saved and ranked.
+Config.Endless = {
+	enabled = true,
+	roomsPerBoss = 5, -- every 5th abyss room is a boss again
+	coinsPerFloor = 25, -- monster coins for clearing one abyss room
+}
+
+-- Enemy damage is a flat number per kind, so the abyss needs its own multiplier on
+-- top of the normal curve: +9% damage per floor past the boss.
+function Config.enemyDamageScale(room)
+	room = room or 1
+	if room <= Config.MaxRooms then
+		return 1
+	end
+	return 1 + 0.09 * (room - Config.MaxRooms)
+end
+
 -- Put the id of your "Godly Bundle" game pass here (README explains how to make one).
 -- While the id is 0 the in-game GODLY button explains that the pass is not published yet.
 Config.GodlyGamePassID = 0

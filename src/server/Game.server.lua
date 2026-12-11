@@ -3,6 +3,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local MarketplaceService = game:GetService("MarketplaceService")
+local DataStoreService = game:GetService("DataStoreService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Upgrades = require(ReplicatedStorage:WaitForChild("Upgrades"))
@@ -49,6 +50,68 @@ local SelectDungeon = makeRemote("SelectDungeon")
 local BuyPass = makeRemote("BuyPass")
 local Sfx = makeRemote("Sfx")
 local SecretCode = makeRemote("SecretCode")
+local Leaderboard = makeRemote("Leaderboard")
+
+-- ---------------------------- the abyss ----------------------------
+-- Deepest-floor board. OrderedDataStore has no display names, so each key carries
+-- the name: "Name:UserId" and the value is the floor.
+local boardStore = nil
+pcall(function()
+	boardStore = DataStoreService:GetOrderedDataStore("RustToGodlyAbyss_v1")
+end)
+local boardTop = {}
+
+local function isBossRoom(roomNumber)
+	if roomNumber < Config.MaxRooms then
+		return false
+	end
+	local per = Config.Endless.roomsPerBoss or 5
+	return (roomNumber - Config.MaxRooms) % per == 0
+end
+
+local function isAbyssRoom(roomNumber)
+	return Config.Endless.enabled and roomNumber > Config.MaxRooms
+end
+
+local function floorOf(roomNumber)
+	return math.max(0, roomNumber - Config.MaxRooms)
+end
+
+local function refreshBoard()
+	if not boardStore then
+		return
+	end
+	local ok, pages = pcall(function()
+		return boardStore:GetSortedAsync(false, 10)
+	end)
+	if not ok or not pages then
+		return
+	end
+	local list = {}
+	for _, entry in ipairs(pages:GetCurrentPage()) do
+		local key = tostring(entry.key)
+		list[#list + 1] = { name = key:match("^(.-):") or key, floor = entry.value }
+	end
+	boardTop = list
+	Leaderboard:FireAllClients(list)
+end
+
+local function recordAbyssRun(player, floor)
+	if floor <= 0 then
+		return
+	end
+	-- Only write when it is actually a new personal best, otherwise a shallow run
+	-- would overwrite a deep one on the board.
+	if not PlayerData.recordFloor(player, floor) then
+		return
+	end
+	if not boardStore then
+		return
+	end
+	pcall(function()
+		boardStore:SetAsync(player.Name .. ":" .. player.UserId, floor)
+	end)
+end
 
 Fighters.init({ Flash = Flash, Toast = Toast, Sfx = Sfx })
 
@@ -93,7 +156,7 @@ end
 
 local function buildQueue(roomNumber)
 	local list = {}
-	if roomNumber >= Config.MaxRooms then
+	if isBossRoom(roomNumber) then
 		local dungeon = Config.dungeon(currentDungeon)
 		list[#list + 1] = { kind = dungeon.bossKind or "Boss", delay = 2.5 }
 		return list
@@ -218,7 +281,7 @@ local function startRoom()
 	Servants.clear()
 	queue = buildQueue(room)
 	World.setRoom(room)
-	World.setBossMode(room >= Config.MaxRooms)
+	World.setBossMode(isBossRoom(room))
 
 	for _, player in ipairs(Players:GetPlayers()) do
 		local fighter = Fighters.get(player)
@@ -229,10 +292,12 @@ local function startRoom()
 		end
 	end
 
-	if room >= Config.MaxRooms then
+	if isBossRoom(room) then
 		sfx("boss")
 		sfx("boss")
 		Toast:FireAllClients(Config.dungeon(currentDungeon).bossToast or "THE BOSS AWAKENS")
+	elseif isAbyssRoom(room) then
+		Toast:FireAllClients("ABYSS " .. floorOf(room) .. " - FIGHT!")
 	else
 		Toast:FireAllClients("ROOM " .. room .. " - FIGHT!")
 	end
@@ -301,6 +366,25 @@ Fighters.onDeath = function(player)
 	if phase ~= "Fight" or restartQueued then
 		return
 	end
+
+	-- In the abyss a death ends the run: that is what makes the floor a score.
+	if isAbyssRoom(room) then
+		local floor = floorOf(room)
+		phase = "Defeat"
+		timeLeft = Config.EndTime
+		Enemies.clear()
+		sfx("defeat", nil, player)
+		for _, other in ipairs(Players:GetPlayers()) do
+			recordAbyssRun(other, floor)
+			local best = PlayerData.get(other) and PlayerData.get(other).bestFloor or floor
+			Toast:FireClient(other, "RUN OVER - ABYSS " .. floor .. "   (best " .. best .. ")")
+		end
+		Toast:FireAllClients("THE ABYSS TAKES YOU AT FLOOR " .. floor)
+		PlayerData.saveAll()
+		task.delay(1.5, refreshBoard)
+		return
+	end
+
 	restartQueued = true
 	sfx("defeat", nil, player)
 	Toast:FireAllClients("YOU FELL - RESTARTING ROOM " .. room)
@@ -312,32 +396,59 @@ Fighters.onDeath = function(player)
 	end)
 end
 
-local function roomCleared()	if room >= Config.MaxRooms then
-		phase = "Victory"
-		timeLeft = Config.EndTime
-		World.setBossMode(false)
-		Enemies.clear()
-		sfx("victory")
-		sfx("victory")
-		Toast:FireAllClients(Config.dungeon(currentDungeon).victoryToast or "VICTORY!")
-		for _, player in ipairs(Players:GetPlayers()) do
-			if PlayerData.markCleared(player, currentDungeon) then
-				PlayerData.save(player)
-				for _, other in ipairs(Config.Dungeons) do
-					if other.requires == currentDungeon then
-						Toast:FireClient(player, "NEW DUNGEON UNLOCKED: " .. other.name)
+local function payAbyssFloor()
+	for _, player in ipairs(Players:GetPlayers()) do
+		local reward = Config.Endless.coinsPerFloor or 25
+		local fighter = Fighters.get(player)
+		if fighter and fighter.doubleCoins then
+			reward = reward * 2
+		end
+		PlayerData.addCoins(player, reward)
+	end
+	PlayerData.saveAll()
+end
+
+local function roomCleared()
+	if room >= Config.MaxRooms and isBossRoom(room) then
+		if room == Config.MaxRooms then
+			phase = "Victory"
+			timeLeft = Config.EndTime
+			World.setBossMode(false)
+			Enemies.clear()
+			sfx("victory")
+			sfx("victory")
+			Toast:FireAllClients(Config.dungeon(currentDungeon).victoryToast or "VICTORY!")
+			for _, player in ipairs(Players:GetPlayers()) do
+				if PlayerData.markCleared(player, currentDungeon) then
+					PlayerData.save(player)
+					for _, other in ipairs(Config.Dungeons) do
+						if other.requires == currentDungeon then
+							Toast:FireClient(player, "NEW DUNGEON UNLOCKED: " .. other.name)
+						end
 					end
 				end
+				local reward = 120
+				local fighter = Fighters.get(player)
+				if fighter and fighter.doubleCoins then
+					reward = reward * 2
+				end
+				local total = PlayerData.addCoins(player, reward)
+				Toast:FireClient(player, "VICTORY!  +" .. reward .. " coins  (you have " .. total .. ")")
 			end
-			local reward = 120
-			local fighter = Fighters.get(player)
-			if fighter and fighter.doubleCoins then
-				reward = reward * 2
+			PlayerData.saveAll()
+			if Config.Endless.enabled then
+				Toast:FireAllClients("THE ABYSS OPENS BELOW - KEEP GOING TO SET A FLOOR")
 			end
-			local total = PlayerData.addCoins(player, reward)
-			Toast:FireClient(player, "VICTORY!  +" .. reward .. " coins  (you have " .. total .. ")")
+		else
+			-- a boss deep in the abyss
+			payAbyssFloor()
+			Toast:FireAllClients("BOSS SLAIN - ABYSS " .. floorOf(room) .. " CLEARED")
+			giveUpgrades()
 		end
-		PlayerData.saveAll()
+	elseif isAbyssRoom(room) then
+		payAbyssFloor()
+		Toast:FireAllClients("ABYSS " .. floorOf(room) .. " CLEARED")
+		giveUpgrades()
 	else
 		Toast:FireAllClients("ROOM CLEARED")
 		giveUpgrades()
@@ -451,6 +562,7 @@ local function joinPlayer(player)	PlayerData.load(player)
 			Fighters.setClass(player, def)
 		end
 	end
+	Leaderboard:FireClient(player, boardTop)
 	State:FireClient(player, stateFor(player))
 end
 
@@ -464,6 +576,7 @@ Players.PlayerRemoving:Connect(function(player)
 	Fighters.remove(player)
 	actionLog[player] = nil
 	upgradeOptions[player] = nil
+	task.delay(2, refreshBoard)
 	upgradePicked[player] = nil
 end)
 
@@ -928,7 +1041,12 @@ RunService.Heartbeat:Connect(function(dt)
 		Enemies.update(dt)
 		timeLeft = timeLeft - dt
 		if timeLeft <= 0 then
-			startLobby()
+			-- Victory leads straight into the abyss; only a defeat ends the run.
+			if phase == "Victory" and Config.Endless.enabled then
+				startRoom()
+			else
+				startLobby()
+			end
 		end
 	end
 
@@ -940,3 +1058,12 @@ RunService.Heartbeat:Connect(function(dt)
 end)
 
 startLobby()
+
+-- the board is read from the DataStore a few times a minute, and once at boot
+task.spawn(function()
+	refreshBoard()
+	while true do
+		task.wait(60)
+		refreshBoard()
+	end
+end)

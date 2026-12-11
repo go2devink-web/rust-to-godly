@@ -999,7 +999,7 @@ function Enemies.spawn(kind, position, room)
 		hp = hp,
 		maxHp = hp,
 		speed = def.speed,
-		damage = def.damage,
+		damage = def.damage * Config.enemyDamageScale(room or 1),
 		reward = def.reward,
 		reach = def.reach or 4.5,
 		ranged = def.ranged or false,

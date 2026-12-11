@@ -58,7 +58,7 @@ use your abilities, and tapping the world also swings.
 
 ## How a run works
 
-- **Lobby** (9s) â†’ **Room 1** â†’ boons â†’ **Room 2** â†’ â€¦ â†’ **Room 10: boss** â†’ Victory.
+- **Lobby** (9s) â†’ **Room 1** â†’ boons â†’ **Room 2** â†’ â€¦ â†’ **Room 10: boss** â†’ Victory â†’ **the Abyss**.
 - Every enemy you kill drops **monster coins** (goblin 4, skeleton 7, archer 9, knight 14,
   goblin warrior 16, goblin brute 30, boss 200). Press **B** to open the weapon shop and buy
   the next sword: **Silver 30, Diamond 100, Radioactive 200**. Monster coins reset each run.
@@ -84,6 +84,25 @@ use your abilities, and tapping the world also swings.
 - **If you die, the current room restarts.** Enemies respawn, the boss resets, everyone is
   teleported back to the start and healed, and you lose the combo you had built. Your sword,
   boons and monster coins stay with you.
+
+## The Abyss (endless mode)
+
+Beating the boss no longer ends the run. After the victory screen the gate keeps opening:
+
+- **Rooms continue past 10, forever.** The HUD reads `ABYSS 1`, `ABYSS 2`, ... instead of
+  `ROOM 11 / 10`.
+- **Every 5th floor is a boss again**, and enemy damage grows +9% per floor on top of the normal
+  HP curve (`Config.enemyDamageScale`). The enemy count caps at 18, so it stays playable.
+- **Dying in the Abyss ends the run.** No room restart - your floor is your score.
+- Each floor cleared pays **25 monster coins**, and you keep getting boon cards between floors.
+- Your **deepest floor is saved** to your account and posted to a public **top-5 board** shown in
+  the lobby (top right, under the CLASS button).
+
+Knobs, all in `Config.Endless`: `enabled`, `roomsPerBoss`, `coinsPerFloor`.
+
+The board is an **OrderedDataStore**, so it needs the same
+**Game Settings -> Security -> Enable Studio Access to API Services** tick as the coin wallet.
+Without it the game still runs, floors still save to your account, and the board just stays empty.
 
 ## The Class Chest (coins)
 

@@ -920,3 +920,24 @@ feels empty. Plus the difficulty was a bit too hard.
   roughly the old "500 HP vs 28" ratio, so the bar is bigger but it drains at a similar rate.
 - Kept: 1000 base HP, 600 heal, 6 enemies in room 1, -1 stud reach, enemies blocked by pillars.
 - README tuning table updated.
+
+## 2026-12-11 - endless mode: the Abyss, with a deepest-floor board
+
+- Feedback that drove this: "I would play for a while but not come back, you can beat it in two
+  hours". Linear content has a fixed number of hours in it; this adds a score that never ends.
+- Rooms no longer stop at 10. `isBossRoom` puts a boss on room 10 and then every 5th room;
+  `isAbyssRoom` marks anything past the boss. The HUD shows `ABYSS n` instead of `ROOM 11 / 10`.
+- Clearing the boss gives the old victory screen and coins, then the heartbeat sends the next
+  phase to `startRoom()` instead of the lobby, so the run rolls straight on.
+- Death in the abyss ends the run (phase Defeat) instead of restarting the room - that is what
+  makes the floor a score. Room-10 deaths still restart as before.
+- Scaling: enemy HP keeps following `enemyHPGrowth`; damage now gets
+  `Config.enemyDamageScale = 1 + 0.09 * floor` because each enemy's damage is a flat number and
+  would otherwise never grow. 25 coins per floor cleared, boons keep coming.
+- Board: OrderedDataStore `RustToGodlyAbyss_v1`, key `Name:UserId` (the store has no display
+  names), value = deepest floor. Written only on a personal best, so a shallow run cannot
+  overwrite a deep one. Top 10 read every 60s and sent to clients; HUD shows the top 5 in the
+  lobby and on the defeat screen.
+- `PlayerData.bestFloor` saves the personal best separately, so it survives even when the
+  DataStore is off in Studio.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
