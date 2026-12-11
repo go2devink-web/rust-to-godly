@@ -1120,7 +1120,7 @@ function Fighters.rifle(player, dir)
 		return
 	end
 	local now = os.clock()
-	if now < f.nextSwing or f.reloadEnds then
+	if now < f.nextSwing - 0.02 or f.reloadEnds then
 		return
 	end
 	if (f.ammo or 0) <= 0 then

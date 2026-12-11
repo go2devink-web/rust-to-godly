@@ -636,3 +636,15 @@ oAttackUntil.
 - Getting downed and revived refills the magazine, and switching class also refills it, so you
   never re-enter a fight with a dead gun.
 - Verified: 12/12 files parse, no undefined identifiers, every HUD state field is sent, place rebuilt.
+
+## 2026-12-11 - Soldier is properly full auto
+
+- Holding the mouse already repeated the shot, but the client asked every 0.07s while the rifle
+  only accepts one shot per 0.16s, so roughly half the requests were dropped server side. That
+  made the gun feel like it was stuttering or ignoring the hold.
+- The client now sends at the rifle's real cadence (0.16s) for Soldiers; every request lands.
+  Other classes keep the fast 0.07s tick for melee swings.
+- Server allows a 20ms early arrival on the shot timer, so a slightly late network tick still
+  fires instead of being discarded, which evens out the rhythm.
+- Reload still blocks firing for its full duration, and emptying the mag while holding starts
+  the reload automatically.

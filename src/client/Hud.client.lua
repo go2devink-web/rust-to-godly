@@ -1385,7 +1385,10 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 
 	local now = os.clock()
-	if holdFire and not cardsVisible and not shopOpen and now - lastFire > 0.07 then
+	-- the rifle is rate limited to 0.16s server side, so match that instead of spamming
+	-- requests that get thrown away; every other class swings on the faster 0.07s tick
+	local fireInterval = (currentClass == "Soldier") and 0.16 or 0.07
+	if holdFire and not cardsVisible and not shopOpen and now - lastFire > fireInterval then
 		lastFire = now
 		Action:FireServer("swing", aimDir())
 	end
