@@ -261,45 +261,54 @@ local function underworldMix(roomNumber, roll)
 		return "Skeleton"
 	end
 	if roomNumber == 2 then
-		if roll < 0.35 then
+		if roll < 0.3 then
 			return "HellHound"
 		end
-		if roll < 0.6 then
+		if roll < 0.52 then
 			return "SoulWisp"
 		end
-		if roll < 0.8 then
+		if roll < 0.62 then
+			return "GraveChanter"
+		end
+		if roll < 0.78 then
 			return "Skeleton"
 		end
 		return "BoneLegionnaire"
 	end
 	if roomNumber == 3 then
-		if roll < 0.25 then
+		if roll < 0.22 then
 			return "HellHound"
 		end
-		if roll < 0.45 then
+		if roll < 0.4 then
 			return "SoulWisp"
 		end
-		if roll < 0.7 then
+		if roll < 0.52 then
+			return "GraveChanter"
+		end
+		if roll < 0.68 then
 			return "BoneLegionnaire"
 		end
-		if roll < 0.85 then
+		if roll < 0.82 then
 			return "Reaper"
 		end
 		return "Skeleton"
 	end
-	if roll < 0.18 then
+	if roll < 0.15 then
 		return "Reaper"
 	end
-	if roll < 0.38 then
+	if roll < 0.33 then
 		return "BoneLegionnaire"
 	end
-	if roll < 0.58 then
+	if roll < 0.5 then
 		return "SoulWisp"
 	end
-	if roll < 0.76 then
+	if roll < 0.62 then
+		return "GraveChanter"
+	end
+	if roll < 0.74 then
 		return "HellHound"
 	end
-	if roll < 0.9 then
+	if roll < 0.88 then
 		return "Skeleton"
 	end
 	return "Reaper"

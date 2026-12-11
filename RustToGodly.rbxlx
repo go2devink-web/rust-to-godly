@@ -468,45 +468,54 @@ local function underworldMix(roomNumber, roll)
 		return "Skeleton"
 	end
 	if roomNumber == 2 then
-		if roll < 0.35 then
+		if roll < 0.3 then
 			return "HellHound"
 		end
-		if roll < 0.6 then
+		if roll < 0.52 then
 			return "SoulWisp"
 		end
-		if roll < 0.8 then
+		if roll < 0.62 then
+			return "GraveChanter"
+		end
+		if roll < 0.78 then
 			return "Skeleton"
 		end
 		return "BoneLegionnaire"
 	end
 	if roomNumber == 3 then
-		if roll < 0.25 then
+		if roll < 0.22 then
 			return "HellHound"
 		end
-		if roll < 0.45 then
+		if roll < 0.4 then
 			return "SoulWisp"
 		end
-		if roll < 0.7 then
+		if roll < 0.52 then
+			return "GraveChanter"
+		end
+		if roll < 0.68 then
 			return "BoneLegionnaire"
 		end
-		if roll < 0.85 then
+		if roll < 0.82 then
 			return "Reaper"
 		end
 		return "Skeleton"
 	end
-	if roll < 0.18 then
+	if roll < 0.15 then
 		return "Reaper"
 	end
-	if roll < 0.38 then
+	if roll < 0.33 then
 		return "BoneLegionnaire"
 	end
-	if roll < 0.58 then
+	if roll < 0.5 then
 		return "SoulWisp"
 	end
-	if roll < 0.76 then
+	if roll < 0.62 then
+		return "GraveChanter"
+	end
+	if roll < 0.74 then
 		return "HellHound"
 	end
-	if roll < 0.9 then
+	if roll < 0.88 then
 		return "Skeleton"
 	end
 	return "Reaper"
@@ -4635,6 +4644,60 @@ local KINDS = {
 			attach(body.handR, "HandGlowR", Vector3.new(0.6, 0.6, 0.6), Vector3.new(0, -0.1, 0), SOUL, Enum.Material.Neon)
 		end,
 	},
+	GraveChanter = {
+		hp = 170,
+		speed = 6.2,
+		damage = 18,
+		reward = 22,
+		reach = 5,
+		scale = 1.05,
+		skin = BONE,
+		torsoColor = BONE,
+		legColor = BONE_DARK,
+		material = Enum.Material.Slate,
+		barHeight = 4.6,
+		support = true,
+		healRange = 32,
+		healCooldown = 2.6,
+		healShare = 0.2, -- fraction of the target's max HP restored per cast
+		dress = function(body)
+			local attach = body.attach
+			local ROBE = Color3.fromRGB(226, 224, 216)
+			local GOLD = Color3.fromRGB(232, 196, 100)
+			local SOUL = Color3.fromRGB(130, 255, 180)
+			-- bones under the vestments
+			for i = 1, 4 do
+				attach(body.upperTorso, "Rib", Vector3.new(2.0, 0.16, 0.18), Vector3.new(0, 0.7 - (i - 1) * 0.34, -0.56), BONE_DARK)
+			end
+			-- long white vestment with a gold band and a stole
+			attach(body.upperTorso, "Vestment", Vector3.new(2.2, 2.5, 1.25), Vector3.new(0, -0.35, 0), ROBE, Enum.Material.Fabric)
+			attach(body.upperTorso, "VestmentBand", Vector3.new(2.26, 0.22, 1.31), Vector3.new(0, -0.55, 0), GOLD, Enum.Material.Fabric)
+			attach(body.upperTorso, "StoleL", Vector3.new(0.26, 2.2, 0.16), Vector3.new(-0.45, 0.1, -0.66), Color3.fromRGB(140, 60, 70), Enum.Material.Fabric)
+			attach(body.upperTorso, "StoleR", Vector3.new(0.26, 2.2, 0.16), Vector3.new(0.45, 0.1, -0.66), Color3.fromRGB(140, 60, 70), Enum.Material.Fabric)
+			attach(body.upperTorso, "Pectoral", Vector3.new(0.5, 0.5, 0.2), Vector3.new(0, 0.55, -0.68), GOLD, Enum.Material.Metal)
+			attach(body.upperTorso, "PectoralGem", Vector3.new(0.26, 0.26, 0.14), Vector3.new(0, 0.55, -0.8), SOUL, Enum.Material.Neon)
+			attach(body.lowerTorso, "Skirt", Vector3.new(1.9, 2.1, 1.3), Vector3.new(0, -1.05, 0), ROBE, Enum.Material.Fabric)
+			attach(body.lowerTorso, "SkirtHem", Vector3.new(1.96, 0.2, 1.36), Vector3.new(0, -2.05, 0), GOLD, Enum.Material.Fabric)
+			-- mitre: a tall split hat, the classic priest silhouette
+			attach(body.head, "MitreBase", Vector3.new(1.5, 0.35, 1.5), Vector3.new(0, 0.82, 0), GOLD, Enum.Material.Fabric)
+			attach(body.head, "Mitre", Vector3.new(1.25, 1.5, 1.25), Vector3.new(0, 1.65, 0), ROBE, Enum.Material.Fabric)
+			attach(body.head, "MitreFinial", Vector3.new(0.28, 0.4, 0.28), Vector3.new(0, 2.55, 0), GOLD, Enum.Material.Metal)
+			attach(body.head, "MitreCross", Vector3.new(0.7, 0.16, 0.16), Vector3.new(0, 2.1, -0.64), GOLD, Enum.Material.Metal)
+			attach(body.head, "MitreCrossV", Vector3.new(0.16, 0.6, 0.16), Vector3.new(0, 2.1, -0.64), GOLD, Enum.Material.Metal)
+			attach(body.head, "Jaw", Vector3.new(0.95, 0.32, 0.7), Vector3.new(0, -0.62, -0.4), BONE, Enum.Material.Slate)
+			attach(body.head, "EyeL", Vector3.new(0.26, 0.22, 0.12), Vector3.new(-0.3, 0.1, -0.78), SOUL, Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.26, 0.22, 0.12), Vector3.new(0.3, 0.1, -0.78), SOUL, Enum.Material.Neon)
+			-- staff with a soul orb
+			local haft = attach(body.handR, "StaffHaft", Vector3.new(0.24, 5.6, 0.24), Vector3.new(0, -1.2, -0.2), Color3.fromRGB(96, 74, 52), Enum.Material.Wood)
+			local orb = attach(haft, "StaffOrb", Vector3.new(0.9, 0.9, 0.9), Vector3.new(0, 3.0, 0), SOUL, Enum.Material.Neon)
+			orb.Shape = Enum.PartType.Ball
+			attach(haft, "OrbRingA", Vector3.new(1.35, 0.14, 1.35), Vector3.new(0, 3.0, 0), GOLD, Enum.Material.Metal)
+			attach(haft, "OrbRingB", Vector3.new(1.35, 0.14, 1.35), Vector3.new(0, 3.0, 0), GOLD, Enum.Material.Metal, 0, math.rad(90), 0)
+			attach(haft, "StaffSpike", Vector3.new(0.2, 0.9, 0.2), Vector3.new(0, -4.0, 0), GOLD, Enum.Material.Metal)
+			-- chains from the free hand
+			attach(body.handL, "Chain", Vector3.new(0.16, 1.1, 0.16), Vector3.new(0, -0.7, 0), Color3.fromRGB(140, 146, 158), Enum.Material.Metal)
+		end,
+	},
 	BoneLegionnaire = {
 		hp = 200,
 		speed = 7,
@@ -5071,6 +5134,11 @@ function Enemies.spawn(kind, position, room)
 		isBoss = def.boss or false,
 		blind = def.blind or false,
 		beast = def.beast or false,
+		support = def.support or false,
+		healRange = def.healRange,
+		healCooldown = def.healCooldown,
+		healShare = def.healShare,
+		nextHeal = 0,
 		fireball = def.fireball,
 		nextFireball = 0,
 		hearing = def.hearing or 70,
@@ -5253,6 +5321,48 @@ local function spawnFireball(enemy, target, spec)
 	}
 end
 
+-- Green flash, beam and a real heal. Used by support enemies on their allies.
+local function healAlly(source, target, amount)
+	if not target.alive or not target.part then
+		return
+	end
+	target.hp = math.min(target.maxHp, target.hp + amount)
+	if target.fill then
+		target.fill.Size = UDim2.fromScale(math.clamp(target.hp / target.maxHp, 0, 1), 1)
+	end
+
+	local healed = Color3.fromRGB(140, 255, 180)
+	target.setTint(healed)
+	task.delay(0.4, function()
+		if target.alive then
+			target.restoreTint()
+		end
+	end)
+
+	local a = source.part.Position + Vector3.new(0, 2.4, 0)
+	local b = target.part.Position + Vector3.new(0, 2.4, 0)
+	local span = (b - a).Magnitude
+	if span > 0.2 then
+		local beam = effectPart({
+			Name = "HealBeam",
+			Size = Vector3.new(0.3, 0.3, span),
+			CFrame = CFrame.lookAt(a + (b - a) * 0.5, b),
+			Color = healed,
+			Material = Enum.Material.Neon,
+			Transparency = 0.15,
+		})
+		TweenService:Create(beam, TweenInfo.new(0.45), { Transparency = 1 }):Play()
+		task.delay(0.6, function()
+			if beam.Parent then
+				beam:Destroy()
+			end
+		end)
+	end
+end
+
+-- Support caster: heals the most hurt ally in range, and keeps its distance from
+-- players instead of fighting. Kill it first or the room never empties.
+
 local function spawnShockwave(enemy)
 	local origin = enemy.part.Position
 	shockwaves[#shockwaves + 1] = {
@@ -5382,6 +5492,52 @@ local function advance(pos, dir, distance)
 		return pos
 	end
 	return stepped
+end
+
+local function updateSupport(enemy, dt, target)
+	local now = os.clock()
+	local pos = enemy.part.Position
+	enemy.isMoving = false
+
+	if now > (enemy.nextHeal or 0) then
+		enemy.nextHeal = now + (enemy.healCooldown or 2.6)
+		local best = nil
+		local bestFrac = 0.85
+		for _, other in ipairs(list) do
+			if other ~= enemy and other.alive and other.part and other.part.Parent then
+				if flatDistance(other.part.Position, pos) <= (enemy.healRange or 32) then
+					local frac = other.hp / math.max(other.maxHp, 1)
+					if frac < bestFrac then
+						best = other
+						bestFrac = frac
+					end
+				end
+			end
+		end
+		if best then
+			enemy.attackAnim = 0.4
+			healAlly(enemy, best, best.maxHp * (enemy.healShare or 0.2))
+		end
+	end
+
+	if not target then
+		return
+	end
+	local flat = Vector3.new(target.hrp.Position.X - pos.X, 0, target.hrp.Position.Z - pos.Z)
+	local dist = flat.Magnitude
+	local dir = dist > 0.1 and flat.Unit or Vector3.new(0, 0, 1)
+	if dist < 20 then
+		-- too close: back away
+		enemy.isMoving = true
+		local back = advance(pos, -dir, enemy.speed * dt)
+		enemy.part.CFrame = faceAt(enemy, back, dir, dt)
+	elseif dist > 34 then
+		enemy.isMoving = true
+		local ahead = advance(pos, dir, enemy.speed * dt)
+		enemy.part.CFrame = faceAt(enemy, ahead, dir, dt)
+	else
+		enemy.part.CFrame = faceAt(enemy, pos, dir, dt)
+	end
 end
 
 local function updateWarden(enemy, dt)
@@ -5692,6 +5848,8 @@ function Enemies.update(dt)
 				else
 					updateBoss(enemy, dt, target)
 				end
+			elseif enemy.support and not (enemy.frozenUntil and enemy.frozenUntil > now) then
+				updateSupport(enemy, dt, target)
 			elseif target and not (enemy.frozenUntil and enemy.frozenUntil > now) then
 				local pos = enemy.part.Position
 				local goal = target.hrp.Position

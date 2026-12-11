@@ -1115,3 +1115,18 @@ feels empty. Plus the difficulty was a bit too hard.
   result was checked before shipping.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt (386 KB), hound preview
   rendered (53 parts).
+
+## 2026-12-11 - Grave Chanter: a skeleton priest that heals the room
+
+- New support enemy `GraveChanter`: skeleton in white vestments, gold mitre with a cross, red
+  stoles, a gold pectoral with a soul gem, and a staff with a glowing orb.
+- It does not fight. `updateSupport` backs it away to keep 20-34 studs away from the player, and
+  every 2.6s it heals the most hurt ally within 32 studs for 20% of that ally's max HP.
+- Healing is visible: `healAlly` tops up the ally, flashes it green, and draws a neon beam from
+  the staff to the target that fades out. Fires `attackAnim` so the staff swings.
+- Wired with a `support` flag in `Enemies.update`, checked before the normal chase branch so it
+  never falls into the melee path. `updateSupport` had to move below `advance`/`faceAt` -
+  check-globals caught the nil call before it shipped.
+- Mixed into the Underworld rooms 2+ at 10-14% so it appears often enough to matter but never
+  floods a room.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt, preview rendered.

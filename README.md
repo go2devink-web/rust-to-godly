@@ -56,9 +56,21 @@ wraiths, ice golems, frozen knights and skeletons, ending with the **Ice Warden*
 obsidian teeth growing out of the walls with glowing cracks, rib cages and skulls half sunk in the
 stone, chains hanging from the battlements, glowing fissures running out from the dais, and wisps
 that drift through the hall. Its cast is **Hell Hounds** (three-headed dogs - see below),
-**Soul Wisps** (hooded casters throwing green bolts), **Bone Legionnaires** (bone soldiers with a
-shield wall and a blade) and **Reapers** (slow, heavy, dragging a scythe), ending with the
+**Soul Wisps** (hooded casters throwing green bolts), **Grave Chanters** (skeleton priests in white
+vestments who heal the room - kill them first, see below), **Bone Legionnaires** (bone soldiers with
+a shield wall and a blade) and **Reapers** (slow, heavy, dragging a scythe), ending with the
 **Bone Lord** - the old Crypt boss, now in the place he belongs.
+
+### The Grave Chanter
+
+A skeleton priest: mitre, white vestment with a gold band, red stoles, a gold pectoral with a green
+gem, and a staff topped with a glowing soul orb.
+
+- **It does not fight you.** It backs away to keep 20-34 studs between you and it.
+- Every **2.6 seconds** it heals the most hurt enemy within **32 studs** for **20% of that enemy's
+  max HP**, with a green beam and a flash so you can see where the healing came from.
+- That makes it a priority target: leave it alive and the room refills faster than you empty it.
+  Its own 170 HP is low for this dungeon on purpose - it's meant to die once you notice it.
 
 ### The Hell Hound
 
