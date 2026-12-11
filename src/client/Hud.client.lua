@@ -880,6 +880,16 @@ local DUNGEON_ICONS = {
 		roof = Color3.fromRGB(66, 92, 128),
 		accent = Color3.fromRGB(150, 225, 255),
 	},
+	underworld = {
+		ground = Color3.fromRGB(20, 16, 26),
+		court = Color3.fromRGB(70, 190, 130), -- soulfire in the courtyard
+		stone = Color3.fromRGB(78, 66, 92),
+		stoneDark = Color3.fromRGB(36, 30, 46),
+		stoneLight = Color3.fromRGB(112, 96, 128),
+		tower = Color3.fromRGB(96, 82, 114),
+		roof = Color3.fromRGB(126, 44, 96),
+		accent = Color3.fromRGB(140, 255, 190),
+	},
 }
 local DEFAULT_ICON = DUNGEON_ICONS.keep
 

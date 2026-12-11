@@ -41,16 +41,27 @@ That is the whole game. Nothing to install, no plugins, no assets to upload.
 | Reload (Soldier) | `T` - or just empty the magazine |
 | Secret code | `;` opens a box, type the code, Enter |
 
-Dungeons unlock in order: beating **The Keep** unlocks the **Frozen Crypt** (saved per player). Locked dungeons show LOCKED and the server rejects the request until you clear the one before it.
+Dungeons unlock in order: beating **The Keep** unlocks the **Frozen Crypt**, and beating the Crypt
+unlocks **The Underworld** (saved per player). Locked dungeons show LOCKED and the server rejects the
+request until you clear the one before it.
 
-**The two dungeons are now genuinely different.** The Keep is warm stone with green courtyard and
-the Castle Ogre. The Frozen Crypt is a night-time ice hall: blue marble walls, an ice floor,
+**The three dungeons are genuinely different places.** The Keep is warm stone with a green courtyard
+and the Castle Ogre. The Frozen Crypt is a night-time ice hall: blue marble walls, an ice floor,
 icicles hanging off the battlements, glowing ice shards, snow drifts, ice spires rising out of
 the corner towers, buttresses down the walls, old bones of adventurers who did not make it, and
 a **frozen well with a floating crystal** where the Keep has its brazier. Its roster is frost
-wraiths, ice golems, frozen knights and skeletons, ending with the **Ice Warden**. Picking a
-dungeon in the MAP panel rebuilds the arena and lights on the spot (lobby only), so the change is
-instant.
+wraiths, ice golems, frozen knights and skeletons, ending with the **Ice Warden**.
+
+**The Underworld** is purple-black basalt lit by soulfire: green pools of souls set into the floor,
+obsidian teeth growing out of the walls with glowing cracks, rib cages and skulls half sunk in the
+stone, chains hanging from the battlements, glowing fissures running out from the dais, and wisps
+that drift through the hall. Its cast is **Hell Hounds** (fast, harrying), **Soul Wisps** (hooded
+casters throwing green bolts), **Bone Legionnaires** (bone soldiers with a shield wall and a blade)
+and **Reapers** (slow, heavy, dragging a scythe), ending with the **Bone Lord** - the old Crypt boss,
+now in the place he belongs.
+
+Picking a dungeon in the MAP panel rebuilds the arena and lights on the spot (lobby only), so the
+change is instant.
 
 The **MAP** panel shows one dungeon at a time as a small birds-eye castle. The `<` and `>` arrows walk the chain - left is an easier dungeon, right is a harder one - and the button under it enters the one you are looking at. The Frozen Crypt already has its own ice-blue icon, so when its rooms exist it will slot straight in.
 
@@ -119,6 +130,7 @@ lobby panel). There is no menu - it always shows your highest.
 | DELVER | reach Abyss 3 |
 | KEEP BREAKER | clear The Keep |
 | CRYPT BREAKER | clear the Frozen Crypt |
+| DEATHLESS | clear The Underworld |
 | ABYSS WALKER | reach Abyss 8 |
 | UNBROKEN | reach Abyss 15 |
 | RUST TO GODLY | reach Abyss 25 |

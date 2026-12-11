@@ -567,6 +567,8 @@ const groups = [
   ["IceGolem", "FrostWraith"],
   ["FrostKnight", "FrostArcher"],
   ["FrostStalker", "IceWarden"],
+  ["HellHound", "SoulWisp"],
+  ["BoneLegionnaire", "Reaper"],
 ];
 const VIEW_FRONT = vec(0.62, 0.3, -0.78);
 const VIEW_SIDE = vec(-0.95, 0.2, -0.3);

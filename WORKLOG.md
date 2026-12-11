@@ -1064,3 +1064,23 @@ feels empty. Plus the difficulty was a bit too hard.
 - Handled in `hookLobbySecrets` via `MouseClick`, same keyHolders logic as before. Works for
   touch taps too.
 - Verified: 12/12 files parse, place rebuilt.
+
+## 2026-12-11 - third dungeon: The Underworld
+
+- Chain is now Keep -> Crypt -> Underworld (`requires = "crypt"`). New theme block with its own
+  colours, fog, atmosphere and `half = 96`.
+- `buildUnderworldDecor` (gated on `theme.underworld`): eight soul pools set into the floor with
+  obsidian rims and point lights, sixteen obsidian teeth with glowing cracks, nine bone piles
+  (ribs + skull + green eye sockets), ten hanging chains, ten glowing floor fissures radiating from
+  the dais, and twelve drifting wisps. Everything animated pulses through the new `souls` list in
+  `World.update` (light breathing, pool transparency, wisp bob).
+- Only every third wisp carries a light, to keep the point-light count sane (~12 in the room).
+- New cast: Hell Hound, Soul Wisp (ranged), Bone Legionnaire (shield + blade), Reaper (scythe).
+  First pass was too dark to read against a dark hall, so all four were re-lit: lighter bodies,
+  bigger neon features, red harness on the hound, trims on the robes, a soul-green edge on the
+  scythe. Rendered and inspected with preview-enemies.js between passes.
+- Boss: the **Bone Lord**, reused - it was orphaned when the Crypt got the Ice Warden. Its cyan
+  gems/runes were retinted soulfire green so it matches the hall.
+- HUD: new `underworld` map palette (dark violet stone, soulfire courtyard, crimson roof).
+- Title: **DEATHLESS** for clearing it, rank 4; the floor ladder shifted up to make room.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt, enemy previews rendered.

@@ -24,6 +24,7 @@ local WALL_MATERIAL = Enum.Material.Brick
 local HALF = 90
 
 local torches = {}
+local souls = {}
 local gateLights = {}
 local arena = nil
 local bossMode = false
@@ -661,6 +662,165 @@ function World.openLobbyGate()
 end
 
 
+-- The Underworld's own furniture: pools of souls set into the floor, obsidian
+-- teeth growing out of the walls, old bones, hanging chains, glowing cracks and
+-- wisps that drift. Anything listed in `souls` pulses in World.update.
+local function buildUnderworldDecor(folder)
+	local SOUL = Color3.fromRGB(120, 255, 180)
+	local SOUL_DEEP = Color3.fromRGB(52, 190, 132)
+	local OBSIDIAN = Color3.fromRGB(24, 20, 30)
+	local IRON = Color3.fromRGB(56, 52, 62)
+	local BONE = Color3.fromRGB(226, 222, 204)
+	local rng = Random.new(7788)
+	local half = HALF
+
+	local function put(name, size, cframe, color, material, collide)
+		local p = newPart({
+			Name = name,
+			Size = size,
+			Color = color,
+			Material = material or Enum.Material.Slate,
+			CanCollide = collide ~= false,
+		})
+		p.CFrame = cframe
+		p.Parent = folder
+		return p
+	end
+
+	-- pools of souls, set into the floor along the walls
+	local pools = {
+		{ x = -half + 24, z = -26 },
+		{ x = -half + 24, z = 38 },
+		{ x = half - 24, z = -38 },
+		{ x = half - 24, z = 26 },
+		{ x = -32, z = -half + 22 },
+		{ x = 32, z = -half + 22 },
+		{ x = -38, z = half - 22 },
+		{ x = 38, z = half - 24 },
+	}
+	for _, spot in ipairs(pools) do
+		local radius = rng:NextNumber(5, 7.5)
+		local rim = put("SoulPoolRim", Vector3.new(radius * 2 + 1.6, 0.34, radius * 2 + 1.6),
+			CFrame.new(spot.x, 0.08, spot.z) * CFrame.Angles(0, 0, math.rad(90)), OBSIDIAN, Enum.Material.Basalt, false)
+		rim.Shape = Enum.PartType.Cylinder
+		rim.CanQuery = false
+
+		local pool = put("SoulPool", Vector3.new(radius * 2, 0.12, radius * 2),
+			CFrame.new(spot.x, 0.18, spot.z) * CFrame.Angles(0, 0, math.rad(90)), SOUL, Enum.Material.Neon, false)
+		pool.Shape = Enum.PartType.Cylinder
+		pool.Transparency = 0.28
+		pool.CanQuery = false
+
+		local light = Instance.new("PointLight")
+		light.Color = SOUL
+		light.Range = radius * 3 + 12
+		light.Brightness = 1.8
+		light.Parent = pool
+
+		souls[#souls + 1] = { part = pool, light = light, seed = spot.x + spot.z, base = 0.28 }
+		-- a few stones ringing the pool
+		for i = 1, 5 do
+			local a = (i / 5) * math.pi * 2 + rng:NextNumber(-0.3, 0.3)
+			local s = rng:NextNumber(1, 2.2)
+			put("PoolStone", Vector3.new(s, s * 0.7, s * 1.2),
+				CFrame.new(spot.x + math.cos(a) * (radius + 1.6), s * 0.35, spot.z + math.sin(a) * (radius + 1.6))
+					* CFrame.Angles(rng:NextNumber(-0.2, 0.2), rng:NextNumber(0, 6.2), rng:NextNumber(-0.2, 0.2)),
+				OBSIDIAN, Enum.Material.Basalt, false)
+		end
+	end
+
+	-- obsidian teeth growing out of the floor near the walls
+	for i = 1, 16 do
+		local side = i % 4
+		local along = rng:NextNumber(-half + 16, half - 16)
+		local x, z
+		if side == 0 then
+			x, z = along, -half + 9
+		elseif side == 1 then
+			x, z = along, half - 9
+		elseif side == 2 then
+			x, z = -half + 9, along
+		else
+			x, z = half - 9, along
+		end
+		local height = rng:NextNumber(4, 12)
+		local tilt = CFrame.Angles(rng:NextNumber(-0.22, 0.22), rng:NextNumber(0, 6.2), rng:NextNumber(-0.22, 0.22))
+		local tooth = put("ObsidianTooth", Vector3.new(rng:NextNumber(1.8, 3.4), height, rng:NextNumber(1.8, 3.4)),
+			CFrame.new(x, height / 2, z) * tilt, OBSIDIAN, Enum.Material.Basalt)
+		local crack = put("ObsidianCrack", Vector3.new(0.34, height * 0.55, 0.34),
+			tooth.CFrame * CFrame.new(0, 0.1, -1.1), SOUL_DEEP, Enum.Material.Neon, false)
+		crack.CanQuery = false
+	end
+
+	-- old bones: a few rib cages and skulls, half sunk into the floor
+	for i = 1, 9 do
+		local a = (i / 9) * math.pi * 2 + rng:NextNumber(-0.2, 0.2)
+		local distance = rng:NextNumber(half * 0.55, half - 14)
+		local bx = math.cos(a) * distance
+		local bz = math.sin(a) * distance
+		for rib = 1, 4 do
+			put("Rib", Vector3.new(2.4 - rib * 0.25, 0.16, 0.16),
+				CFrame.new(bx, 0.35 + rib * 0.06, bz) * CFrame.Angles(0, rng:NextNumber(0, 3), math.rad(-8 + rib * 4)),
+				BONE, Enum.Material.Slate, false)
+		end
+		local skull = put("Skull", Vector3.new(1.1, 1.0, 1.3), CFrame.new(bx + 0.6, 0.5, bz - 0.7) * CFrame.Angles(0, rng:NextNumber(0, 6), rng:NextNumber(-0.2, 0.2)), BONE, Enum.Material.Slate, false)
+		put("SkullJaw", Vector3.new(0.9, 0.28, 1.0), skull.CFrame * CFrame.new(0, -0.5, 0.1), BONE, Enum.Material.Slate, false)
+		for _, eye in ipairs({ -1, 1 }) do
+			put("SkullEye", Vector3.new(0.24, 0.2, 0.12), skull.CFrame * CFrame.new(0.28 * eye, 0.1, -0.66), SOUL, Enum.Material.Neon, false)
+		end
+	end
+
+	-- chains hanging off the side walls
+	for i = 1, 10 do
+		local side = (i % 2 == 0) and -1 or 1
+		local along = -half + 12 + (i - 1) * ((half * 2 - 24) / 9)
+		local drop = rng:NextNumber(6, 14)
+		local x = side * (half - 4)
+		local z = along
+		local chain = put("Chain", Vector3.new(0.3, drop, 0.3),
+			CFrame.new(x, 20 - drop / 2, z), IRON, Enum.Material.Metal, false)
+		chain.CanQuery = false
+		for link = 1, math.floor(drop / 2) do
+			put("ChainLink", Vector3.new(0.55, 0.24, 0.55),
+				CFrame.new(x, 20 - link * 2, z), IRON, Enum.Material.Metal, false).CanQuery = false
+		end
+		local hook = put("ChainHook", Vector3.new(0.9, 1.2, 0.9),
+			CFrame.new(x, 20 - drop, z), IRON, Enum.Material.Metal, false)
+		hook.CanQuery = false
+	end
+
+	-- glowing cracks running out from the dais, plus a few in the floor panels
+	for i = 1, 10 do
+		local a = (i / 10) * math.pi * 2
+		local length = rng:NextNumber(half * 0.4, half * 0.8)
+		local width = rng:NextNumber(0.22, 0.4)
+		put("FloorCrack", Vector3.new(width, 0.06, length),
+			CFrame.new(math.cos(a) * (length / 2 + 24), 0.07, math.sin(a) * (length / 2 + 24))
+				* CFrame.Angles(0, -a + math.pi / 2, 0), SOUL_DEEP, Enum.Material.Neon, false).CanQuery = false
+	end
+
+	-- drifting wisps
+	for i = 1, 12 do
+		local a = (i / 12) * math.pi * 2
+		local distance = rng:NextNumber(30, half - 18)
+		local wisp = put("SoulWisp", Vector3.new(1.1, 1.1, 1.1),
+			CFrame.new(math.cos(a) * distance, rng:NextNumber(4, 12), math.sin(a) * distance), SOUL, Enum.Material.Neon, false)
+		wisp.Shape = Enum.PartType.Ball
+		wisp.Transparency = 0.35
+		wisp.CanQuery = false
+		if i % 3 == 1 then
+			local light = Instance.new("PointLight")
+			light.Color = SOUL
+			light.Range = 18
+			light.Brightness = 0.9
+			light.Parent = wisp
+			souls[#souls + 1] = { part = wisp, light = light, seed = i * 7, bob = wisp.CFrame }
+		else
+			souls[#souls + 1] = { part = wisp, seed = i * 7, bob = wisp.CFrame }
+		end
+	end
+end
+
 -- The Frozen Crypt's own furniture: icicles off the battlements, ice shards along the
 -- ground, drifts against the walls and frost crystals on the pillars.
 local function buildIceDecor(folder)
@@ -984,6 +1144,7 @@ function World.build(dungeonId)
 		arena:Destroy()
 	end
 	torches = {}
+	souls = {}
 	gateLights = {}
 
 	arena = Instance.new("Folder")
@@ -1001,6 +1162,9 @@ function World.build(dungeonId)
 	if theme.ice then
 		buildIceDecor(arena)
 		buildCryptBones(arena)
+	end
+	if theme.underworld then
+		buildUnderworldDecor(arena)
 	end
 	buildProps(arena)
 
@@ -1046,6 +1210,20 @@ function World.update(dt)
 			torch.light.Brightness = 2.2 + flicker * 0.6
 		end
 	end
+	for _, soul in ipairs(souls) do
+		if soul.part and soul.part.Parent then
+			local pulse = 0.5 + 0.5 * math.noise(t * 1.6, soul.seed)
+			if soul.light then
+				soul.light.Brightness = 1.1 + pulse * 1.7
+			end
+			if soul.bob then
+				soul.part.CFrame = soul.bob + Vector3.new(0, math.sin(t * 1.1 + soul.seed) * 0.9, 0)
+			elseif soul.base then
+				soul.part.Transparency = soul.base + pulse * 0.14
+			end
+		end
+	end
+
 	if bossMode then
 		local pulse = 0.5 + 0.5 * math.sin(t * 3)
 		for _, gate in ipairs(gateLights) do

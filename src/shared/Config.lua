@@ -86,6 +86,47 @@ Config.Dungeons = {
 			tint = Color3.fromRGB(226, 238, 255),
 		},
 	},
+	{
+		id = "underworld",
+		name = "The Underworld",
+		desc = "Ten dead rooms, ending with the Bone Lord.",
+		requires = "crypt",
+		bossKind = "BoneLord",
+		bossName = "THE BONE LORD",
+		bossToast = "THE BONE LORD RISES FROM THE DEEP",
+		bossGuardToast = "THE DEAD ANSWER THEIR KING",
+		victoryToast = "THE UNDERWORLD IS SILENT - VICTORY!",
+		theme = {
+			underworld = true,
+			half = 96,			stone = Color3.fromRGB(58, 50, 64),
+			stoneDark = Color3.fromRGB(30, 26, 36),
+			stoneLight = Color3.fromRGB(96, 86, 108),
+			fire = Color3.fromRGB(110, 255, 170),
+			accent = Color3.fromRGB(150, 255, 200),
+			floor = Color3.fromRGB(42, 36, 46),
+			seam = Color3.fromRGB(22, 18, 26),
+			roof = Color3.fromRGB(90, 40, 96),
+			gateGlow = Color3.fromRGB(255, 80, 110),
+			spawnPad = Color3.fromRGB(150, 230, 180),
+			floorMaterial = Enum.Material.Basalt,
+			wallMaterial = Enum.Material.Slate,
+			ambient = Color3.fromRGB(46, 38, 56),
+			outdoorAmbient = Color3.fromRGB(56, 46, 68),
+			brightness = 1,
+			clockTime = 0.4,
+			fogColor = Color3.fromRGB(32, 24, 40),
+			bossFog = Color3.fromRGB(60, 20, 40),
+			bossAmbient = Color3.fromRGB(70, 40, 70),
+			fogStart = 130,
+			fogEnd = 430,
+			atmosphereDensity = 0.5,
+			atmosphereColor = Color3.fromRGB(200, 190, 220),
+			atmosphereDecay = Color3.fromRGB(60, 44, 70),
+			haze = 1.9,
+			bloom = 1,
+			tint = Color3.fromRGB(232, 226, 255),
+		},
+	},
 }
 Config.DefaultDungeon = "keep"
 
@@ -212,9 +253,62 @@ local function cryptMix(roomNumber, roll)
 	return "FrostStalker"
 end
 
+local function underworldMix(roomNumber, roll)
+	if roomNumber <= 1 then
+		if roll < 0.5 then
+			return "HellHound"
+		end
+		return "Skeleton"
+	end
+	if roomNumber == 2 then
+		if roll < 0.35 then
+			return "HellHound"
+		end
+		if roll < 0.6 then
+			return "SoulWisp"
+		end
+		if roll < 0.8 then
+			return "Skeleton"
+		end
+		return "BoneLegionnaire"
+	end
+	if roomNumber == 3 then
+		if roll < 0.25 then
+			return "HellHound"
+		end
+		if roll < 0.45 then
+			return "SoulWisp"
+		end
+		if roll < 0.7 then
+			return "BoneLegionnaire"
+		end
+		if roll < 0.85 then
+			return "Reaper"
+		end
+		return "Skeleton"
+	end
+	if roll < 0.18 then
+		return "Reaper"
+	end
+	if roll < 0.38 then
+		return "BoneLegionnaire"
+	end
+	if roll < 0.58 then
+		return "SoulWisp"
+	end
+	if roll < 0.76 then
+		return "HellHound"
+	end
+	if roll < 0.9 then
+		return "Skeleton"
+	end
+	return "Reaper"
+end
+
 Config.DungeonMix = {
 	keep = keepMix,
 	crypt = cryptMix,
+	underworld = underworldMix,
 }
 
 -- Returns the enemy kind a dungeon sends for a given room and roll.
@@ -253,15 +347,16 @@ Config.Titles = {
 	{ id = "delver", name = "DELVER", rank = 1, floor = 3, color = Color3.fromRGB(150, 220, 255) },
 	{ id = "keep", name = "KEEP BREAKER", rank = 2, clear = "keep", color = Color3.fromRGB(235, 190, 110) },
 	{ id = "crypt", name = "CRYPT BREAKER", rank = 3, clear = "crypt", color = Color3.fromRGB(160, 220, 255) },
-	{ id = "walker", name = "ABYSS WALKER", rank = 4, floor = 8, color = Color3.fromRGB(190, 150, 255) },
-	{ id = "unbroken", name = "UNBROKEN", rank = 5, floor = 15, color = Color3.fromRGB(255, 140, 90) },
-	{ id = "godly", name = "RUST TO GODLY", rank = 6, floor = 25, color = Color3.fromRGB(255, 215, 90) },
+	{ id = "deathless", name = "DEATHLESS", rank = 4, clear = "underworld", color = Color3.fromRGB(150, 255, 200) },
+	{ id = "walker", name = "ABYSS WALKER", rank = 5, floor = 8, color = Color3.fromRGB(190, 150, 255) },
+	{ id = "unbroken", name = "UNBROKEN", rank = 6, floor = 15, color = Color3.fromRGB(255, 140, 90) },
+	{ id = "godly", name = "RUST TO GODLY", rank = 7, floor = 25, color = Color3.fromRGB(255, 215, 90) },
 	-- grind titles: 100 clears of a dungeon. Harder than most of the floor ladder,
 	-- so they sit at the top of it.
-	{ id = "odyssey", name = "THE ODYSSEY", rank = 7, clears = { id = "keep", times = 100 }, color = Color3.fromRGB(255, 200, 120) },
-	{ id = "frostgiant", name = "FROST GIANT", rank = 8, clears = { id = "crypt", times = 100 }, color = Color3.fromRGB(150, 230, 255) },
+	{ id = "odyssey", name = "THE ODYSSEY", rank = 8, clears = { id = "keep", times = 100 }, color = Color3.fromRGB(255, 200, 120) },
+	{ id = "frostgiant", name = "FROST GIANT", rank = 9, clears = { id = "crypt", times = 100 }, color = Color3.fromRGB(150, 230, 255) },
 	-- secret: find the key hidden in the lobby, open the castle gate, escape.
-	{ id = "matrix", name = "THE MATRIX", rank = 9, item = "matrix", color = Color3.fromRGB(130, 255, 160) },
+	{ id = "matrix", name = "THE MATRIX", rank = 10, item = "matrix", color = Color3.fromRGB(130, 255, 160) },
 }
 
 -- The secret behind the lobby notice board: a hidden key and the castle gate.

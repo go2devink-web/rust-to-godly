@@ -293,6 +293,47 @@ Config.Dungeons = {
 			tint = Color3.fromRGB(226, 238, 255),
 		},
 	},
+	{
+		id = "underworld",
+		name = "The Underworld",
+		desc = "Ten dead rooms, ending with the Bone Lord.",
+		requires = "crypt",
+		bossKind = "BoneLord",
+		bossName = "THE BONE LORD",
+		bossToast = "THE BONE LORD RISES FROM THE DEEP",
+		bossGuardToast = "THE DEAD ANSWER THEIR KING",
+		victoryToast = "THE UNDERWORLD IS SILENT - VICTORY!",
+		theme = {
+			underworld = true,
+			half = 96,			stone = Color3.fromRGB(58, 50, 64),
+			stoneDark = Color3.fromRGB(30, 26, 36),
+			stoneLight = Color3.fromRGB(96, 86, 108),
+			fire = Color3.fromRGB(110, 255, 170),
+			accent = Color3.fromRGB(150, 255, 200),
+			floor = Color3.fromRGB(42, 36, 46),
+			seam = Color3.fromRGB(22, 18, 26),
+			roof = Color3.fromRGB(90, 40, 96),
+			gateGlow = Color3.fromRGB(255, 80, 110),
+			spawnPad = Color3.fromRGB(150, 230, 180),
+			floorMaterial = Enum.Material.Basalt,
+			wallMaterial = Enum.Material.Slate,
+			ambient = Color3.fromRGB(46, 38, 56),
+			outdoorAmbient = Color3.fromRGB(56, 46, 68),
+			brightness = 1,
+			clockTime = 0.4,
+			fogColor = Color3.fromRGB(32, 24, 40),
+			bossFog = Color3.fromRGB(60, 20, 40),
+			bossAmbient = Color3.fromRGB(70, 40, 70),
+			fogStart = 130,
+			fogEnd = 430,
+			atmosphereDensity = 0.5,
+			atmosphereColor = Color3.fromRGB(200, 190, 220),
+			atmosphereDecay = Color3.fromRGB(60, 44, 70),
+			haze = 1.9,
+			bloom = 1,
+			tint = Color3.fromRGB(232, 226, 255),
+		},
+	},
 }
 Config.DefaultDungeon = "keep"
 
@@ -419,9 +460,62 @@ local function cryptMix(roomNumber, roll)
 	return "FrostStalker"
 end
 
+local function underworldMix(roomNumber, roll)
+	if roomNumber <= 1 then
+		if roll < 0.5 then
+			return "HellHound"
+		end
+		return "Skeleton"
+	end
+	if roomNumber == 2 then
+		if roll < 0.35 then
+			return "HellHound"
+		end
+		if roll < 0.6 then
+			return "SoulWisp"
+		end
+		if roll < 0.8 then
+			return "Skeleton"
+		end
+		return "BoneLegionnaire"
+	end
+	if roomNumber == 3 then
+		if roll < 0.25 then
+			return "HellHound"
+		end
+		if roll < 0.45 then
+			return "SoulWisp"
+		end
+		if roll < 0.7 then
+			return "BoneLegionnaire"
+		end
+		if roll < 0.85 then
+			return "Reaper"
+		end
+		return "Skeleton"
+	end
+	if roll < 0.18 then
+		return "Reaper"
+	end
+	if roll < 0.38 then
+		return "BoneLegionnaire"
+	end
+	if roll < 0.58 then
+		return "SoulWisp"
+	end
+	if roll < 0.76 then
+		return "HellHound"
+	end
+	if roll < 0.9 then
+		return "Skeleton"
+	end
+	return "Reaper"
+end
+
 Config.DungeonMix = {
 	keep = keepMix,
 	crypt = cryptMix,
+	underworld = underworldMix,
 }
 
 -- Returns the enemy kind a dungeon sends for a given room and roll.
@@ -460,15 +554,16 @@ Config.Titles = {
 	{ id = "delver", name = "DELVER", rank = 1, floor = 3, color = Color3.fromRGB(150, 220, 255) },
 	{ id = "keep", name = "KEEP BREAKER", rank = 2, clear = "keep", color = Color3.fromRGB(235, 190, 110) },
 	{ id = "crypt", name = "CRYPT BREAKER", rank = 3, clear = "crypt", color = Color3.fromRGB(160, 220, 255) },
-	{ id = "walker", name = "ABYSS WALKER", rank = 4, floor = 8, color = Color3.fromRGB(190, 150, 255) },
-	{ id = "unbroken", name = "UNBROKEN", rank = 5, floor = 15, color = Color3.fromRGB(255, 140, 90) },
-	{ id = "godly", name = "RUST TO GODLY", rank = 6, floor = 25, color = Color3.fromRGB(255, 215, 90) },
+	{ id = "deathless", name = "DEATHLESS", rank = 4, clear = "underworld", color = Color3.fromRGB(150, 255, 200) },
+	{ id = "walker", name = "ABYSS WALKER", rank = 5, floor = 8, color = Color3.fromRGB(190, 150, 255) },
+	{ id = "unbroken", name = "UNBROKEN", rank = 6, floor = 15, color = Color3.fromRGB(255, 140, 90) },
+	{ id = "godly", name = "RUST TO GODLY", rank = 7, floor = 25, color = Color3.fromRGB(255, 215, 90) },
 	-- grind titles: 100 clears of a dungeon. Harder than most of the floor ladder,
 	-- so they sit at the top of it.
-	{ id = "odyssey", name = "THE ODYSSEY", rank = 7, clears = { id = "keep", times = 100 }, color = Color3.fromRGB(255, 200, 120) },
-	{ id = "frostgiant", name = "FROST GIANT", rank = 8, clears = { id = "crypt", times = 100 }, color = Color3.fromRGB(150, 230, 255) },
+	{ id = "odyssey", name = "THE ODYSSEY", rank = 8, clears = { id = "keep", times = 100 }, color = Color3.fromRGB(255, 200, 120) },
+	{ id = "frostgiant", name = "FROST GIANT", rank = 9, clears = { id = "crypt", times = 100 }, color = Color3.fromRGB(150, 230, 255) },
 	-- secret: find the key hidden in the lobby, open the castle gate, escape.
-	{ id = "matrix", name = "THE MATRIX", rank = 9, item = "matrix", color = Color3.fromRGB(130, 255, 160) },
+	{ id = "matrix", name = "THE MATRIX", rank = 10, item = "matrix", color = Color3.fromRGB(130, 255, 160) },
 }
 
 -- The secret behind the lobby notice board: a hidden key and the castle gate.
@@ -2370,6 +2465,7 @@ local WALL_MATERIAL = Enum.Material.Brick
 local HALF = 90
 
 local torches = {}
+local souls = {}
 local gateLights = {}
 local arena = nil
 local bossMode = false
@@ -3007,6 +3103,165 @@ function World.openLobbyGate()
 end
 
 
+-- The Underworld's own furniture: pools of souls set into the floor, obsidian
+-- teeth growing out of the walls, old bones, hanging chains, glowing cracks and
+-- wisps that drift. Anything listed in `souls` pulses in World.update.
+local function buildUnderworldDecor(folder)
+	local SOUL = Color3.fromRGB(120, 255, 180)
+	local SOUL_DEEP = Color3.fromRGB(52, 190, 132)
+	local OBSIDIAN = Color3.fromRGB(24, 20, 30)
+	local IRON = Color3.fromRGB(56, 52, 62)
+	local BONE = Color3.fromRGB(226, 222, 204)
+	local rng = Random.new(7788)
+	local half = HALF
+
+	local function put(name, size, cframe, color, material, collide)
+		local p = newPart({
+			Name = name,
+			Size = size,
+			Color = color,
+			Material = material or Enum.Material.Slate,
+			CanCollide = collide ~= false,
+		})
+		p.CFrame = cframe
+		p.Parent = folder
+		return p
+	end
+
+	-- pools of souls, set into the floor along the walls
+	local pools = {
+		{ x = -half + 24, z = -26 },
+		{ x = -half + 24, z = 38 },
+		{ x = half - 24, z = -38 },
+		{ x = half - 24, z = 26 },
+		{ x = -32, z = -half + 22 },
+		{ x = 32, z = -half + 22 },
+		{ x = -38, z = half - 22 },
+		{ x = 38, z = half - 24 },
+	}
+	for _, spot in ipairs(pools) do
+		local radius = rng:NextNumber(5, 7.5)
+		local rim = put("SoulPoolRim", Vector3.new(radius * 2 + 1.6, 0.34, radius * 2 + 1.6),
+			CFrame.new(spot.x, 0.08, spot.z) * CFrame.Angles(0, 0, math.rad(90)), OBSIDIAN, Enum.Material.Basalt, false)
+		rim.Shape = Enum.PartType.Cylinder
+		rim.CanQuery = false
+
+		local pool = put("SoulPool", Vector3.new(radius * 2, 0.12, radius * 2),
+			CFrame.new(spot.x, 0.18, spot.z) * CFrame.Angles(0, 0, math.rad(90)), SOUL, Enum.Material.Neon, false)
+		pool.Shape = Enum.PartType.Cylinder
+		pool.Transparency = 0.28
+		pool.CanQuery = false
+
+		local light = Instance.new("PointLight")
+		light.Color = SOUL
+		light.Range = radius * 3 + 12
+		light.Brightness = 1.8
+		light.Parent = pool
+
+		souls[#souls + 1] = { part = pool, light = light, seed = spot.x + spot.z, base = 0.28 }
+		-- a few stones ringing the pool
+		for i = 1, 5 do
+			local a = (i / 5) * math.pi * 2 + rng:NextNumber(-0.3, 0.3)
+			local s = rng:NextNumber(1, 2.2)
+			put("PoolStone", Vector3.new(s, s * 0.7, s * 1.2),
+				CFrame.new(spot.x + math.cos(a) * (radius + 1.6), s * 0.35, spot.z + math.sin(a) * (radius + 1.6))
+					* CFrame.Angles(rng:NextNumber(-0.2, 0.2), rng:NextNumber(0, 6.2), rng:NextNumber(-0.2, 0.2)),
+				OBSIDIAN, Enum.Material.Basalt, false)
+		end
+	end
+
+	-- obsidian teeth growing out of the floor near the walls
+	for i = 1, 16 do
+		local side = i % 4
+		local along = rng:NextNumber(-half + 16, half - 16)
+		local x, z
+		if side == 0 then
+			x, z = along, -half + 9
+		elseif side == 1 then
+			x, z = along, half - 9
+		elseif side == 2 then
+			x, z = -half + 9, along
+		else
+			x, z = half - 9, along
+		end
+		local height = rng:NextNumber(4, 12)
+		local tilt = CFrame.Angles(rng:NextNumber(-0.22, 0.22), rng:NextNumber(0, 6.2), rng:NextNumber(-0.22, 0.22))
+		local tooth = put("ObsidianTooth", Vector3.new(rng:NextNumber(1.8, 3.4), height, rng:NextNumber(1.8, 3.4)),
+			CFrame.new(x, height / 2, z) * tilt, OBSIDIAN, Enum.Material.Basalt)
+		local crack = put("ObsidianCrack", Vector3.new(0.34, height * 0.55, 0.34),
+			tooth.CFrame * CFrame.new(0, 0.1, -1.1), SOUL_DEEP, Enum.Material.Neon, false)
+		crack.CanQuery = false
+	end
+
+	-- old bones: a few rib cages and skulls, half sunk into the floor
+	for i = 1, 9 do
+		local a = (i / 9) * math.pi * 2 + rng:NextNumber(-0.2, 0.2)
+		local distance = rng:NextNumber(half * 0.55, half - 14)
+		local bx = math.cos(a) * distance
+		local bz = math.sin(a) * distance
+		for rib = 1, 4 do
+			put("Rib", Vector3.new(2.4 - rib * 0.25, 0.16, 0.16),
+				CFrame.new(bx, 0.35 + rib * 0.06, bz) * CFrame.Angles(0, rng:NextNumber(0, 3), math.rad(-8 + rib * 4)),
+				BONE, Enum.Material.Slate, false)
+		end
+		local skull = put("Skull", Vector3.new(1.1, 1.0, 1.3), CFrame.new(bx + 0.6, 0.5, bz - 0.7) * CFrame.Angles(0, rng:NextNumber(0, 6), rng:NextNumber(-0.2, 0.2)), BONE, Enum.Material.Slate, false)
+		put("SkullJaw", Vector3.new(0.9, 0.28, 1.0), skull.CFrame * CFrame.new(0, -0.5, 0.1), BONE, Enum.Material.Slate, false)
+		for _, eye in ipairs({ -1, 1 }) do
+			put("SkullEye", Vector3.new(0.24, 0.2, 0.12), skull.CFrame * CFrame.new(0.28 * eye, 0.1, -0.66), SOUL, Enum.Material.Neon, false)
+		end
+	end
+
+	-- chains hanging off the side walls
+	for i = 1, 10 do
+		local side = (i % 2 == 0) and -1 or 1
+		local along = -half + 12 + (i - 1) * ((half * 2 - 24) / 9)
+		local drop = rng:NextNumber(6, 14)
+		local x = side * (half - 4)
+		local z = along
+		local chain = put("Chain", Vector3.new(0.3, drop, 0.3),
+			CFrame.new(x, 20 - drop / 2, z), IRON, Enum.Material.Metal, false)
+		chain.CanQuery = false
+		for link = 1, math.floor(drop / 2) do
+			put("ChainLink", Vector3.new(0.55, 0.24, 0.55),
+				CFrame.new(x, 20 - link * 2, z), IRON, Enum.Material.Metal, false).CanQuery = false
+		end
+		local hook = put("ChainHook", Vector3.new(0.9, 1.2, 0.9),
+			CFrame.new(x, 20 - drop, z), IRON, Enum.Material.Metal, false)
+		hook.CanQuery = false
+	end
+
+	-- glowing cracks running out from the dais, plus a few in the floor panels
+	for i = 1, 10 do
+		local a = (i / 10) * math.pi * 2
+		local length = rng:NextNumber(half * 0.4, half * 0.8)
+		local width = rng:NextNumber(0.22, 0.4)
+		put("FloorCrack", Vector3.new(width, 0.06, length),
+			CFrame.new(math.cos(a) * (length / 2 + 24), 0.07, math.sin(a) * (length / 2 + 24))
+				* CFrame.Angles(0, -a + math.pi / 2, 0), SOUL_DEEP, Enum.Material.Neon, false).CanQuery = false
+	end
+
+	-- drifting wisps
+	for i = 1, 12 do
+		local a = (i / 12) * math.pi * 2
+		local distance = rng:NextNumber(30, half - 18)
+		local wisp = put("SoulWisp", Vector3.new(1.1, 1.1, 1.1),
+			CFrame.new(math.cos(a) * distance, rng:NextNumber(4, 12), math.sin(a) * distance), SOUL, Enum.Material.Neon, false)
+		wisp.Shape = Enum.PartType.Ball
+		wisp.Transparency = 0.35
+		wisp.CanQuery = false
+		if i % 3 == 1 then
+			local light = Instance.new("PointLight")
+			light.Color = SOUL
+			light.Range = 18
+			light.Brightness = 0.9
+			light.Parent = wisp
+			souls[#souls + 1] = { part = wisp, light = light, seed = i * 7, bob = wisp.CFrame }
+		else
+			souls[#souls + 1] = { part = wisp, seed = i * 7, bob = wisp.CFrame }
+		end
+	end
+end
+
 -- The Frozen Crypt's own furniture: icicles off the battlements, ice shards along the
 -- ground, drifts against the walls and frost crystals on the pillars.
 local function buildIceDecor(folder)
@@ -3330,6 +3585,7 @@ function World.build(dungeonId)
 		arena:Destroy()
 	end
 	torches = {}
+	souls = {}
 	gateLights = {}
 
 	arena = Instance.new("Folder")
@@ -3347,6 +3603,9 @@ function World.build(dungeonId)
 	if theme.ice then
 		buildIceDecor(arena)
 		buildCryptBones(arena)
+	end
+	if theme.underworld then
+		buildUnderworldDecor(arena)
 	end
 	buildProps(arena)
 
@@ -3392,6 +3651,20 @@ function World.update(dt)
 			torch.light.Brightness = 2.2 + flicker * 0.6
 		end
 	end
+	for _, soul in ipairs(souls) do
+		if soul.part and soul.part.Parent then
+			local pulse = 0.5 + 0.5 * math.noise(t * 1.6, soul.seed)
+			if soul.light then
+				soul.light.Brightness = 1.1 + pulse * 1.7
+			end
+			if soul.bob then
+				soul.part.CFrame = soul.bob + Vector3.new(0, math.sin(t * 1.1 + soul.seed) * 0.9, 0)
+			elseif soul.base then
+				soul.part.Transparency = soul.base + pulse * 0.14
+			end
+		end
+	end
+
 	if bossMode then
 		local pulse = 0.5 + 0.5 * math.sin(t * 3)
 		for _, gate in ipairs(gateLights) do
@@ -4127,6 +4400,139 @@ local KINDS = {
 			attach(body.head, "JawFangR", Vector3.new(0.2, 0.45, 0.2), Vector3.new(0.34, -0.6, -0.72), ICE, Enum.Material.Ice)
 		end,
 	},
+	HellHound = {
+		hp = 60,
+		speed = 13.5,
+		damage = 30,
+		reward = 8,
+		reach = 4.2,
+		scale = 0.85,
+		skin = Color3.fromRGB(96, 88, 96),
+		torsoColor = Color3.fromRGB(108, 98, 108),
+		legColor = Color3.fromRGB(62, 56, 64),
+		material = Enum.Material.Slate,
+		barHeight = 4.2,
+		dress = function(body)
+			local attach = body.attach
+			local ASH = Color3.fromRGB(96, 88, 96)
+			local SOUL = Color3.fromRGB(120, 255, 170)
+			attach(body.head, "Snout", Vector3.new(0.75, 0.6, 1.0), Vector3.new(0, -0.3, -0.85), Color3.fromRGB(120, 110, 120), Enum.Material.Slate)
+			attach(body.head, "EyeL", Vector3.new(0.3, 0.28, 0.14), Vector3.new(-0.3, 0.12, -0.78), SOUL, Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.3, 0.28, 0.14), Vector3.new(0.3, 0.12, -0.78), SOUL, Enum.Material.Neon)
+			attach(body.head, "EarL", Vector3.new(0.24, 0.8, 0.45), Vector3.new(-0.5, 0.8, 0.1), ASH, Enum.Material.Slate, 0, 0, math.rad(22))
+			attach(body.head, "EarR", Vector3.new(0.24, 0.8, 0.45), Vector3.new(0.5, 0.8, 0.1), ASH, Enum.Material.Slate, 0, 0, math.rad(-22))
+			for i = 1, 4 do
+				attach(body.upperTorso, "Spine", Vector3.new(0.3, 0.8 - i * 0.09, 0.3), Vector3.new(0, 0.9 - i * 0.3, 0.6), Color3.fromRGB(58, 52, 60), Enum.Material.Slate, math.rad(-25), 0, 0)
+			end
+			attach(body.upperTorso, "Harness", Vector3.new(2.3, 0.45, 1.45), Vector3.new(0, 0.35, 0), Color3.fromRGB(150, 60, 60), Enum.Material.Fabric)
+			attach(body.upperTorso, "HarnessStud", Vector3.new(0.35, 0.35, 0.35), Vector3.new(0, 0.35, -0.78), SOUL, Enum.Material.Neon)
+			attach(body.upperTorso, "Collar", Vector3.new(2.0, 0.3, 1.3), Vector3.new(0, 0.95, 0), Color3.fromRGB(160, 164, 176), Enum.Material.Metal)
+			attach(body.lowerTorso, "Tail", Vector3.new(0.26, 1.8, 0.26), Vector3.new(0, -0.25, 1.0), ASH, Enum.Material.Slate, math.rad(55), 0, 0)
+			attach(body.handL, "ClawL", Vector3.new(0.55, 0.22, 0.7), Vector3.new(0, -0.38, -0.25), SOUL, Enum.Material.Neon)
+			attach(body.handR, "ClawR", Vector3.new(0.55, 0.22, 0.7), Vector3.new(0, -0.38, -0.25), SOUL, Enum.Material.Neon)
+		end,
+	},
+	SoulWisp = {
+		hp = 95,
+		speed = 7.5,
+		damage = 42,
+		reward = 12,
+		reach = 5.5,
+		scale = 1.0,
+		skin = Color3.fromRGB(66, 80, 90),
+		torsoColor = Color3.fromRGB(58, 70, 80),
+		legColor = Color3.fromRGB(44, 54, 62),
+		ranged = true,
+		boltColor = Color3.fromRGB(120, 255, 170),
+		material = Enum.Material.Fabric,
+		barHeight = 4.6,
+		dress = function(body)
+			local attach = body.attach
+			local ROBE = Color3.fromRGB(60, 74, 84)
+			local TRIM = Color3.fromRGB(88, 106, 118)
+			local SOUL = Color3.fromRGB(120, 255, 170)
+			attach(body.upperTorso, "Robe", Vector3.new(2.3, 2.4, 1.4), Vector3.new(0, -0.35, 0), ROBE, Enum.Material.Fabric)
+			attach(body.upperTorso, "RobeTrim", Vector3.new(2.36, 0.2, 1.46), Vector3.new(0, -1.35, 0), TRIM, Enum.Material.Fabric)
+			attach(body.lowerTorso, "Skirt", Vector3.new(1.8, 1.9, 1.3), Vector3.new(0, -0.95, 0), ROBE, Enum.Material.Fabric)
+			attach(body.head, "Hood", Vector3.new(1.72, 1.75, 1.72), Vector3.new(0, 0.1, 0.06), ROBE, Enum.Material.Fabric)
+			attach(body.head, "HoodRim", Vector3.new(1.78, 0.16, 1.78), Vector3.new(0, -0.55, 0.06), TRIM, Enum.Material.Fabric)
+			attach(body.head, "FaceVoid", Vector3.new(1.5, 1.45, 0.3), Vector3.new(0, 0.06, -0.72), Color3.fromRGB(16, 20, 24), Enum.Material.Slate)
+			attach(body.head, "EyeL", Vector3.new(0.26, 0.24, 0.12), Vector3.new(-0.3, 0.05, -0.84), SOUL, Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.26, 0.24, 0.12), Vector3.new(0.3, 0.05, -0.84), SOUL, Enum.Material.Neon)
+			attach(body.upperTorso, "Core", Vector3.new(0.72, 0.72, 0.34), Vector3.new(0, 0.15, -0.72), SOUL, Enum.Material.Neon)
+			attach(body.upperTorso, "CoreHalo", Vector3.new(1.15, 1.15, 0.18), Vector3.new(0, 0.15, -0.66), Color3.fromRGB(60, 120, 90), Enum.Material.Neon)
+			for i = 1, 3 do
+				attach(body.upperTorso, "Wisp", Vector3.new(0.42, 0.42, 0.42), Vector3.new(-0.95 + i * 0.95, 1.05, 0.3), SOUL, Enum.Material.Neon)
+			end
+			attach(body.lowerArmL, "SleeveL", Vector3.new(1.3, 1.7, 1.3), Vector3.new(0, -0.3, 0), ROBE, Enum.Material.Fabric)
+			attach(body.lowerArmR, "SleeveR", Vector3.new(1.3, 1.7, 1.3), Vector3.new(0, -0.3, 0), ROBE, Enum.Material.Fabric)
+			attach(body.handL, "HandGlowL", Vector3.new(0.6, 0.6, 0.6), Vector3.new(0, -0.1, 0), SOUL, Enum.Material.Neon)
+			attach(body.handR, "HandGlowR", Vector3.new(0.6, 0.6, 0.6), Vector3.new(0, -0.1, 0), SOUL, Enum.Material.Neon)
+		end,
+	},
+	BoneLegionnaire = {
+		hp = 200,
+		speed = 7,
+		damage = 65,
+		reward = 18,
+		reach = 5.5,
+		scale = 1.1,
+		skin = BONE,
+		torsoColor = BONE,
+		legColor = BONE_DARK,
+		material = Enum.Material.Slate,
+		barHeight = 4.4,
+		dress = function(body)
+			local attach = body.attach
+			local IRON = Color3.fromRGB(96, 92, 104)
+			local SOUL = Color3.fromRGB(120, 255, 170)
+			for i = 1, 4 do
+				attach(body.upperTorso, "Rib", Vector3.new(2.0, 0.16, 0.18), Vector3.new(0, 0.7 - (i - 1) * 0.34, -0.56), BONE_DARK)
+			end
+			attach(body.head, "Helm", Vector3.new(1.75, 0.95, 1.75), Vector3.new(0, 0.72, 0), IRON, Enum.Material.Metal)
+			attach(body.head, "Crest", Vector3.new(0.2, 0.9, 1.1), Vector3.new(0, 1.35, 0.1), Color3.fromRGB(200, 60, 70), Enum.Material.Fabric)
+			attach(body.head, "EyeL", Vector3.new(0.26, 0.2, 0.12), Vector3.new(-0.3, 0.12, -0.8), SOUL, Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.26, 0.2, 0.12), Vector3.new(0.3, 0.12, -0.8), SOUL, Enum.Material.Neon)
+			attach(body.upperArmL, "Shield", Vector3.new(0.35, 2.8, 2.3), Vector3.new(-0.7, 0, -0.25), IRON, Enum.Material.Metal)
+			attach(body.upperArmL, "ShieldBoss", Vector3.new(0.45, 0.4, 0.4), Vector3.new(-0.7, 0, -0.25), Color3.fromRGB(232, 196, 100), Enum.Material.Metal)
+			attach(body.handR, "Blade", Vector3.new(0.24, 3.4, 0.55), Vector3.new(0, -1.7, -0.3), Color3.fromRGB(200, 206, 216), Enum.Material.Metal)
+			attach(body.handR, "BladeHilt", Vector3.new(0.9, 0.25, 0.4), Vector3.new(0, -0.2, -0.3), Color3.fromRGB(232, 196, 100), Enum.Material.Metal)
+		end,
+	},
+	Reaper = {
+		hp = 420,
+		speed = 6,
+		damage = 95,
+		reward = 30,
+		reach = 6.5,
+		scale = 1.4,
+		skin = Color3.fromRGB(64, 58, 78),
+		torsoColor = Color3.fromRGB(74, 66, 90),
+		legColor = Color3.fromRGB(48, 44, 58),
+		material = Enum.Material.Fabric,
+		barHeight = 4.8,
+		dress = function(body)
+			local attach = body.attach
+			local CLOAK = Color3.fromRGB(74, 66, 90)
+			local TRIM = Color3.fromRGB(104, 92, 126)
+			local SOUL = Color3.fromRGB(120, 255, 170)
+			attach(body.upperTorso, "Cloak", Vector3.new(2.45, 2.6, 1.55), Vector3.new(0, -0.4, 0.05), CLOAK, Enum.Material.Fabric)
+			attach(body.upperTorso, "CloakTrim", Vector3.new(2.5, 0.22, 1.6), Vector3.new(0, -1.55, 0.05), TRIM, Enum.Material.Fabric)
+			attach(body.lowerTorso, "Skirt", Vector3.new(1.95, 2.4, 1.45), Vector3.new(0, -1.2, 0), CLOAK, Enum.Material.Fabric)
+			attach(body.head, "Hood", Vector3.new(2.0, 1.95, 1.95), Vector3.new(0, 0.1, 0.08), CLOAK, Enum.Material.Fabric)
+			attach(body.head, "Face", Vector3.new(1.15, 1.05, 0.22), Vector3.new(0, 0.02, -0.82), Color3.fromRGB(14, 12, 18), Enum.Material.Slate)
+			attach(body.head, "EyeL", Vector3.new(0.3, 0.26, 0.12), Vector3.new(-0.29, 0.08, -0.92), SOUL, Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.3, 0.26, 0.12), Vector3.new(0.29, 0.08, -0.92), SOUL, Enum.Material.Neon)
+			for _, side in ipairs({ -1, 1 }) do
+				attach(body.upperTorso, "Spike", Vector3.new(0.34, 1.2, 0.34), Vector3.new(1.2 * side, 1.05, 0.1), TRIM, Enum.Material.Slate, 0, 0, math.rad(-18 * side))
+				attach(body.upperArmL, "CuffL", Vector3.new(1.25, 0.3, 1.25), Vector3.new(0, -0.55, 0), TRIM, Enum.Material.Fabric)
+			end
+			local haft = attach(body.handR, "ScytheHaft", Vector3.new(0.3, 6.0, 0.3), Vector3.new(0, -1.4, -0.35), Color3.fromRGB(74, 56, 44), Enum.Material.Wood)
+			local blade = attach(haft, "ScytheBlade", Vector3.new(0.22, 0.5, 3.2), Vector3.new(0, -3.0, -1.4), Color3.fromRGB(214, 220, 230), Enum.Material.Metal, 0, 0, math.rad(-8))
+			attach(blade, "ScytheEdge", Vector3.new(0.26, 0.22, 3.1), Vector3.new(0, -0.3, 0), SOUL, Enum.Material.Neon)
+			attach(haft, "ScytheSpike", Vector3.new(0.3, 1.4, 0.3), Vector3.new(0, 3.2, 0), Color3.fromRGB(160, 166, 178), Enum.Material.Metal)
+		end,
+	},
 	IceWarden = {
 		hp = 2800,
 		speed = 6.5,
@@ -4264,11 +4670,11 @@ local KINDS = {
 				local a = (i / 4) * math.pi * 2
 				attach(body.head, "Spike" .. i, Vector3.new(0.22, 0.45, 0.22), Vector3.new(math.cos(a) * 0.6, 1.05, math.sin(a) * 0.6), Color3.fromRGB(232, 190, 90), Enum.Material.Metal)
 			end
-			attach(body.head, "EyeL", Vector3.new(0.34, 0.34, 0.14), Vector3.new(-0.32, 0.18, -0.76), Color3.fromRGB(120, 240, 255), Enum.Material.Neon)
-			attach(body.head, "EyeR", Vector3.new(0.34, 0.34, 0.14), Vector3.new(0.32, 0.18, -0.76), Color3.fromRGB(120, 240, 255), Enum.Material.Neon)
+			attach(body.head, "EyeL", Vector3.new(0.34, 0.34, 0.14), Vector3.new(-0.32, 0.18, -0.76), Color3.fromRGB(120, 255, 180), Enum.Material.Neon)
+			attach(body.head, "EyeR", Vector3.new(0.34, 0.34, 0.14), Vector3.new(0.32, 0.18, -0.76), Color3.fromRGB(120, 255, 180), Enum.Material.Neon)
 			attach(body.head, "Jaw", Vector3.new(0.9, 0.24, 0.55), Vector3.new(0, -0.52, -0.35), BONE_DARK)
 			local blade = attach(body.handR, "GreatBlade", Vector3.new(0.5, 5.2, 0.9), Vector3.new(0, -2.2, -0.2), Color3.fromRGB(225, 235, 245), Enum.Material.Metal)
-			attach(blade, "BladeGlow", Vector3.new(0.14, 5.0, 0.2), Vector3.new(0, 0, -0.48), Color3.fromRGB(120, 240, 255), Enum.Material.Neon)
+			attach(blade, "BladeGlow", Vector3.new(0.14, 5.0, 0.2), Vector3.new(0, 0, -0.48), Color3.fromRGB(120, 255, 180), Enum.Material.Neon)
 
 			-- the lord: tattered robe, crown gems, shoulder spikes, rune-etched blade
 			attach(body.lowerTorso, "Robe", Vector3.new(2.5, 3.2, 1.6), Vector3.new(0, -1.5, 0), Color3.fromRGB(46, 34, 64), Enum.Material.Fabric)
@@ -4281,7 +4687,7 @@ local KINDS = {
 			for i = 1, 3 do
 				local a = (i / 3) * math.pi * 2
 				local gemOff = Vector3.new(math.cos(a) * 0.62, 0.72, math.sin(a) * 0.62)
-				attach(body.head, "Gem" .. i, Vector3.new(0.22, 0.22, 0.16), gemOff, Color3.fromRGB(120, 240, 255), Enum.Material.Neon)
+				attach(body.head, "Gem" .. i, Vector3.new(0.22, 0.22, 0.16), gemOff, Color3.fromRGB(120, 255, 180), Enum.Material.Neon)
 			end
 			attach(body.head, "JawFang", Vector3.new(0.16, 0.34, 0.16), Vector3.new(-0.3, -0.5, -0.62), BONE)
 			attach(body.head, "JawFangR", Vector3.new(0.16, 0.34, 0.16), Vector3.new(0.3, -0.5, -0.62), BONE)
@@ -4290,9 +4696,9 @@ local KINDS = {
 			for i = 1, 3 do
 				attach(body.handL, "Claw" .. i, Vector3.new(0.16, 0.5, 0.16), Vector3.new((i - 2) * 0.22, -0.4, -0.2), BONE, nil, math.rad(-16 + i * 8), 0, 0)
 			end
-			attach(blade, "Rune1", Vector3.new(0.16, 0.9, 0.1), Vector3.new(0, 1.5, -0.5), Color3.fromRGB(120, 240, 255), Enum.Material.Neon)
-			attach(blade, "Rune2", Vector3.new(0.16, 0.9, 0.1), Vector3.new(0, -0.6, -0.5), Color3.fromRGB(120, 240, 255), Enum.Material.Neon)
-			attach(blade, "Guard", Vector3.new(1.4, 0.26, 0.5), Vector3.new(0, 2.15, 0), Color3.fromRGB(120, 240, 255), Enum.Material.Neon)
+			attach(blade, "Rune1", Vector3.new(0.16, 0.9, 0.1), Vector3.new(0, 1.5, -0.5), Color3.fromRGB(120, 255, 180), Enum.Material.Neon)
+			attach(blade, "Rune2", Vector3.new(0.16, 0.9, 0.1), Vector3.new(0, -0.6, -0.5), Color3.fromRGB(120, 255, 180), Enum.Material.Neon)
+			attach(blade, "Guard", Vector3.new(1.4, 0.26, 0.5), Vector3.new(0, 2.15, 0), Color3.fromRGB(120, 255, 180), Enum.Material.Neon)
 		end,
 	},
 }
@@ -9693,6 +10099,16 @@ local DUNGEON_ICONS = {
 		tower = Color3.fromRGB(132, 152, 178),
 		roof = Color3.fromRGB(66, 92, 128),
 		accent = Color3.fromRGB(150, 225, 255),
+	},
+	underworld = {
+		ground = Color3.fromRGB(20, 16, 26),
+		court = Color3.fromRGB(70, 190, 130), -- soulfire in the courtyard
+		stone = Color3.fromRGB(78, 66, 92),
+		stoneDark = Color3.fromRGB(36, 30, 46),
+		stoneLight = Color3.fromRGB(112, 96, 128),
+		tower = Color3.fromRGB(96, 82, 114),
+		roof = Color3.fromRGB(126, 44, 96),
+		accent = Color3.fromRGB(140, 255, 190),
 	},
 }
 local DEFAULT_ICON = DUNGEON_ICONS.keep
