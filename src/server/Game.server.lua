@@ -218,15 +218,23 @@ local function hookLobbySecrets()
 					Toast:FireClient(player, "LOCKED.  Something in this hall must open it.")
 					return
 				end
+				if not Config.secretOpen() then
+					World.openLobbyGate()
+					Toast:FireClient(player, "THE GATE OPENS.  Whatever it guarded is long gone.")
+					return
+				end
 				PlayerData.grant(player, "matrix")
+				local total = PlayerData.addCoins(player, Config.Secret.keyCoins or 1000)
 				PlayerData.save(player)
+				World.openLobbyGate()
+				refreshTitle(player, true)
+				Toast:FireClient(player, "THE GATE OPENS.  ESCAPE THE CASTLE.")
+				Toast:FireClient(player, "+" .. (Config.Secret.keyCoins or 1000) .. " coins   (you have " .. total .. ")")
+				Toast:FireClient(player, "NEW TITLE: THE MATRIX")
+				return
 			end
 			World.openLobbyGate()
-			refreshTitle(player, true)
-			Toast:FireClient(player, "THE GATE OPENS.  ESCAPE THE CASTLE.")
-			if not already then
-				Toast:FireClient(player, "NEW TITLE: THE MATRIX")
-			end
+			Toast:FireClient(player, "THE GATE STANDS OPEN.")
 		end)
 	end
 end

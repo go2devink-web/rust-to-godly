@@ -129,17 +129,18 @@ code changes.
 
 ### THE MATRIX (secret)
 
-**Spoiler.** One title is not on the ladder above.
+**Spoiler.** One title is not on the ladder above, and it is deliberately hard to find - there are
+no hints in game, on purpose.
 
 - Walk **behind the notice board** in the lobby and read the back: **"ESCAPE THE CASTLE"**.
 - An **Old Brass Key** sits against the left wall, low down behind the banner, with a faint gold
   glint. Walk up to it and press **E**.
 - Take it to the **castle gate** at the far end of the hall and press **E**: both doors slide into
-  the walls, the walkway beyond lights up, and you get **THE MATRIX** permanently.
-- The gate stays open for the rest of the server session; the title saves to your account.
-
-If you ever want to re-lock it for testing, clear the `matrix` entry from the saved `owned` list in
-your DataStore entry.
+  the walls, and you get **THE MATRIX** plus **1000 coins**.
+- **Launch window only.** The reward is handed out for **30 days from the release date** in
+  `Config.Secret.release`. After that the gate still opens, but it is empty - and the title can no
+  longer be earned. Set `release` to the day you actually publish.
+- One per account: the title and coins are saved, and the gate won't pay twice.
 
 ## The Class Chest (coins)
 

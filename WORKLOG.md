@@ -1035,3 +1035,14 @@ feels empty. Plus the difficulty was a bit too hard.
 - Config.Titles gained a generic `item = "matrix"` requirement, handled in `equippedTitle`,
   so any future secret can be granted as an item and shown as a title.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+
+## 2026-12-11 - the secret pays 1000 coins, for 30 days only
+
+- Reward: THE MATRIX + **1000 coins** (the class-roll currency), granted once per account.
+- Time boxed: `Config.Secret.release` is a UTC timestamp, `days = 30`. `Config.secretOpen()`
+  compares the clock against it. Inside the window the gate pays out; outside it the doors still
+  open but the toast reads "whatever it guarded is long gone" and no title is granted.
+- Decision recorded: **no hints, no breadcrumbs, no gate rattle.** Asked whether the easter egg
+  needed one and the answer was that a secret nobody finds is the point. Left as-is.
+- README section updated with the window and how to change the release date.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.

@@ -264,6 +264,24 @@ Config.Titles = {
 	{ id = "matrix", name = "THE MATRIX", rank = 9, item = "matrix", color = Color3.fromRGB(130, 255, 160) },
 }
 
+-- The secret behind the lobby notice board: a hidden key and the castle gate.
+-- The reward is only handed out during the launch window - after that the gate
+-- still opens, but there is nothing behind it any more.
+Config.Secret = {
+	keyCoins = 1000,
+	-- Set this to the day you publish. os.time uses UTC.
+	release = os.time({ year = 2026, month = 12, day = 11, hour = 0, min = 0, sec = 0 }),
+	days = 30,
+}
+
+function Config.secretOpen()
+	local secret = Config.Secret
+	if not secret then
+		return false
+	end
+	return os.time() < (secret.release or 0) + (secret.days or 30) * 86400
+end
+
 -- Enemy damage is a flat number per kind, so the abyss needs its own multiplier on
 -- top of the normal curve: +9% damage per floor past the boss.
 function Config.enemyDamageScale(room)

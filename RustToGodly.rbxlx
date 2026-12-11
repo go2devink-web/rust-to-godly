@@ -471,6 +471,24 @@ Config.Titles = {
 	{ id = "matrix", name = "THE MATRIX", rank = 9, item = "matrix", color = Color3.fromRGB(130, 255, 160) },
 }
 
+-- The secret behind the lobby notice board: a hidden key and the castle gate.
+-- The reward is only handed out during the launch window - after that the gate
+-- still opens, but there is nothing behind it any more.
+Config.Secret = {
+	keyCoins = 1000,
+	-- Set this to the day you publish. os.time uses UTC.
+	release = os.time({ year = 2026, month = 12, day = 11, hour = 0, min = 0, sec = 0 }),
+	days = 30,
+}
+
+function Config.secretOpen()
+	local secret = Config.Secret
+	if not secret then
+		return false
+	end
+	return os.time() < (secret.release or 0) + (secret.days or 30) * 86400
+end
+
 -- Enemy damage is a flat number per kind, so the abyss needs its own multiplier on
 -- top of the normal curve: +9% damage per floor past the boss.
 function Config.enemyDamageScale(room)
@@ -1304,15 +1322,23 @@ local function hookLobbySecrets()
 					Toast:FireClient(player, "LOCKED.  Something in this hall must open it.")
 					return
 				end
+				if not Config.secretOpen() then
+					World.openLobbyGate()
+					Toast:FireClient(player, "THE GATE OPENS.  Whatever it guarded is long gone.")
+					return
+				end
 				PlayerData.grant(player, "matrix")
+				local total = PlayerData.addCoins(player, Config.Secret.keyCoins or 1000)
 				PlayerData.save(player)
+				World.openLobbyGate()
+				refreshTitle(player, true)
+				Toast:FireClient(player, "THE GATE OPENS.  ESCAPE THE CASTLE.")
+				Toast:FireClient(player, "+" .. (Config.Secret.keyCoins or 1000) .. " coins   (you have " .. total .. ")")
+				Toast:FireClient(player, "NEW TITLE: THE MATRIX")
+				return
 			end
 			World.openLobbyGate()
-			refreshTitle(player, true)
-			Toast:FireClient(player, "THE GATE OPENS.  ESCAPE THE CASTLE.")
-			if not already then
-				Toast:FireClient(player, "NEW TITLE: THE MATRIX")
-			end
+			Toast:FireClient(player, "THE GATE STANDS OPEN.")
 		end)
 	end
 end
