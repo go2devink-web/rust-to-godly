@@ -957,3 +957,15 @@ feels empty. Plus the difficulty was a bit too hard.
 - The HUD lobby panel gained a footer: `TITLE: X    BEST Fn`, fed by `state.title` and
   `state.bestFloor`.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+
+## 2026-12-11 - clear counters + THE ODYSSEY / FROST GIANT
+
+- Player data only remembered *that* a dungeon was cleared, not how often. Added
+  `data.clears = { keep = n, crypt = n }`, `PlayerData.addClear` and `PlayerData.clearCount`.
+- Every completed run at room 10 increments the counter (not just the first). The victory toast now
+  reads "KEEP CLEARED 7x" so the grind is visible.
+- `Config.Titles` gained a `clears = { id = "keep", times = 100 }` requirement style, handled in
+  `equippedTitle`. Added THE ODYSSEY (Keep x100, rank 7) and FROST GIANT (Crypt x100, rank 8).
+  Grind titles outrank the floor ladder because 100 clears is a much longer road than Abyss 25.
+- HUD board panel gained a second footer line: `KEEP 12x    CRYPT 0x`.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.

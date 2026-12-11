@@ -456,6 +456,10 @@ Config.Titles = {
 	{ id = "walker", name = "ABYSS WALKER", rank = 4, floor = 8, color = Color3.fromRGB(190, 150, 255) },
 	{ id = "unbroken", name = "UNBROKEN", rank = 5, floor = 15, color = Color3.fromRGB(255, 140, 90) },
 	{ id = "godly", name = "RUST TO GODLY", rank = 6, floor = 25, color = Color3.fromRGB(255, 215, 90) },
+	-- grind titles: 100 clears of a dungeon. Harder than most of the floor ladder,
+	-- so they sit at the top of it.
+	{ id = "odyssey", name = "THE ODYSSEY", rank = 7, clears = { id = "keep", times = 100 }, color = Color3.fromRGB(255, 200, 120) },
+	{ id = "frostgiant", name = "FROST GIANT", rank = 8, clears = { id = "crypt", times = 100 }, color = Color3.fromRGB(150, 230, 255) },
 }
 
 -- Enemy damage is a flat number per kind, so the abyss needs its own multiplier on
@@ -1199,6 +1203,10 @@ local function equippedTitle(player)
 		if title.clear and PlayerData.hasCleared(player, title.clear) then
 			unlocked = true
 		end
+		if title.clears then
+			local need = title.clears.times or 1
+			unlocked = unlocked or PlayerData.clearCount(player, title.clears.id) >= need
+		end
 		if unlocked and (title.rank or 0) >= (best.rank or 0) then
 			best = title
 		end
@@ -1358,6 +1366,7 @@ local function stateFor(player)
 		combo = Fighters.combo(player),
 		title = equippedTitle(player).name,
 		bestFloor = (PlayerData.get(player) and PlayerData.get(player).bestFloor) or 0,
+		clears = (PlayerData.get(player) and PlayerData.get(player).clears) or {},
 		godly = fighter and fighter.godly or false,
 		doubleCoins = fighter and fighter.doubleCoins or false,
 		doubleDamage = fighter and fighter.doubleDamage or false,
@@ -1562,20 +1571,23 @@ local function roomCleared()
 			for _, player in ipairs(Players:GetPlayers()) do
 				if PlayerData.markCleared(player, currentDungeon) then
 					PlayerData.save(player)
-					refreshTitle(player, true)
 					for _, other in ipairs(Config.Dungeons) do
 						if other.requires == currentDungeon then
 							Toast:FireClient(player, "NEW DUNGEON UNLOCKED: " .. other.name)
 						end
 					end
 				end
+				-- every completed run counts, not just the first one
+				local totalClears = PlayerData.addClear(player, currentDungeon)
+				refreshTitle(player, true)
 				local reward = 120
 				local fighter = Fighters.get(player)
 				if fighter and fighter.doubleCoins then
 					reward = reward * 2
 				end
 				local total = PlayerData.addCoins(player, reward)
-				Toast:FireClient(player, "VICTORY!  +" .. reward .. " coins  (you have " .. total .. ")")
+				Toast:FireClient(player, "VICTORY!  +" .. reward .. " coins   (" ..
+					string.upper(Config.dungeon(currentDungeon).name) .. " cleared " .. totalClears .. "x)")
 			end
 			PlayerData.saveAll()
 			if Config.Endless.enabled then
@@ -8099,6 +8111,7 @@ local function blank()
 		coins = 150, -- welcome purse, enough for two rolls
 		owned = {},
 		cleared = {},
+		clears = {}, -- { keep = 12, crypt = 3 } - how many times each was beaten
 		class = "Knight",
 		bestFloor = 0, -- deepest Abyss floor ever reached
 	}
@@ -8136,6 +8149,9 @@ function PlayerData.load(player)
 	end
 	if type(data.bestFloor) ~= "number" then
 		data.bestFloor = 0
+	end
+	if type(data.clears) ~= "table" then
+		data.clears = {}
 	end
 
 	cache[player] = data
@@ -8192,6 +8208,22 @@ function PlayerData.grant(player, itemId)
 		data.owned[#data.owned + 1] = itemId
 	end
 	return data.owned
+end
+
+function PlayerData.clearCount(player, dungeonId)
+	local data = cache[player]
+	if not data or type(data.clears) ~= "table" then
+		return 0
+	end
+	return data.clears[dungeonId] or 0
+end
+
+-- Counts one beaten dungeon. Returns the new total, so callers can toast a milestone.
+function PlayerData.addClear(player, dungeonId)
+	local data = cache[player] or PlayerData.load(player)
+	data.clears = data.clears or {}
+	data.clears[dungeonId] = (data.clears[dungeonId] or 0) + 1
+	return data.clears[dungeonId]
 end
 
 function PlayerData.recordFloor(player, floor)
@@ -8908,7 +8940,7 @@ classesButton.Activated:Connect(function()
 end)
 
 -- ABYSS board: the five deepest runs. Built once, filled by the server.
-local boardPanel = makeFrame(gui, UDim2.fromOffset(212, 178), UDim2.new(1, -16, 0, 70), STONE, 0.25, 10)
+local boardPanel = makeFrame(gui, UDim2.fromOffset(212, 196), UDim2.new(1, -16, 0, 70), STONE, 0.25, 10)
 boardPanel.AnchorPoint = Vector2.new(1, 0)
 boardPanel.Visible = false
 stroke(boardPanel, GOLD, 1.2)
@@ -8924,6 +8956,9 @@ end
 
 local boardMine = makeLabel(boardPanel, "", UDim2.new(1, -16, 0, 18), UDim2.fromOffset(8, 154), 11, GOLD)
 boardMine.TextXAlignment = Enum.TextXAlignment.Left
+
+local boardClears = makeLabel(boardPanel, "", UDim2.new(1, -16, 0, 18), UDim2.fromOffset(8, 174), 10, MUTED)
+boardClears.TextXAlignment = Enum.TextXAlignment.Left
 
 LeaderboardRemote.OnClientEvent:Connect(function(list)
 	local hasAny = false
@@ -9694,6 +9729,14 @@ StateRemote.OnClientEvent:Connect(function(state)
 	classesButton.Visible = state.phase ~= "Fight"
 	boardPanel.Visible = state.phase == "Lobby" or state.phase == "Defeat"
 	boardMine.Text = "TITLE: " .. tostring(state.title or "-") .. "    BEST F" .. tostring(state.bestFloor or 0)
+	do
+		local parts = {}
+		for _, dungeon in ipairs(GameConfig.Dungeons) do
+			local count = state.clears and state.clears[dungeon.id] or 0
+			parts[#parts + 1] = string.upper(dungeon.id) .. " " .. count .. "x"
+		end
+		boardClears.Text = table.concat(parts, "    ")
+	end
 
 	local hp = math.max(0, math.floor(state.hp))
 	local maxHp = state.maxHp > 0 and state.maxHp or 1

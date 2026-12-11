@@ -128,6 +128,10 @@ local function equippedTitle(player)
 		if title.clear and PlayerData.hasCleared(player, title.clear) then
 			unlocked = true
 		end
+		if title.clears then
+			local need = title.clears.times or 1
+			unlocked = unlocked or PlayerData.clearCount(player, title.clears.id) >= need
+		end
 		if unlocked and (title.rank or 0) >= (best.rank or 0) then
 			best = title
 		end
@@ -287,6 +291,7 @@ local function stateFor(player)
 		combo = Fighters.combo(player),
 		title = equippedTitle(player).name,
 		bestFloor = (PlayerData.get(player) and PlayerData.get(player).bestFloor) or 0,
+		clears = (PlayerData.get(player) and PlayerData.get(player).clears) or {},
 		godly = fighter and fighter.godly or false,
 		doubleCoins = fighter and fighter.doubleCoins or false,
 		doubleDamage = fighter and fighter.doubleDamage or false,
@@ -491,20 +496,23 @@ local function roomCleared()
 			for _, player in ipairs(Players:GetPlayers()) do
 				if PlayerData.markCleared(player, currentDungeon) then
 					PlayerData.save(player)
-					refreshTitle(player, true)
 					for _, other in ipairs(Config.Dungeons) do
 						if other.requires == currentDungeon then
 							Toast:FireClient(player, "NEW DUNGEON UNLOCKED: " .. other.name)
 						end
 					end
 				end
+				-- every completed run counts, not just the first one
+				local totalClears = PlayerData.addClear(player, currentDungeon)
+				refreshTitle(player, true)
 				local reward = 120
 				local fighter = Fighters.get(player)
 				if fighter and fighter.doubleCoins then
 					reward = reward * 2
 				end
 				local total = PlayerData.addCoins(player, reward)
-				Toast:FireClient(player, "VICTORY!  +" .. reward .. " coins  (you have " .. total .. ")")
+				Toast:FireClient(player, "VICTORY!  +" .. reward .. " coins   (" ..
+					string.upper(Config.dungeon(currentDungeon).name) .. " cleared " .. totalClears .. "x)")
 			end
 			PlayerData.saveAll()
 			if Config.Endless.enabled then

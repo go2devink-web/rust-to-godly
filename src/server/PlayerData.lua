@@ -17,6 +17,7 @@ local function blank()
 		coins = 150, -- welcome purse, enough for two rolls
 		owned = {},
 		cleared = {},
+		clears = {}, -- { keep = 12, crypt = 3 } - how many times each was beaten
 		class = "Knight",
 		bestFloor = 0, -- deepest Abyss floor ever reached
 	}
@@ -54,6 +55,9 @@ function PlayerData.load(player)
 	end
 	if type(data.bestFloor) ~= "number" then
 		data.bestFloor = 0
+	end
+	if type(data.clears) ~= "table" then
+		data.clears = {}
 	end
 
 	cache[player] = data
@@ -110,6 +114,22 @@ function PlayerData.grant(player, itemId)
 		data.owned[#data.owned + 1] = itemId
 	end
 	return data.owned
+end
+
+function PlayerData.clearCount(player, dungeonId)
+	local data = cache[player]
+	if not data or type(data.clears) ~= "table" then
+		return 0
+	end
+	return data.clears[dungeonId] or 0
+end
+
+-- Counts one beaten dungeon. Returns the new total, so callers can toast a milestone.
+function PlayerData.addClear(player, dungeonId)
+	local data = cache[player] or PlayerData.load(player)
+	data.clears = data.clears or {}
+	data.clears[dungeonId] = (data.clears[dungeonId] or 0) + 1
+	return data.clears[dungeonId]
 end
 
 function PlayerData.recordFloor(player, floor)

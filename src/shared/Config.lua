@@ -249,6 +249,10 @@ Config.Titles = {
 	{ id = "walker", name = "ABYSS WALKER", rank = 4, floor = 8, color = Color3.fromRGB(190, 150, 255) },
 	{ id = "unbroken", name = "UNBROKEN", rank = 5, floor = 15, color = Color3.fromRGB(255, 140, 90) },
 	{ id = "godly", name = "RUST TO GODLY", rank = 6, floor = 25, color = Color3.fromRGB(255, 215, 90) },
+	-- grind titles: 100 clears of a dungeon. Harder than most of the floor ladder,
+	-- so they sit at the top of it.
+	{ id = "odyssey", name = "THE ODYSSEY", rank = 7, clears = { id = "keep", times = 100 }, color = Color3.fromRGB(255, 200, 120) },
+	{ id = "frostgiant", name = "FROST GIANT", rank = 8, clears = { id = "crypt", times = 100 }, color = Color3.fromRGB(150, 230, 255) },
 }
 
 -- Enemy damage is a flat number per kind, so the abyss needs its own multiplier on

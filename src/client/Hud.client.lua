@@ -664,7 +664,7 @@ classesButton.Activated:Connect(function()
 end)
 
 -- ABYSS board: the five deepest runs. Built once, filled by the server.
-local boardPanel = makeFrame(gui, UDim2.fromOffset(212, 178), UDim2.new(1, -16, 0, 70), STONE, 0.25, 10)
+local boardPanel = makeFrame(gui, UDim2.fromOffset(212, 196), UDim2.new(1, -16, 0, 70), STONE, 0.25, 10)
 boardPanel.AnchorPoint = Vector2.new(1, 0)
 boardPanel.Visible = false
 stroke(boardPanel, GOLD, 1.2)
@@ -680,6 +680,9 @@ end
 
 local boardMine = makeLabel(boardPanel, "", UDim2.new(1, -16, 0, 18), UDim2.fromOffset(8, 154), 11, GOLD)
 boardMine.TextXAlignment = Enum.TextXAlignment.Left
+
+local boardClears = makeLabel(boardPanel, "", UDim2.new(1, -16, 0, 18), UDim2.fromOffset(8, 174), 10, MUTED)
+boardClears.TextXAlignment = Enum.TextXAlignment.Left
 
 LeaderboardRemote.OnClientEvent:Connect(function(list)
 	local hasAny = false
@@ -1450,6 +1453,14 @@ StateRemote.OnClientEvent:Connect(function(state)
 	classesButton.Visible = state.phase ~= "Fight"
 	boardPanel.Visible = state.phase == "Lobby" or state.phase == "Defeat"
 	boardMine.Text = "TITLE: " .. tostring(state.title or "-") .. "    BEST F" .. tostring(state.bestFloor or 0)
+	do
+		local parts = {}
+		for _, dungeon in ipairs(GameConfig.Dungeons) do
+			local count = state.clears and state.clears[dungeon.id] or 0
+			parts[#parts + 1] = string.upper(dungeon.id) .. " " .. count .. "x"
+		end
+		boardClears.Text = table.concat(parts, "    ")
+	end
 
 	local hp = math.max(0, math.floor(state.hp))
 	local maxHp = state.maxHp > 0 and state.maxHp or 1
