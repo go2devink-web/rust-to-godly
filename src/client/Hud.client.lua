@@ -689,12 +689,15 @@ RunService.RenderStepped:Connect(function()
 	passShine.Position = UDim2.fromScale(-0.3 + ((t % 3.6) / 3.6) * 1.6, 0)
 end)
 
--- dungeon selector (M): a small birds-eye castle, arrows move along the dungeon chain-- left = easier, right = harder. Order comes from Config.Dungeons.
+-- dungeon selector (M): an isometric castle, arrows move along the dungeon chain.
+-- left = easier, right = harder. Order comes from Config.Dungeons.
 local DUNGEON_ICONS = {
 	keep = {
 		ground = Color3.fromRGB(56, 50, 42),
 		court = Color3.fromRGB(98, 116, 76),
 		stone = Color3.fromRGB(126, 120, 110),
+		stoneDark = Color3.fromRGB(88, 84, 78),
+		stoneLight = Color3.fromRGB(162, 156, 144),
 		tower = Color3.fromRGB(150, 144, 132),
 		roof = Color3.fromRGB(126, 64, 66),
 		accent = GOLD,
@@ -703,6 +706,8 @@ local DUNGEON_ICONS = {
 		ground = Color3.fromRGB(28, 36, 52),
 		court = Color3.fromRGB(122, 178, 206),
 		stone = Color3.fromRGB(94, 110, 134),
+		stoneDark = Color3.fromRGB(62, 76, 96),
+		stoneLight = Color3.fromRGB(136, 158, 184),
 		tower = Color3.fromRGB(132, 152, 178),
 		roof = Color3.fromRGB(66, 92, 128),
 		accent = Color3.fromRGB(150, 225, 255),
@@ -740,43 +745,124 @@ local function iconDot(parent, color, px, py, diameter)
 end
 
 local function makeCastleIcon(parent, palette)
+	-- Isometric castle: the near corner faces the viewer, both walls run away from it,
+	-- every course of bricks is its own frame, so the walls read as built stone.
 	local holder = Instance.new("Frame")
 	holder.Size = UDim2.fromScale(1, 1)
 	holder.BackgroundColor3 = palette.ground
 	holder.BorderSizePixel = 0
 	holder.Parent = parent
 	corner(holder, 10)
+	holder.ClipsDescendants = true
 
-	-- courtyard, then the outer wall (open in the middle at the bottom for the gate)
-	iconPart(holder, palette.court, 0.5, 0.52, 0.6, 0.56, "square")
-	iconPart(holder, palette.stone, 0.5, 0.16, 0.84, 0.07)
-	iconPart(holder, palette.stone, 0.27, 0.84, 0.3, 0.07)
-	iconPart(holder, palette.stone, 0.73, 0.84, 0.3, 0.07)
-	iconPart(holder, palette.stone, 0.15, 0.5, 0.07, 0.62)
-	iconPart(holder, palette.stone, 0.85, 0.5, 0.07, 0.62)
+	local BRICK_W = 12
+	local ROW_H = 10
+	local ROWS = 7
+	local COLS = 7
+	local SKEW = 5
+	local CORNER_X = 130
+	local BASE_Y = 146
+	local WALL_H = ROWS * ROW_H
 
-	for i = 0, 6 do
-		iconPart(holder, palette.stone, 0.17 + i * 0.11, 0.1, 0.05, 0.04)
+	local function box(x, y, w, h, color, radius)
+		local f = Instance.new("Frame")
+		f.Position = UDim2.fromOffset(x, y)
+		f.Size = UDim2.fromOffset(w, h)
+		f.BackgroundColor3 = color
+		f.BorderSizePixel = 0
+		f.Parent = holder
+		if radius then
+			corner(f, radius)
+		end
+		return f
 	end
 
-	for _, spot in ipairs({ { 0.15, 0.16 }, { 0.85, 0.16 }, { 0.15, 0.84 }, { 0.85, 0.84 } }) do
-		iconDot(holder, palette.tower, spot[1], spot[2], 26)
-		iconDot(holder, palette.roof, spot[1], spot[2], 15)
-		iconDot(holder, palette.accent, spot[1], spot[2], 7)
+	local function noise(seed)
+		local n = math.sin(seed * 12.9898) * 43758.5453
+		return (n - math.floor(n)) - 0.5
 	end
 
-	local keep = iconPart(holder, palette.tower, 0.5, 0.5, 0.26, 0.26, "square")
-	local roof = iconPart(keep, palette.roof, 0.5, 0.5, 0.72, 0.72, "square")
-	roof.Rotation = 45
-	iconPart(keep, palette.accent, 0.5, 0.5, 0.3, 0.3, "circle")
+	local function tone(base, shade, jitterSeed)
+		local j = noise(jitterSeed) * 16
+		return Color3.fromRGB(
+			math.clamp(math.floor(base.R * 255 * shade + j), 0, 255),
+			math.clamp(math.floor(base.G * 255 * shade + j), 0, 255),
+			math.clamp(math.floor(base.B * 255 * shade + j), 0, 255)
+		)
+	end
 
-	iconPart(holder, palette.accent, 0.5, 0.84, 0.12, 0.08, "square")
-	iconPart(holder, palette.court, 0.5, 0.95, 0.09, 0.1)
+	-- ground: a rotated square reads as a diamond from this angle
+	local ground = box(-28, BASE_Y - 22, 316, 80, palette.ground)
+	ground.Rotation = 0
+	local diamond = box(0, 0, 150, 150, palette.court)
+	diamond.AnchorPoint = Vector2.new(0.5, 0.5)
+	diamond.Position = UDim2.fromOffset(CORNER_X, BASE_Y - 4)
+	diamond.Rotation = 45
+	diamond.Size = UDim2.fromOffset(130, 60)
+	diamond.BackgroundTransparency = 0.25
+
+	for direction = -1, 1, 2 do
+		for r = 0, ROWS - 1 do
+			local y = BASE_Y - (r + 1) * ROW_H
+			local shift = (r + 1) * SKEW * direction
+			for c = 0, COLS - 1 do
+				local x
+				if direction < 0 then
+					x = CORNER_X + shift - (c + 1) * BRICK_W
+				else
+					x = CORNER_X + shift + c * BRICK_W
+				end
+				local base = (direction < 0) and palette.stoneDark or palette.stone
+				local shade = 1 - r * 0.045
+				box(x, y, BRICK_W - 1.5, ROW_H - 1.5, tone(base, shade, r * 31 + c * 7 + direction * 13), 1)
+			end
+		end
+
+		-- battlements along the top of the wall
+		local topY = BASE_Y - WALL_H
+		local shift = ROWS * SKEW * direction
+		for c = 0, COLS - 1, 2 do
+			local x
+			if direction < 0 then
+				x = CORNER_X + shift - (c + 1) * BRICK_W
+			else
+				x = CORNER_X + shift + c * BRICK_W
+			end
+			box(x, topY - 5, BRICK_W - 1.5, 5, tone(palette.stoneLight, 1, c + direction), 1)
+		end
+	end
+
+	local function tower(cx, baseY, height, width, bodyColor, capColor)
+		box(cx - width / 2, baseY - height, width, height, bodyColor, 2)
+		local band = baseY - height + 8
+		while band < baseY do
+			box(cx - width / 2, band, width, 1.6, palette.stoneDark)
+			band = band + 9
+		end
+		box(cx - width / 2 - 2, baseY - height - 6, width + 4, 6, capColor, 1)
+		for i = 0, 2 do
+			box(cx - width / 2 - 2 + i * ((width + 4) / 3) + 1, baseY - height - 11, (width + 4) / 3 - 3, 6, capColor, 1)
+		end
+	end
+
+	tower(CORNER_X - COLS * BRICK_W - ROWS * SKEW + 6, BASE_Y - WALL_H, 34, 22, palette.stoneDark, palette.stone)
+	tower(CORNER_X + COLS * BRICK_W + ROWS * SKEW - 6, BASE_Y - WALL_H, 34, 22, palette.stone, palette.stoneLight)
+	tower(CORNER_X, BASE_Y, 58, 26, palette.stone, palette.stoneLight)
+
+	-- gate
+	box(CORNER_X - 7, BASE_Y - 20, 14, 20, Color3.fromRGB(30, 26, 24), 6)
+	box(CORNER_X - 7, BASE_Y - 26, 14, 7, Color3.fromRGB(30, 26, 24), 3)
+
+	-- flag
+	box(CORNER_X - 1, BASE_Y - 80, 2, 22, Color3.fromRGB(70, 62, 52))
+	local flag = box(CORNER_X + 1, BASE_Y - 80, 15, 10, palette.roof)
+	flag.Rotation = -8
+
 	stroke(holder, GOLD, 1.2)
 	return holder
 end
 
-local dungeonPanel = makeFrame(gui, UDim2.fromOffset(320, 312), UDim2.new(1, -74, 0, 70), STONE, 0.04, 10)
+local dungeonPanel = makeFrame(gui, UDim2.fromOffset(320, 368), UDim2.new(1, -74, 0, 70), STONE, 0.04, 10)
 dungeonPanel.AnchorPoint = Vector2.new(1, 0)
 stroke(dungeonPanel, GOLD, 1.3)
 dungeonPanel.Visible = false
@@ -784,8 +870,8 @@ makeLabel(dungeonPanel, "DUNGEONS   (M to close)", UDim2.new(1, -24, 0, 20), UDi
 
 local function dungeonArrow(parent, text, x)
 	local button = Instance.new("TextButton")
-	button.Size = UDim2.fromOffset(30, 118)
-	button.Position = UDim2.fromOffset(x, 32)
+	button.Size = UDim2.fromOffset(26, 170)
+	button.Position = UDim2.fromOffset(x, 28)
 	button.BackgroundColor3 = Color3.fromRGB(30, 25, 21)
 	button.BackgroundTransparency = 0.25
 	button.Text = text
@@ -800,25 +886,25 @@ local function dungeonArrow(parent, text, x)
 end
 
 local dungeonIconHolder = Instance.new("Frame")
-dungeonIconHolder.Size = UDim2.fromOffset(206, 118)
-dungeonIconHolder.Position = UDim2.fromOffset(57, 32)
+dungeonIconHolder.Size = UDim2.fromOffset(260, 170)
+dungeonIconHolder.Position = UDim2.fromOffset(30, 28)
 dungeonIconHolder.BackgroundTransparency = 1
 dungeonIconHolder.Parent = dungeonPanel
 
-local leftArrow = dungeonArrow(dungeonPanel, "<", 10)
-local rightArrow = dungeonArrow(dungeonPanel, ">", 280)
+local leftArrow = dungeonArrow(dungeonPanel, "<", 2)
+local rightArrow = dungeonArrow(dungeonPanel, ">", 292)
 
-local dungeonName = makeLabel(dungeonPanel, "", UDim2.new(1, -24, 0, 26), UDim2.fromOffset(12, 154), 19, GOLD, Enum.Font.Antique)
-local dungeonIndexLabel = makeLabel(dungeonPanel, "", UDim2.fromOffset(44, 18), UDim2.fromOffset(12, 178), 10, MUTED, Enum.Font.GothamBold)
+local dungeonName = makeLabel(dungeonPanel, "", UDim2.new(1, -24, 0, 26), UDim2.fromOffset(12, 206), 19, GOLD, Enum.Font.Antique)
+local dungeonIndexLabel = makeLabel(dungeonPanel, "", UDim2.fromOffset(44, 18), UDim2.fromOffset(12, 232), 10, MUTED, Enum.Font.GothamBold)
 dungeonIndexLabel.TextXAlignment = Enum.TextXAlignment.Left
-local dungeonBadge = makeLabel(dungeonPanel, "", UDim2.new(1, -70, 0, 18), UDim2.fromOffset(12, 178), 10, GOLD, Enum.Font.GothamBold)
-local dungeonDesc = makeLabel(dungeonPanel, "", UDim2.new(1, -30, 0, 34), UDim2.fromOffset(15, 198), 11, MUTED)
+local dungeonBadge = makeLabel(dungeonPanel, "", UDim2.new(1, -70, 0, 18), UDim2.fromOffset(12, 232), 10, GOLD, Enum.Font.GothamBold)
+local dungeonDesc = makeLabel(dungeonPanel, "", UDim2.new(1, -30, 0, 34), UDim2.fromOffset(15, 254), 11, MUTED)
 dungeonDesc.TextWrapped = true
 dungeonDesc.TextYAlignment = Enum.TextYAlignment.Top
 
 local enterButton = Instance.new("TextButton")
 enterButton.Size = UDim2.fromOffset(296, 34)
-enterButton.Position = UDim2.fromOffset(12, 240)
+enterButton.Position = UDim2.fromOffset(12, 296)
 enterButton.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
 enterButton.BackgroundTransparency = 0.15
 enterButton.Text = "ENTER DUNGEON"
@@ -830,8 +916,8 @@ enterButton.Parent = dungeonPanel
 corner(enterButton, 8)
 stroke(enterButton, GOLD, 1.2)
 
-makeLabel(dungeonPanel, "easier", UDim2.fromOffset(40, 14), UDim2.fromOffset(8, 286), 10, MUTED)
-makeLabel(dungeonPanel, "harder", UDim2.fromOffset(40, 14), UDim2.new(1, -48, 0, 286), 10, MUTED)
+makeLabel(dungeonPanel, "easier", UDim2.fromOffset(40, 14), UDim2.fromOffset(8, 340), 10, MUTED)
+makeLabel(dungeonPanel, "harder", UDim2.fromOffset(40, 14), UDim2.new(1, -48, 0, 340), 10, MUTED)
 
 local dungeonIndex = 1
 local lastState = nil

@@ -706,3 +706,19 @@ oAttackUntil.
 - Renamed the hound: the humanoid rig makes a four-legged wolf impossible, and a bipedal "hound"
   read as a man in a snout mask. It is a Frost Stalker, which is what it looks like.
 - Verified: 12/12 files parse, no undefined identifiers, all three rendered and checked.
+
+## 2026-12-11 - the map icon is a real castle now, not a floor plan
+
+- Replaced the flat top-down icon with an isometric one: the near corner of the castle faces the
+  viewer, both walls run away to the left and right, and each wall is a grid of individual brick
+  frames (7 courses x 7 bricks per wall, with per-brick colour jitter so they do not look tiled).
+- Left wall is shaded darker than the right, which is what sells the depth.
+- Towers at both far ends and one in the middle carrying the gate: brick bands, a cap and three
+  merlons each. A small pennant on the keep, and a rotated diamond of courtyard under the walls.
+- Icon grew from 206x118 to 260x170 to give the bricks room; the panel grew to 320x368 and every
+  label below it moved down to match.
+- The keep and the crypt still have their own palettes (warm stone vs blue ice) so the two
+  dungeons read differently at a glance.
+- Verified: 12/12 files parse, no undefined identifiers, mocked at 2x in preview/map-icons.png
+  before shipping.
+- Frame count: ~150 frames per icon, built once per dungeon switch, cached by dungeon id.
