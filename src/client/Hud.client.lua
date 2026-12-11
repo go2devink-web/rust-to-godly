@@ -697,12 +697,16 @@ local passOwned = false
 local coinOwned = false
 local damageOwned = false
 
-local PASS_BAR_LENGTH = 250
+-- The bundle sits at the top of a three-row column on the left edge, above the two
+-- boost pills, so all three read as one group of things you can buy.
+local PASS_BAR_WIDTH = 150
+local PASS_BAR_HEIGHT = 46
+local PASS_COLUMN_X = 74
+
 local passButton = Instance.new("TextButton")
-passButton.Size = UDim2.fromOffset(PASS_BAR_LENGTH, 56)
-passButton.AnchorPoint = Vector2.new(0.5, 0.5)
-passButton.Position = UDim2.new(0, 38, 0.78, 0)
-passButton.Rotation = 90
+passButton.Size = UDim2.fromOffset(PASS_BAR_WIDTH, PASS_BAR_HEIGHT)
+passButton.AnchorPoint = Vector2.new(0, 0.5)
+passButton.Position = UDim2.new(0, PASS_COLUMN_X, 0.78, -86)
 passButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 passButton.BackgroundTransparency = 0
 passButton.Text = "GODLY BUNDLE"
@@ -719,7 +723,7 @@ local passStroke = stroke(passButton, Color3.fromRGB(255, 255, 255), 1.6)
 passButton.ClipsDescendants = true
 
 local passGradient = Instance.new("UIGradient")
-passGradient.Rotation = 90
+passGradient.Rotation = 0
 passGradient.Color = rainbowSequences[1]
 passGradient.Parent = passButton
 
@@ -742,7 +746,7 @@ shineGradient.Parent = passShine
 local passTag = Instance.new("TextLabel")
 passTag.Size = UDim2.fromOffset(60, 22)
 passTag.AnchorPoint = Vector2.new(0.5, 0.5)
-passTag.Position = UDim2.fromScale(0.9, 0.5)
+passTag.Position = UDim2.fromScale(0.78, 0.5)
 passTag.BackgroundColor3 = Color3.fromRGB(28, 18, 36)
 passTag.BackgroundTransparency = 0.25
 passTag.BorderSizePixel = 0
@@ -766,9 +770,9 @@ local damageGradient = nil
 
 local function boostPill(text, yOffset, key)
 	local pill = Instance.new("TextButton")
-	pill.Size = UDim2.fromOffset(128, 42)
+	pill.Size = UDim2.fromOffset(PASS_BAR_WIDTH, 42)
 	pill.AnchorPoint = Vector2.new(0, 0.5)
-	pill.Position = UDim2.new(0, 74, 0.78, yOffset)
+	pill.Position = UDim2.new(0, PASS_COLUMN_X, 0.78, yOffset)
 	pill.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	pill.BackgroundTransparency = 0
 	pill.Text = text
@@ -814,10 +818,10 @@ RunService.RenderStepped:Connect(function()
 	if passOwned then
 		return
 	end
-	passButton.Rotation = 90 + math.sin(t * 8.5) * 1.7
+	passButton.Rotation = math.sin(t * 8.5) * 0.9
 	local pop = math.max(0, math.sin(t * 0.9)) ^ 14 * 0.07
 	local pulse = 1 + math.sin(t * 3.2) * 0.022 + pop
-	passButton.Size = UDim2.fromOffset(PASS_BAR_LENGTH * pulse, 56 * pulse)
+	passButton.Size = UDim2.fromOffset(PASS_BAR_WIDTH * pulse, PASS_BAR_HEIGHT * pulse)
 	passStroke.Thickness = 1.5 + (math.sin(t * 3.2) + 1) * 0.55
 	passShine.Position = UDim2.fromScale(-0.3 + ((t % 3.6) / 3.6) * 1.6, 0)
 end)
@@ -1448,8 +1452,8 @@ StateRemote.OnClientEvent:Connect(function(state)
 
 	if passOwned then
 		passButton.Text = "GODLY BUNDLE - OWNED"
-		passButton.Rotation = 90
-		passButton.Size = UDim2.fromOffset(PASS_BAR_LENGTH, 56)
+		passButton.Rotation = 0
+		passButton.Size = UDim2.fromOffset(PASS_BAR_WIDTH, PASS_BAR_HEIGHT)
 		passButton.TextStrokeTransparency = 0.55
 		passShine.Visible = false
 		passTag.Visible = false

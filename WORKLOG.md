@@ -816,3 +816,17 @@ feels empty. Plus the difficulty was a bit too hard.
   pass and the 2x Money / 2x Damage passes.
 - Also corrected stale claims in that section: it said "no sound effects yet" (sounds shipped) and
   "no saved progress" (coins and classes save through a DataStore).
+
+## 2026-12-11 - Godly Bundle banner turned upright, stacked above the boosts
+
+- The bundle was a vertical bar (Rotation 90) stuck on the left edge, which read as odd next to
+  two horizontal pills. It is now a normal horizontal bar sitting directly above them.
+- One shared column: `PASS_BAR_WIDTH = 150`, `PASS_COLUMN_X = 74`, same left edge for all
+  three, bundle 46 tall at `0.78H - 86`, boosts at `-34` and `+34`. Widths were 250 and 128
+  before, so they did not line up.
+- Gradient rotation 0 so the rainbow flows left to right across a horizontal bar; the shine sweep,
+  the pulse and the small wobble still run. The OWNED state no longer snaps back to Rotation 90 /
+  the old size - that reset lived in the state handler and would have un-fixed it on the first
+  state tick after buying.
+- README updated to describe the column.
+- Verified: 12/12 files parse, place rebuilt.
