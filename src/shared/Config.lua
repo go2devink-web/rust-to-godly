@@ -814,6 +814,13 @@ function Config.skinsFor(swordId)
 	return Config.Skins[swordId] or {}
 end
 
+-- Rolling for a skin, the same shape as the class chest: pay, get a random one,
+-- duplicates pay a little back.
+Config.SkinRoll = {
+	cost = 50,
+	refund = 20,
+}
+
 function Config.skinFor(swordId, skinId)
 	for _, skin in ipairs(Config.skinsFor(swordId)) do
 		if skin.id == skinId then

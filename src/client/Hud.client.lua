@@ -26,6 +26,8 @@ local ShopOpenRemote = remotes:WaitForChild("ShopOpen")
 local LeaderboardRemote = remotes:WaitForChild("Leaderboard")
 local PickTitleRemote = remotes:WaitForChild("PickTitle")
 local BuySkinRemote = remotes:WaitForChild("BuySkin")
+local SkinRollRemote = remotes:WaitForChild("SkinRoll")
+local SkinResultRemote = remotes:WaitForChild("SkinResult")
 local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
 local SelectDifficultyRemote = remotes:WaitForChild("SelectDifficulty")
 local HitRemote = remotes:WaitForChild("Hit")
@@ -826,7 +828,7 @@ skinButton.Parent = gui
 corner(skinButton, 10)
 stroke(skinButton, GOLD, 1.3)
 
-local skinPanel = makeFrame(gui, UDim2.fromOffset(430, 520), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
+local skinPanel = makeFrame(gui, UDim2.fromOffset(430, 612), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
 skinPanel.AnchorPoint = Vector2.new(0.5, 0.5)
 skinPanel.Visible = false
 stroke(skinPanel, GOLD, 1.6)
@@ -834,6 +836,7 @@ local skinHeader = makeLabel(skinPanel, "BLADE SKINS   (K to close)", UDim2.new(
 skinHeader.TextXAlignment = Enum.TextXAlignment.Left
 
 local skinRows = {}
+local skinRolling = false
 local rowIndex = 0
 for _, tierDef in ipairs(GameConfig.Swords) do
 	for _, skin in ipairs(GameConfig.skinsFor(tierDef.id)) do
@@ -864,6 +867,86 @@ end
 skinButton.Activated:Connect(function()
 	playSfx("ui")
 	skinPanel.Visible = not skinPanel.Visible
+end)
+
+-- roll a random skin: same gamble as the class chest
+local skinRollButton = Instance.new("TextButton")
+skinRollButton.Size = UDim2.new(1, -32, 0, 34)
+skinRollButton.Position = UDim2.fromOffset(16, 524)
+skinRollButton.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
+skinRollButton.BackgroundTransparency = 0.1
+skinRollButton.Text = "ROLL A SKIN  -  " .. tostring((GameConfig.SkinRoll and GameConfig.SkinRoll.cost) or 50) .. " coins"
+skinRollButton.TextColor3 = GOLD
+skinRollButton.Font = Enum.Font.GothamBold
+skinRollButton.TextSize = 13
+skinRollButton.BorderSizePixel = 0
+skinRollButton.Parent = skinPanel
+corner(skinRollButton, 8)
+stroke(skinRollButton, GOLD, 1.4)
+
+skinRollButton.Activated:Connect(function()
+	if skinRolling then
+		return
+	end
+	playSfx("ui")
+	SkinRollRemote:FireServer()
+end)
+
+local skinResultLabel = makeLabel(skinPanel, "", UDim2.new(1, -32, 0, 22), UDim2.fromOffset(16, 566), 12, MUTED)
+skinResultLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+-- the roll: a highlight hops between rows, then lands on the winner
+SkinResultRemote.OnClientEvent:Connect(function(result)
+	if typeof(result) ~= "table" then
+		return
+	end
+	if not result.ok then
+		skinResultLabel.Text = tostring(result.reason or "No coins")
+		skinResultLabel.TextColor3 = RED
+		return
+	end
+
+	skinRolling = true
+	skinResultLabel.Text = "ROLLING..."
+	skinResultLabel.TextColor3 = MUTED
+
+	task.spawn(function()
+		local finishing = os.clock() + 1.2
+		while os.clock() < finishing do
+			for _, entry in ipairs(skinRows) do
+				entry.stroke.Color = MUTED
+				entry.row.BackgroundTransparency = 0.45
+			end
+			local hop = skinRows[math.random(1, #skinRows)]
+			if hop then
+				hop.stroke.Color = GOLD
+				hop.row.BackgroundTransparency = 0.05
+			end
+			playSfx("ui")
+			task.wait(0.07)
+		end
+
+		for _, entry in ipairs(skinRows) do
+			entry.stroke.Color = MUTED
+			entry.row.BackgroundTransparency = 0.45
+			if entry.key == result.key then
+				entry.stroke.Color = GOLD
+				entry.stroke.Thickness = 2
+				entry.row.BackgroundTransparency = 0
+				entry.row.TextColor3 = GOLD
+			end
+		end
+
+		if result.isNew then
+			skinResultLabel.Text = "NEW SKIN: " .. tostring(result.tierName) .. " - " .. tostring(result.skinName)
+			skinResultLabel.TextColor3 = GOLD
+			playSfx("coin")
+		else
+			skinResultLabel.Text = "DUPLICATE  -  +" .. tostring(result.refund) .. " coins back"
+			skinResultLabel.TextColor3 = MUTED
+		end
+		skinRolling = false
+	end)
 end)
 
 -- game pass banner: long bar on the left edge (the right edge is the ability column),
@@ -1754,7 +1837,9 @@ StateRemote.OnClientEvent:Connect(function(state)
 		for _, entry in ipairs(skinRows) do
 			local owned = ownedSet[entry.key] == true
 			local worn = choices[entry.tier.id] == entry.skin.id
-			if worn then
+			if skinRolling then
+				-- the roll animation owns the row colours until it lands
+			elseif worn then
 				entry.row.Text = "  " .. string.upper(entry.tier.name) .. "  -  " .. entry.skin.name .. "   WORN"
 				entry.row.TextColor3 = GOLD
 				entry.row.BackgroundTransparency = 0.02

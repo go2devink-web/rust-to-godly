@@ -1357,3 +1357,17 @@ update sits above the specials - check-globals caught it.
   `data.skinChoice[tierId]`, then re-equips. Clicking an owned skin just wears it.
 - HUD: **SKINS** button and K, panel lists all 15 with WORN / OWNED / price states.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt (517 KB).
+
+## 2026-12-11 - skin gambling, like the class chest
+
+- **ROLL A SKIN** button in the SKINS panel: `Config.SkinRoll = { cost = 50, refund = 20 }`. Server
+  picks uniformly from all 15 skins, charges the coins, and refunds 20 on a duplicate - same shape as
+  the class reel.
+- New skins are worn immediately for their tier. Result arrives via a `SkinResult` remote so the
+  client only animates; it cannot choose the outcome.
+- Client animation: a gold highlight hops between rows every 70ms for 1.2s, then lands on the winner
+  with a thicker border; the label reads "NEW SKIN: DIAMOND - TOXIC" or "DUPLICATE - +20 coins
+  back". The state handler stops touching row colours while `skinRolling` so the animation is not
+  overwritten by the 0.12s state tick.
+- Blocked during a fight, like the class chest.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
