@@ -18,8 +18,28 @@ local Classes = require(ReplicatedStorage:WaitForChild("Classes"))
 
 Players.CharacterAutoLoads = false
 
-local arena = World.build(Config.DefaultDungeon)
-Config.ActiveRule = Config.dungeon(Config.DefaultDungeon).rule
+local arena = World.build(Config.DefaultDungeon)
+Config.ActiveRule = Config.dungeon(Config.DefaultDungeon).rule
+
+-- Tell the developer (not the player) which passes are still unset, once, in Output.
+do
+	local missing = {}
+	if (Config.GodlyGamePassID or 0) <= 0 then
+		table.insert(missing, "Godly Bundle")
+	end
+	if (Config.GamePassClassID or 0) <= 0 then
+		table.insert(missing, "Angelic class pass")
+	end
+	if (Config.CoinPassID or 0) <= 0 then
+		table.insert(missing, "2x Money")
+	end
+	if (Config.DamagePassID or 0) <= 0 then
+		table.insert(missing, "2x Damage")
+	end
+	if #missing > 0 then
+		print("[RUST TO GODLY] Passes not on sale yet: " .. table.concat(missing, ", ") .. " - paste their ids into Config.lua")
+	end
+end
 World.buildLobby()
 Enemies.init(workspace)
 Shots.init(workspace)

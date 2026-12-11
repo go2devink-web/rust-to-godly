@@ -500,6 +500,20 @@ Equip the Mage and your sword becomes a glowing staff.
 - Trade-off: the slowest class (speed 16). Everything hits hard, but getting cornered hurts.
 
 ## The Godly Bundle (300 Robux)
+
+Four passes exist in the code and none of them are on sale, because a pass has to be created on
+Roblox's website before a game can check for it. `Config.lua` has one field per pass:
+
+| Pass | Price | Config field | Grants |
+|---|---|---|---|
+| **Godly Bundle** | 300 | `GodlyGamePassID` | Godly Sword, +600 max HP, **Angelic class** |
+| **Angelic** | 500 | `GamePassClassID` | Angelic class on its own (optional - the bundle includes it) |
+| **2x Money** | 150 | `CoinPassID` | double monster coins |
+| **2x Damage** | 200 | `DamagePassID` | double damage |
+
+Leave a field at `0` and that pass is simply not sold - the button answers "not on sale yet"
+instead of failing silently. The server prints which ones are unset into Studio's **Output** at
+start, so you can see what is missing at a glance.
 The Godly Sword is a Roblox **game pass**. Roblox does not let a place file create a game
 pass by itself, so there are two one-time steps:
 

@@ -941,6 +941,19 @@ function Config.enemyDamageScale(room)
 	return 1 + 0.09 * (room - Config.MaxRooms)
 end
 
+--[[ PASSES - the only numbers you paste after creating them on roblox.com
+
+	Creator Dashboard -> your experience -> Monetization -> Passes -> Create a Pass.
+
+	Pass name        Price    Config field            Grants
+	Godly Bundle     300      GodlyGamePassID         Godly Sword, +600 max HP, Angelic class
+	Angelic          500      GamePassClassID         Angelic class on its own
+	2x Money         150      CoinPassID              double monster coins
+	2x Damage        200      DamagePassID            double damage
+
+	Leave a field at 0 and that pass simply is not sold: the button answers
+	"not on sale yet" instead of failing silently. Nothing crashes.
+]]
 -- Put the id of your "Godly Bundle" game pass here (README explains how to make one).
 -- While the id is 0 the in-game GODLY button explains that the pass is not published yet.
 Config.GodlyGamePassID = 0

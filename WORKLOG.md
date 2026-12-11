@@ -1409,3 +1409,14 @@ update sits above the specials - check-globals caught it.
   a blank body for it, which is exactly the "person in a dog mask" problem again. The Ogre took the
   centre instead.
 - Verified: image rendered and read back; text legible; models grounded by shadows.
+
+## 2026-12-11 - game passes: wiring ready, creation is a website step
+
+- Added a single `[[ PASSES ]]` block at the top of the pass settings in `Config.lua`: the four
+  passes, their prices, which field each one needs and exactly what it grants, as a comment in the
+  file people actually open.
+- Game.server now prints one line in Studio's Output at startup listing any pass with id 0, so
+  "why is the banner not selling anything" answers itself.
+- Nothing else to code: the purchase path, ownership checks, grants and grants-on-join already
+  existed and are exercised by the existing 0-id fallbacks.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt (529 KB).
