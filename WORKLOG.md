@@ -805,3 +805,14 @@ feels empty. Plus the difficulty was a bit too hard.
   and fires `ShopOpen`. Same panel, same roll/equip logic as before.
 - README updated (it used to say "walk up to the chest and press E").
 - Verified: 12/12 files parse, place rebuilt.
+
+## 2026-12-11 - Godly Bundle status written down
+
+- No code change. The bundle has been built since the start (banner, Roblox purchase window,
+  Fighters.grantGodly for sword + armor), but it cannot sell anything while
+  `Config.GodlyGamePassID = 0` and the experience is unpublished.
+- Rewrote "Known limits / next steps" so the blocker is impossible to forget: publish the
+  experience, create the pass (Godly Bundle, 300 Robux), paste the ID. Same for the Angelic class
+  pass and the 2x Money / 2x Damage passes.
+- Also corrected stale claims in that section: it said "no sound effects yet" (sounds shipped) and
+  "no saved progress" (coins and classes save through a DataStore).

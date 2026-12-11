@@ -369,13 +369,29 @@ Studio plugin using `default.project.json`.
 
 ## Known limits / next steps
 
-- No sound effects yet (sword swings, hits, boss roars). Add `Sound` objects with your own
-  free audio IDs in `Swords.lua` / `Enemies.lua`.
-- Enemy and sword models are built from parts, not meshes. Enemies are full R15-style
-  humanoid rigs (torso, arms, legs, hands, feet, Motor6D joints), so mesh swaps or
-  Roblox animations can be layered on later.
-- No leaderboard or saved progress between sessions yet â€” every run starts fresh.
-- The Godly Sword is per-server unlock via game pass ownership, checked when a player joins.
+**Waiting on you (Roblox website, cannot be done from code):**
+
+- **The Godly Bundle is not on sale yet.** The whole flow is built: gold banner down the left edge,
+  Roblox's own purchase window, immediate grant of Godly Sword + Godly Armor. It stays inert because
+  `Config.GodlyGamePassID = 0`. Two steps fix it: publish the experience, then
+  **Monetization -> Passes -> Create a Pass** (`Godly Bundle`, 300 Robux), and paste the pass ID
+  into `Config.lua`. Same story for the **Angelic** class pass (`Config.GamePassClassID`) and the
+  two boost passes (**2x Money**, **2x Damage**). Until then it answers
+  "The Godly Bundle is not on sale yet".
+- **The game is not published.** Everything runs in Studio; there is no public experience yet.
+  Publishing is what gives you a game page, a link to share, and somewhere to attach passes.
+
+**Known limits:**
+
+- Combat sound effects are silent on purpose: Roblox only plays uploaded audio, and the four combat
+  slots (`swing`, `hit`, `hurt`, `boss`) need real IDs. Enemy death, coins, reload, purchase, UI,
+  victory and the theme music all work today using sounds bundled inside the Roblox client.
+- Enemy and sword models are built from parts, not meshes. Enemies are full R15-style humanoid rigs
+  (torso, arms, legs, hands, feet, Motor6D joints) with a procedural walk cycle, so mesh swaps or
+  Roblox's own animations can be layered on later.
+- No leaderboard. Coins and unlocked classes do persist between sessions through a DataStore, but
+  best-run stats are not recorded anywhere.
+- The secret code (`K33P-0F-TH3-D34D`) lives in a public repo, so it is a tester shortcut only.
 
 ## License
 
