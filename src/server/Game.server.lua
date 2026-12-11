@@ -247,7 +247,7 @@ local function gatherTargets()
 			local humanoid = character:FindFirstChildOfClass("Humanoid")
 			local root = character:FindFirstChild("HumanoidRootPart")
 			if humanoid and root and humanoid.Health > 0 then
-				targets[#targets + 1] = { player = player, hrp = root }
+				targets[#targets + 1] = { player = player, hrp = root, crouched = Fighters.isCrouched(player) }
 			end
 		end
 	end
@@ -290,6 +290,7 @@ local function stateFor(player)
 		tier = Fighters.tierFor(player),
 		combo = Fighters.combo(player),
 		title = equippedTitle(player).name,
+		crouched = Fighters.isCrouched(player),
 		bestFloor = (PlayerData.get(player) and PlayerData.get(player).bestFloor) or 0,
 		clears = (PlayerData.get(player) and PlayerData.get(player).clears) or {},
 		godly = fighter and fighter.godly or false,
@@ -720,6 +721,11 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 		if action == "swing" or action == "shoot" then
 			return
 		end
+	end
+
+	if action == "crouch" then
+		Fighters.setCrouch(player, charge >= 0.5)
+		return
 	end
 
 	if action == "swing" then

@@ -988,3 +988,19 @@ feels empty. Plus the difficulty was a bit too hard.
   restores the tint after half a second.
 - README: boss section, enemy list, and a full "The Ice Warden" section with the noise table.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt, previews rendered.
+
+## 2026-12-11 - crouch on hold-S, silent to the Warden
+
+- Hold `S` to crouch: 45% walk speed, hip height dropped, camera lowered, and a
+  "CROUCHED - SILENT" label above the hint bar.
+- Server authoritative: the client only sends `Action("crouch", nil, 1/0)` on key down/up, and
+  `Fighters.setCrouch` applies speed, `Humanoid.HipHeight` and `CameraOffset`.
+- Hip height is remembered from the rig (`f.baseHipHeight`) instead of hardcoding R15's 2, so an
+  R6 character does not float when it stands back up.
+- `gatherTargets` tags each target with `crouched`, and `hearPlayers` zeroes the footstep
+  noise for crouched players - silent at any speed.
+- Deliberate exception: **attacks still make noise while crouched**. A crouched player hitting the
+  boss silently would make the boss unable to ever react.
+- Respawn clears the crouch flag so you do not come back flagged silent with normal speed.
+- README: controls table, Warden noise table and the two caveats.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.

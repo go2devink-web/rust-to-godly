@@ -31,6 +31,7 @@ That is the whole game. Nothing to install, no plugins, no assets to upload.
 | Swing sword | Left mouse button (hold to keep swinging) |
 | Jump | `Space` (press again mid-air for a double jump) |
 | Sprint | `Shift` (burst of speed, 3s cooldown) |
+| Crouch | `S` (hold - slower, lower, and silent to the Ice Warden) |
 | Shift lock | on by default, toggle with `X` or the SET panel |
 | Dungeon list | `M` or the MAP button (top right) |
 | Sword Spin (damage everything around you) | `E` |
@@ -133,6 +134,7 @@ hunts by sound:
 | What you do | What it hears |
 |---|---|
 | Stand still | **nothing** - it loses you after ~4 seconds |
+| Crouch (hold `S`) and walk | **nothing** - crouched movement is silent |
 | Walk | heard within **80 studs** |
 | Sprint | heard within **~150 studs** (it ramps with your speed) |
 | Swing your sword | heard within **~190 studs** - attacks are the loudest thing you can do |
@@ -145,6 +147,14 @@ hunts by sound:
 
 The practical fight: hit it, then **stop moving**. Let it walk to where you were, step aside and
 hit again. Ranged classes have it easier - but every shot still makes noise.
+
+**Crouch (hold `S`) beats its ears completely.** Crouched movement is silent at any speed, and you
+walk at 45% speed with the camera lowered. Two honest caveats:
+
+- **Swinging still makes noise while crouched.** Otherwise you could stand in front of it and hit
+  it forever - the boss would have nothing to react to.
+- **Under 11 studs it feels you anyway.** Crouching is not an invisibility cloak; it is how you
+  cross the room without being tracked.
 
 Tuning: `blind`, `hearing` and `reach` on the `IceWarden` entry in `Enemies.lua`.
 

@@ -436,6 +436,13 @@ Config.UpgradeTime = 18
 Config.EndTime = 9
 Config.ReviveTime = 4
 
+-- Crouch (hold S): slower, lower, and silent to anything that hunts by sound.
+Config.Crouch = {
+	speedMul = 0.45,
+	hipDrop = 0.55,
+	cameraDrop = 0.8,
+}
+
 -- The Abyss: endless mode. After the boss room the gate keeps opening, rooms get
 -- harder forever, and a death ends the run instead of restarting the room. The
 -- floor you reached is saved and ranked.
@@ -1322,7 +1329,7 @@ local function gatherTargets()
 			local humanoid = character:FindFirstChildOfClass("Humanoid")
 			local root = character:FindFirstChild("HumanoidRootPart")
 			if humanoid and root and humanoid.Health > 0 then
-				targets[#targets + 1] = { player = player, hrp = root }
+				targets[#targets + 1] = { player = player, hrp = root, crouched = Fighters.isCrouched(player) }
 			end
 		end
 	end
@@ -1365,6 +1372,7 @@ local function stateFor(player)
 		tier = Fighters.tierFor(player),
 		combo = Fighters.combo(player),
 		title = equippedTitle(player).name,
+		crouched = Fighters.isCrouched(player),
 		bestFloor = (PlayerData.get(player) and PlayerData.get(player).bestFloor) or 0,
 		clears = (PlayerData.get(player) and PlayerData.get(player).clears) or {},
 		godly = fighter and fighter.godly or false,
@@ -1795,6 +1803,11 @@ Action.OnServerEvent:Connect(function(player, action, dir, charge)
 		if action == "swing" or action == "shoot" then
 			return
 		end
+	end
+
+	if action == "crouch" then
+		Fighters.setCrouch(player, charge >= 0.5)
+		return
 	end
 
 	if action == "swing" then
@@ -4473,6 +4486,10 @@ local function updateWarden(enemy, dt)
 			local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
 			local dist = flatDistance(pos, hrp.Position)
 			local loudness = speed > 3 and math.clamp(speed / 20, 0.6, 1.9) or 0
+			-- crouching is silent: no footstep noise at all
+			if target.crouched then
+				loudness = 0
+			end
 			if loudness > 0 and dist <= hearing * loudness then
 				heard = hrp.Position
 			elseif dist <= 11 then
@@ -6111,6 +6128,35 @@ function Fighters.addScrap(player, amount)
 	return f.scrap
 end
 
+function Fighters.setCrouch(player, on)
+	local f = fighters[player]
+	if not f or f.crouched == on then
+		return
+	end
+	f.crouched = on
+
+	local humanoid = getHumanoid(player)
+	if not humanoid then
+		return
+	end
+	local crouch = Config.Crouch or {}
+	local base = f.stats.walkSpeed or Config.PlayerWalkSpeed
+	humanoid.WalkSpeed = on and math.max(6, base * (crouch.speedMul or 0.45)) or base
+	if on then
+		-- remember the rig's own hip height rather than assuming R15's value
+		f.baseHipHeight = f.baseHipHeight or humanoid.HipHeight
+		humanoid.HipHeight = f.baseHipHeight - (crouch.hipDrop or 0.55)
+	else
+		humanoid.HipHeight = f.baseHipHeight or humanoid.HipHeight
+	end
+	humanoid.CameraOffset = on and Vector3.new(0, -(crouch.cameraDrop or 0.8), 0) or Vector3.new(0, 0, 0)
+end
+
+function Fighters.isCrouched(player)
+	local f = fighters[player]
+	return f ~= nil and f.crouched == true
+end
+
 function Fighters.setTier(player, tier)	local f = fighters[player]
 	if not f then
 		return
@@ -7624,6 +7670,7 @@ function Fighters.revive(player)
 	end
 	f.down = false
 	f.downUntil = 0
+	f.crouched = false -- a respawn puts you back on your feet
 	local humanoid = getHumanoid(player)
 	if humanoid and humanoid.Health > 0 then
 		humanoid.Health = humanoid.MaxHealth
@@ -8987,7 +9034,10 @@ swingButton.Activated:Connect(function()
 end)
 
 -- hint
-local hint = makeLabel(gui, "LMB swing (3-hit combo)   -   SHIFT sprint   -   E spin   -   Q slam   -   R rally", UDim2.fromOffset(760, 20), UDim2.new(0.5, 0, 1, -12), 12, MUTED)
+local hint = makeLabel(gui, "LMB swing (3-hit combo)   -   SHIFT sprint   -   S crouch   -   E spin   -   Q slam   -   R rally", UDim2.fromOffset(760, 20), UDim2.new(0.5, 0, 1, -12), 12, MUTED)
+
+local crouchLabel = makeLabel(gui, "CROUCHED  -  SILENT", UDim2.fromOffset(300, 22), UDim2.new(0.5, 0, 1, -36), 13, GOLD, Enum.Font.Antique)
+crouchLabel.Visible = false
 hint.AnchorPoint = Vector2.new(0.5, 1)
 hint.TextTransparency = 0.25
 
@@ -9911,6 +9961,7 @@ StateRemote.OnClientEvent:Connect(function(state)
 	end
 
 	classesButton.Visible = state.phase ~= "Fight"
+	crouchLabel.Visible = state.crouched == true
 	boardPanel.Visible = state.phase == "Lobby" or state.phase == "Defeat"
 	boardMine.Text = "TITLE: " .. tostring(state.title or "-") .. "    BEST F" .. tostring(state.bestFloor or 0)
 	do
@@ -10059,6 +10110,9 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		end
 	elseif input.KeyCode == Enum.KeyCode.LeftShift then
 		Action:FireServer("dash", aimDir())
+	elseif input.KeyCode == Enum.KeyCode.S then
+		-- holding S crouches: slower, lower, and silent to anything hunting by sound
+		Action:FireServer("crouch", nil, 1)
 	elseif input.KeyCode == Enum.KeyCode.Space then
 		Action:FireServer("doublejump")
 	elseif input.KeyCode == Enum.KeyCode.E then
@@ -10096,6 +10150,9 @@ UserInputService.InputBegan:Connect(function(input, processed)
 end)
 
 UserInputService.InputEnded:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.S then
+		Action:FireServer("crouch", nil, 0)
+	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
 		holdFire = false
 		if charging then

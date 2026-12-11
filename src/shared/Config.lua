@@ -229,6 +229,13 @@ Config.UpgradeTime = 18
 Config.EndTime = 9
 Config.ReviveTime = 4
 
+-- Crouch (hold S): slower, lower, and silent to anything that hunts by sound.
+Config.Crouch = {
+	speedMul = 0.45,
+	hipDrop = 0.55,
+	cameraDrop = 0.8,
+}
+
 -- The Abyss: endless mode. After the boss room the gate keeps opening, rooms get
 -- harder forever, and a death ends the run instead of restarting the room. The
 -- floor you reached is saved and ranked.

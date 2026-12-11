@@ -1377,6 +1377,10 @@ local function updateWarden(enemy, dt)
 			local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
 			local dist = flatDistance(pos, hrp.Position)
 			local loudness = speed > 3 and math.clamp(speed / 20, 0.6, 1.9) or 0
+			-- crouching is silent: no footstep noise at all
+			if target.crouched then
+				loudness = 0
+			end
 			if loudness > 0 and dist <= hearing * loudness then
 				heard = hrp.Position
 			elseif dist <= 11 then

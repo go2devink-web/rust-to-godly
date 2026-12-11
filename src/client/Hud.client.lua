@@ -527,7 +527,10 @@ swingButton.Activated:Connect(function()
 end)
 
 -- hint
-local hint = makeLabel(gui, "LMB swing (3-hit combo)   -   SHIFT sprint   -   E spin   -   Q slam   -   R rally", UDim2.fromOffset(760, 20), UDim2.new(0.5, 0, 1, -12), 12, MUTED)
+local hint = makeLabel(gui, "LMB swing (3-hit combo)   -   SHIFT sprint   -   S crouch   -   E spin   -   Q slam   -   R rally", UDim2.fromOffset(760, 20), UDim2.new(0.5, 0, 1, -12), 12, MUTED)
+
+local crouchLabel = makeLabel(gui, "CROUCHED  -  SILENT", UDim2.fromOffset(300, 22), UDim2.new(0.5, 0, 1, -36), 13, GOLD, Enum.Font.Antique)
+crouchLabel.Visible = false
 hint.AnchorPoint = Vector2.new(0.5, 1)
 hint.TextTransparency = 0.25
 
@@ -1451,6 +1454,7 @@ StateRemote.OnClientEvent:Connect(function(state)
 	end
 
 	classesButton.Visible = state.phase ~= "Fight"
+	crouchLabel.Visible = state.crouched == true
 	boardPanel.Visible = state.phase == "Lobby" or state.phase == "Defeat"
 	boardMine.Text = "TITLE: " .. tostring(state.title or "-") .. "    BEST F" .. tostring(state.bestFloor or 0)
 	do
@@ -1599,6 +1603,9 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		end
 	elseif input.KeyCode == Enum.KeyCode.LeftShift then
 		Action:FireServer("dash", aimDir())
+	elseif input.KeyCode == Enum.KeyCode.S then
+		-- holding S crouches: slower, lower, and silent to anything hunting by sound
+		Action:FireServer("crouch", nil, 1)
 	elseif input.KeyCode == Enum.KeyCode.Space then
 		Action:FireServer("doublejump")
 	elseif input.KeyCode == Enum.KeyCode.E then
@@ -1636,6 +1643,9 @@ UserInputService.InputBegan:Connect(function(input, processed)
 end)
 
 UserInputService.InputEnded:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.S then
+		Action:FireServer("crouch", nil, 0)
+	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
 		holdFire = false
 		if charging then

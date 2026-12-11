@@ -386,6 +386,35 @@ function Fighters.addScrap(player, amount)
 	return f.scrap
 end
 
+function Fighters.setCrouch(player, on)
+	local f = fighters[player]
+	if not f or f.crouched == on then
+		return
+	end
+	f.crouched = on
+
+	local humanoid = getHumanoid(player)
+	if not humanoid then
+		return
+	end
+	local crouch = Config.Crouch or {}
+	local base = f.stats.walkSpeed or Config.PlayerWalkSpeed
+	humanoid.WalkSpeed = on and math.max(6, base * (crouch.speedMul or 0.45)) or base
+	if on then
+		-- remember the rig's own hip height rather than assuming R15's value
+		f.baseHipHeight = f.baseHipHeight or humanoid.HipHeight
+		humanoid.HipHeight = f.baseHipHeight - (crouch.hipDrop or 0.55)
+	else
+		humanoid.HipHeight = f.baseHipHeight or humanoid.HipHeight
+	end
+	humanoid.CameraOffset = on and Vector3.new(0, -(crouch.cameraDrop or 0.8), 0) or Vector3.new(0, 0, 0)
+end
+
+function Fighters.isCrouched(player)
+	local f = fighters[player]
+	return f ~= nil and f.crouched == true
+end
+
 function Fighters.setTier(player, tier)	local f = fighters[player]
 	if not f then
 		return
@@ -1899,6 +1928,7 @@ function Fighters.revive(player)
 	end
 	f.down = false
 	f.downUntil = 0
+	f.crouched = false -- a respawn puts you back on your feet
 	local humanoid = getHumanoid(player)
 	if humanoid and humanoid.Health > 0 then
 		humanoid.Health = humanoid.MaxHealth
