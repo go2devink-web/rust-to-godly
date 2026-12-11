@@ -301,6 +301,19 @@ function buildKind(spec) {
         continue;
       }
 
+      // part.Transparency = 1 removes the part from the render, so hidden rig
+      // pieces (a floating enemy's legs) do not show up in the preview
+      const hide = text.match(/^(\w+)\.Transparency = ([\d.]+)$/);
+      if (hide) {
+        const node = env[hide[1]];
+        if (node && Number(hide[2]) >= 1) {
+          const at = parts.indexOf(node);
+          if (at >= 0) parts.splice(at, 1);
+        }
+        i++;
+        continue;
+      }
+
       const localMatch = text.match(/^local (\w+) = (.+)$/);
       if (localMatch) {
         env[localMatch[1]] = evalExpr(localMatch[2], env);

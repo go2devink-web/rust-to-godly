@@ -72,6 +72,16 @@ gem, and a staff topped with a glowing soul orb.
 - That makes it a priority target: leave it alive and the room refills faster than you empty it.
   Its own 170 HP is low for this dungeon on purpose - it's meant to die once you notice it.
 
+### The Soul Wisp
+
+A floating wraith, not a person in a robe: no legs, a robe that fades out through three tiers into
+ragged strips, a pointed hood with a hole where the face should be, two cold eyes inside it, a
+burning core at the chest, three motes circling it and soul-motes drifting off the cloth. It hovers
+about a stud off the ground.
+
+- Keeps 22-36 studs away and throws green bolts; backs off if you close in.
+- 95 HP, so it dies fast once you get to it - the problem is getting to it while the room bites.
+
 ### The Hell Hound
 
 A real quadruped: horizontal barrel body, four legs on joints, a tail, a spine ridge, and **three

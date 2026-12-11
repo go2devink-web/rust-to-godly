@@ -1140,3 +1140,18 @@ feels empty. Plus the difficulty was a bit too hard.
   a brow ridge, a jaw and five teeth.
 - Robe darkened slightly (206, 202, 194) so bone and vestment are two different creams.
 - Verified: 12/12 files parse, preview rendered, place rebuilt.
+
+## 2026-12-11 - Soul Wisp is a floating wraith now
+
+- It used to be a hooded humanoid: same boxy body, legs and all.
+- Now: **no legs** (the rig's leg parts are set to Transparency 1), a robe that fades through three
+  tiers into ragged strips, a pointed hood with a void face and two cold eyes inside, a burning
+  core, three motes circling the shoulders, and soul-motes drifting off the cloth (particle emitter
+  using a Roblox built-in texture).
+- `def.float` (0.9 studs) lifts the body off the ground in `animateRig` by adding to the bob
+  offset, so it hovers and sways instead of walking. Works for any future floating enemy.
+- Two preview-tool fixes so the offline renders stay honest: it now drops parts set to
+  `Transparency = 1`, and particle work moved into an `addMotes` helper because the parser
+  cannot evaluate `Instance.new` inside a dress function. Multi-line attach calls were also
+  collapsed to one line each.
+- Verified: 12/12 files parse, no undefined identifiers, previews rendered, place rebuilt.
