@@ -82,6 +82,12 @@ local function teleportToSpawn(player, offset)	local character = player.Characte
 	character:PivotTo(CFrame.new(base + Vector3.new(offset or 0, 0, 0)))
 end
 
+-- Which cosmetic skin to use for the tier the player is currently holding.
+local function currentSkin(f)
+	local sword = Config.swordForTier(f.tier or 1)
+	return f.skinChoices and f.skinChoices[sword.id] or nil
+end
+
 local function refreshWeapon(player)
 	local f = fighters[player]
 	local character = player.Character
@@ -93,7 +99,7 @@ local function refreshWeapon(player)
 	elseif f.classId == "Mage" then
 		Swords.equipStaff(character)
 	elseif f.classId == "Paladin" then
-		Swords.equipGreatsword(character, Fighters.tierFor(player))
+		Swords.equipGreatsword(character, Fighters.tierFor(player), currentSkin(f))
 	elseif f.classId == "Soldier" then
 		Swords.equipRifle(character)
 	elseif f.classId == "Necromancer" then
@@ -101,10 +107,14 @@ local function refreshWeapon(player)
 		Swords.equipScythe(character)
 	elseif f.classId == "Angelic" then
 		Swords.equipAngelicArmor(character)
-		Swords.equipAngelicGreatsword(character, Fighters.tierFor(player))
+		Swords.equipAngelicGreatsword(character, Fighters.tierFor(player), currentSkin(f))
 	else
-		Swords.equip(character, Fighters.tierFor(player))
+		Swords.equip(character, Fighters.tierFor(player), currentSkin(f))
 	end
+end
+
+function Fighters.refresh(player)
+	refreshWeapon(player)
 end
 
 function Fighters.init(remotes)
@@ -433,7 +443,7 @@ function Fighters.setTier(player, tier)	local f = fighters[player]
 	end
 	f.tier = tier
 	if player.Character then
-		Swords.equip(player.Character, Fighters.tierFor(player))
+		Swords.equip(player.Character, Fighters.tierFor(player), currentSkin(f))
 	end
 end
 

@@ -25,6 +25,7 @@ local ShopEquipRemote = remotes:WaitForChild("ShopEquip")
 local ShopOpenRemote = remotes:WaitForChild("ShopOpen")
 local LeaderboardRemote = remotes:WaitForChild("Leaderboard")
 local PickTitleRemote = remotes:WaitForChild("PickTitle")
+local BuySkinRemote = remotes:WaitForChild("BuySkin")
 local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
 local SelectDifficultyRemote = remotes:WaitForChild("SelectDifficulty")
 local HitRemote = remotes:WaitForChild("Hit")
@@ -806,6 +807,63 @@ end
 titleButton.Activated:Connect(function()
 	playSfx("ui")
 	titlePanel.Visible = not titlePanel.Visible
+end)
+
+-- SKINS: three per sword tier, bought with coins. Purely cosmetic; the server
+-- owns the purchase and the chosen skin, this panel just lists and sends.
+local skinButton = Instance.new("TextButton")
+skinButton.Size = UDim2.fromOffset(64, 46)
+skinButton.AnchorPoint = Vector2.new(1, 0)
+skinButton.Position = UDim2.new(1, -248, 0, 16)
+skinButton.BackgroundColor3 = STONE
+skinButton.BackgroundTransparency = 0.15
+skinButton.Text = "SKINS"
+skinButton.TextColor3 = GOLD
+skinButton.Font = Enum.Font.GothamBold
+skinButton.TextSize = 11
+skinButton.BorderSizePixel = 0
+skinButton.Parent = gui
+corner(skinButton, 10)
+stroke(skinButton, GOLD, 1.3)
+
+local skinPanel = makeFrame(gui, UDim2.fromOffset(430, 520), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
+skinPanel.AnchorPoint = Vector2.new(0.5, 0.5)
+skinPanel.Visible = false
+stroke(skinPanel, GOLD, 1.6)
+local skinHeader = makeLabel(skinPanel, "BLADE SKINS   (K to close)", UDim2.new(1, -32, 0, 30), UDim2.fromOffset(16, 10), 18, GOLD, Enum.Font.Antique)
+skinHeader.TextXAlignment = Enum.TextXAlignment.Left
+
+local skinRows = {}
+local rowIndex = 0
+for _, tierDef in ipairs(GameConfig.Swords) do
+	for _, skin in ipairs(GameConfig.skinsFor(tierDef.id)) do
+		rowIndex = rowIndex + 1
+		local key = tierDef.id .. ":" .. skin.id
+		local row = Instance.new("TextButton")
+		row.Size = UDim2.new(1, -32, 0, 28)
+		row.Position = UDim2.fromOffset(16, 46 + (rowIndex - 1) * 31)
+		row.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
+		row.BackgroundTransparency = 0.2
+		row.Text = ""
+		row.BorderSizePixel = 0
+		row.TextXAlignment = Enum.TextXAlignment.Left
+		row.Font = Enum.Font.GothamBold
+		row.TextSize = 11
+		row.TextColor3 = PARCHMENT
+		row.Parent = skinPanel
+		corner(row, 7)
+		local rowStroke = stroke(row, MUTED, 1.1)
+		row.Activated:Connect(function()
+			playSfx("ui")
+			BuySkinRemote:FireServer(key)
+		end)
+		skinRows[rowIndex] = { row = row, stroke = rowStroke, key = key, tier = tierDef, skin = skin }
+	end
+end
+
+skinButton.Activated:Connect(function()
+	playSfx("ui")
+	skinPanel.Visible = not skinPanel.Visible
 end)
 
 -- game pass banner: long bar on the left edge (the right edge is the ability column),
@@ -1684,7 +1742,36 @@ StateRemote.OnClientEvent:Connect(function(state)
 
 	classesButton.Visible = state.phase ~= "Fight"
 	titleButton.Visible = state.phase ~= "Fight"
+	skinButton.Visible = state.phase ~= "Fight"
 	crouchLabel.Visible = state.crouched == true
+
+	do
+		local ownedSet = {}
+		for _, key in ipairs(state.skins or {}) do
+			ownedSet[key] = true
+		end
+		local choices = state.skinChoice or {}
+		for _, entry in ipairs(skinRows) do
+			local owned = ownedSet[entry.key] == true
+			local worn = choices[entry.tier.id] == entry.skin.id
+			if worn then
+				entry.row.Text = "  " .. string.upper(entry.tier.name) .. "  -  " .. entry.skin.name .. "   WORN"
+				entry.row.TextColor3 = GOLD
+				entry.row.BackgroundTransparency = 0.02
+				entry.stroke.Color = GOLD
+			elseif owned then
+				entry.row.Text = "  " .. string.upper(entry.tier.name) .. "  -  " .. entry.skin.name .. "   OWNED"
+				entry.row.TextColor3 = PARCHMENT
+				entry.row.BackgroundTransparency = 0.15
+				entry.stroke.Color = MUTED
+			else
+				entry.row.Text = "  " .. string.upper(entry.tier.name) .. "  -  " .. entry.skin.name .. "   " .. entry.skin.price .. " coins"
+				entry.row.TextColor3 = MUTED
+				entry.row.BackgroundTransparency = 0.45
+				entry.stroke.Color = MUTED
+			end
+		end
+	end
 
 	for _, entry in ipairs(difficultyButtons) do
 		local selected = state.difficulty == entry.id
@@ -1920,6 +2007,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		dungeonPanel.Visible = not dungeonPanel.Visible
 	elseif input.KeyCode == Enum.KeyCode.Y then
 		titlePanel.Visible = not titlePanel.Visible
+	elseif input.KeyCode == Enum.KeyCode.K then
+		skinPanel.Visible = not skinPanel.Visible
 	elseif input.KeyCode == Enum.KeyCode.T then
 		Action:FireServer("reload", nil)
 	end

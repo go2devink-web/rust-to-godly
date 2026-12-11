@@ -23,6 +23,8 @@ local function blank()
 		title = "", -- the title they picked; "" means "wear the best one"
 		lastDaily = 0, -- UTC day number of the last daily reward
 		streak = 0, -- consecutive days claimed
+		skins = {}, -- owned skins, "tierId:skinId"
+		skinChoice = {}, -- tierId -> skinId
 	}
 end
 
@@ -67,6 +69,12 @@ function PlayerData.load(player)
 	end
 	if type(data.streak) ~= "number" then
 		data.streak = 0
+	end
+	if type(data.skins) ~= "table" then
+		data.skins = {}
+	end
+	if type(data.skinChoice) ~= "table" then
+		data.skinChoice = {}
 	end
 	if type(data.clears) ~= "table" then
 		data.clears = {}

@@ -1345,3 +1345,15 @@ update sits above the specials - check-globals caught it.
   the boost is applied in the room loop where `fighter` is already in scope.
 - README rewards section updated.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt (509 KB).
+
+## 2026-12-11 - blade skins: 15 coin sinks
+
+- Coins had nowhere to go once every class was owned, so each sword tier got **3 cosmetic skins**
+  (`Config.Skins`), priced 200-1000. Same stats, different blade colour, glow and neon edge.
+- `Swords.equip` / `equipGreatsword` / `equipAngelicGreatsword` take an optional `skinId`;
+  `buildSwordModel` swaps `steel`/`glow` from the skin. `Fighters.currentSkin(f)` resolves the
+  choice for whatever tier the player is holding, so a skin follows you up the sword ladder.
+- `BuySkin` remote validates and charges server-side, saves `data.skins` (owned) and
+  `data.skinChoice[tierId]`, then re-equips. Clicking an owned skin just wears it.
+- HUD: **SKINS** button and K, panel lists all 15 with WORN / OWNED / price states.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt (517 KB).

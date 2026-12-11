@@ -987,6 +987,49 @@ Config.Rewards = {
 	},
 }
 
+-- Skins: three per sword tier, bought with coins. Purely cosmetic - same stats,
+-- different blade colour, glow and metal.
+Config.Skins = {
+	rusty = {
+		{ id = "blood", name = "BLOOD IRON", price = 200, color = Color3.fromRGB(148, 58, 52), glow = Color3.fromRGB(255, 70, 60) },
+		{ id = "frost", name = "FROSTBITTEN", price = 250, color = Color3.fromRGB(186, 216, 232), glow = Color3.fromRGB(150, 225, 255) },
+		{ id = "obsidian", name = "OBSIDIAN", price = 300, color = Color3.fromRGB(44, 40, 54), glow = Color3.fromRGB(190, 130, 255) },
+	},
+	silver = {
+		{ id = "moon", name = "MOONSTEEL", price = 300, color = Color3.fromRGB(206, 220, 244), glow = Color3.fromRGB(180, 210, 255) },
+		{ id = "gilded", name = "GILDED", price = 350, color = Color3.fromRGB(236, 206, 128), glow = Color3.fromRGB(255, 226, 150) },
+		{ id = "ember", name = "EMBERFORGED", price = 400, color = Color3.fromRGB(226, 148, 96), glow = Color3.fromRGB(255, 140, 60) },
+	},
+	diamond = {
+		{ id = "glacier", name = "GLACIER", price = 400, color = Color3.fromRGB(198, 240, 255), glow = Color3.fromRGB(140, 230, 255) },
+		{ id = "toxic", name = "TOXIC", price = 450, color = Color3.fromRGB(168, 240, 120), glow = Color3.fromRGB(130, 255, 70) },
+		{ id = "amethyst", name = "AMETHYST", price = 500, color = Color3.fromRGB(196, 156, 255), glow = Color3.fromRGB(190, 130, 255) },
+	},
+	radioactive = {
+		{ id = "plague", name = "PLAGUE", price = 500, color = Color3.fromRGB(146, 226, 96), glow = Color3.fromRGB(190, 255, 90) },
+		{ id = "solar", name = "SOLAR", price = 600, color = Color3.fromRGB(255, 236, 170), glow = Color3.fromRGB(255, 220, 120) },
+		{ id = "void", name = "VOID", price = 700, color = Color3.fromRGB(52, 42, 68), glow = Color3.fromRGB(200, 130, 255) },
+	},
+	godly = {
+		{ id = "ashen", name = "ASHEN GOLD", price = 800, color = Color3.fromRGB(238, 214, 150), glow = Color3.fromRGB(255, 226, 150) },
+		{ id = "celestial", name = "CELESTIAL", price = 900, color = Color3.fromRGB(250, 252, 255), glow = Color3.fromRGB(210, 240, 255) },
+		{ id = "crimson", name = "CRIMSON GOD", price = 1000, color = Color3.fromRGB(226, 96, 96), glow = Color3.fromRGB(255, 90, 80) },
+	},
+}
+
+function Config.skinsFor(swordId)
+	return Config.Skins[swordId] or {}
+end
+
+function Config.skinFor(swordId, skinId)
+	for _, skin in ipairs(Config.skinsFor(swordId)) do
+		if skin.id == skinId then
+			return skin
+		end
+	end
+	return nil
+end
+
 -- The Abyss: endless mode. After the boss room the gate keeps opening, rooms get
 -- harder forever, and a death ends the run instead of restarting the room. The
 -- floor you reached is saved and ranked.
@@ -1732,6 +1775,7 @@ local ShopEquip = makeRemote("ShopEquip")
 local BuySword = makeRemote("BuySword")
 local SelectDungeon = makeRemote("SelectDungeon")
 local SelectDifficulty = makeRemote("SelectDifficulty")
+local BuySkin = makeRemote("BuySkin")
 local BuyPass = makeRemote("BuyPass")
 local Sfx = makeRemote("Sfx")
 local SecretCode = makeRemote("SecretCode")
@@ -2159,6 +2203,8 @@ local function stateFor(player)
 		nextRewardIn = nextPlaytimeSeconds(player),
 		dailyReady = (PlayerData.get(player) and (PlayerData.get(player).lastDaily or 0) or 0) < dayNumber(),
 		chosenTitle = (PlayerData.get(player) and PlayerData.get(player).title) or "",
+		skins = (PlayerData.get(player) and PlayerData.get(player).skins) or {},
+		skinChoice = (PlayerData.get(player) and PlayerData.get(player).skinChoice) or {},
 		titles = (function()
 			local list = {}
 			for _, title in ipairs(Config.Titles) do
@@ -2585,6 +2631,10 @@ local function joinPlayer(player)	PlayerData.load(player)
 			Fighters.setClass(player, def)
 		end
 	end
+	local fighter = Fighters.get(player)
+	if fighter and data then
+		fighter.skinChoices = data.skinChoice or {}
+	end
 	claimDaily(player)
 	Leaderboard:FireClient(player, boardTop)
 	State:FireClient(player, stateFor(player))
@@ -3000,6 +3050,54 @@ SecretCode.OnServerEvent:Connect(function(player, text)
 	else
 		Toast:FireClient(player, "SECRET CODE ACCEPTED - you already own every class")
 	end
+end)
+
+-- Skins: buy or wear one. Cheapest coin sink in the game, and it is purely visual.
+-- Validated here so the client cannot grant itself a skin it did not pay for.
+BuySkin.OnServerEvent:Connect(function(player, key)
+	if typeof(key) ~= "string" then
+		return
+	end
+	local tierId, skinId = string.match(key, "^(%w+):(%w+)$")
+	if not tierId or not skinId then
+		return
+	end
+	local skin = Config.skinFor(tierId, skinId)
+	if not skin then
+		return
+	end
+
+	local data = PlayerData.get(player)
+	local fighter = Fighters.get(player)
+	if not data or not fighter then
+		return
+	end
+
+	local owned = false
+	for _, entry in ipairs(data.skins or {}) do
+		if entry == key then
+			owned = true
+			break
+		end
+	end
+
+	if not owned then
+		if (data.coins or 0) < skin.price then
+			Toast:FireClient(player, "You need " .. skin.price .. " coins for " .. skin.name)
+			return
+		end
+		data.coins = data.coins - skin.price
+		data.skins = data.skins or {}
+		data.skins[#data.skins + 1] = key
+		Toast:FireClient(player, "BOUGHT " .. skin.name .. "  (-" .. skin.price .. " coins)")
+	end
+
+	data.skinChoice = data.skinChoice or {}
+	data.skinChoice[tierId] = skinId
+	fighter.skinChoices = data.skinChoice
+	PlayerData.save(player)
+	Fighters.refresh(player)
+	State:FireClient(player, stateFor(player))
 end)
 
 SelectDifficulty.OnServerEvent:Connect(function(player, id)
@@ -8203,8 +8301,9 @@ end
 -- Builds the whole sword into `model` around `base` (the blade's centre) and
 -- returns the blade. Everything is welded to the blade, so the Motor6D only has
 -- to hold one part.
-local function buildSwordModel(model, base, sword, tier, spec, trailColor)
-	local steel = sword.color
+local function buildSwordModel(model, base, sword, tier, spec, trailColor, skin)
+	local steel = (skin and skin.color) or sword.color
+	local glow = (skin and skin.glow) or sword.glow
 	local gold = Color3.fromRGB(224, 188, 96)
 	local groove = steel:Lerp(Color3.new(0, 0, 0), 0.45)
 	local leather = Color3.fromRGB(74, 48, 34)
@@ -8250,10 +8349,10 @@ local function buildSwordModel(model, base, sword, tier, spec, trailColor)
 
 	if tier >= 2 then
 		piece("Edge", Vector3.new(spec.thick * 1.08, spec.len * 0.5, spec.width * 0.08),
-			base * CFrame.new(0, -spec.len * 0.24, 0), sword.glow, Enum.Material.Neon)
+			base * CFrame.new(0, -spec.len * 0.24, 0), glow, Enum.Material.Neon)
 
 		local light = Instance.new("PointLight")
-		light.Color = sword.glow
+		light.Color = glow
 		light.Range = 10 + tier * 4
 		light.Brightness = 0.8 + tier * 0.5
 		light.Parent = blade
@@ -8287,7 +8386,7 @@ local function buildSwordModel(model, base, sword, tier, spec, trailColor)
 	if tier >= 3 then
 		piece("PommelGem", Vector3.new(spec.len * 0.1, spec.len * 0.1, spec.len * 0.1),
 			base * CFrame.new(0, -spec.pommelY - spec.len * 0.05, 0),
-			sword.glow, Enum.Material.Neon, Enum.PartType.Ball)
+			glow, Enum.Material.Neon, Enum.PartType.Ball)
 	end
 
 	for _, p in ipairs(pieces) do
@@ -8463,7 +8562,7 @@ function Swords.equipBow(character)
 	return model
 end
 
-function Swords.equipGreatsword(character, tier)
+function Swords.equipGreatsword(character, tier, skinId)
 	Swords.remove(character)
 	local hand = findHand(character)
 	local mount = hand or findMount(character)
@@ -8472,6 +8571,7 @@ function Swords.equipGreatsword(character, tier)
 	end
 
 	local sword = Config.swordForTier(tier)
+	local skin = skinId and Config.skinFor(sword.id, skinId) or nil
 	local spec = swordSpec(7.6)
 	local base = hand and heldBase(character, hand, spec.hold) or swordBase(mount, 4.8)
 	if hand then
@@ -8484,7 +8584,7 @@ function Swords.equipGreatsword(character, tier)
 	model.Name = "EquippedSword"
 	model.Parent = character
 
-	local blade = buildSwordModel(model, base, sword, tier, spec, trailColor)
+	local blade = buildSwordModel(model, base, sword, tier, spec, trailColor, skin)
 
 	local motor = Instance.new("Motor6D")
 	motor.Name = "SwordMotor"
@@ -8568,8 +8668,8 @@ function Swords.equipAngelicArmor(character)
 	return model
 end
 
-function Swords.equipAngelicGreatsword(character, tier)
-	local model = Swords.equipGreatsword(character, tier)
+function Swords.equipAngelicGreatsword(character, tier, skinId)
+	local model = Swords.equipGreatsword(character, tier, skinId)
 	local blade = model and model:FindFirstChild("Blade")
 	if blade then
 		blade.Color = Color3.fromRGB(255, 245, 205)
@@ -8867,7 +8967,7 @@ function Swords.bowRecoil(character)	local state = bows[character]
 	}):Play()
 end
 
-function Swords.equip(character, tier)
+function Swords.equip(character, tier, skinId)
 	Swords.remove(character)
 	local hand = findHand(character)
 	local mount = hand or findMount(character)
@@ -8876,6 +8976,7 @@ function Swords.equip(character, tier)
 	end
 
 	local sword = Config.swordForTier(tier)
+	local skin = skinId and Config.skinFor(sword.id, skinId) or nil
 	local spec = swordSpec(4.8)
 	local base = hand and heldBase(character, hand, spec.hold) or swordBase(mount, 3.4)
 	if hand then
@@ -8888,7 +8989,7 @@ function Swords.equip(character, tier)
 	model.Name = "EquippedSword"
 	model.Parent = character
 
-	local blade = buildSwordModel(model, base, sword, tier, spec, trailColor)
+	local blade = buildSwordModel(model, base, sword, tier, spec, trailColor, skin)
 
 	local motor = Instance.new("Motor6D")
 	motor.Name = "SwordMotor"
@@ -9077,6 +9178,12 @@ local function teleportToSpawn(player, offset)	local character = player.Characte
 	character:PivotTo(CFrame.new(base + Vector3.new(offset or 0, 0, 0)))
 end
 
+-- Which cosmetic skin to use for the tier the player is currently holding.
+local function currentSkin(f)
+	local sword = Config.swordForTier(f.tier or 1)
+	return f.skinChoices and f.skinChoices[sword.id] or nil
+end
+
 local function refreshWeapon(player)
 	local f = fighters[player]
 	local character = player.Character
@@ -9088,7 +9195,7 @@ local function refreshWeapon(player)
 	elseif f.classId == "Mage" then
 		Swords.equipStaff(character)
 	elseif f.classId == "Paladin" then
-		Swords.equipGreatsword(character, Fighters.tierFor(player))
+		Swords.equipGreatsword(character, Fighters.tierFor(player), currentSkin(f))
 	elseif f.classId == "Soldier" then
 		Swords.equipRifle(character)
 	elseif f.classId == "Necromancer" then
@@ -9096,10 +9203,14 @@ local function refreshWeapon(player)
 		Swords.equipScythe(character)
 	elseif f.classId == "Angelic" then
 		Swords.equipAngelicArmor(character)
-		Swords.equipAngelicGreatsword(character, Fighters.tierFor(player))
+		Swords.equipAngelicGreatsword(character, Fighters.tierFor(player), currentSkin(f))
 	else
-		Swords.equip(character, Fighters.tierFor(player))
+		Swords.equip(character, Fighters.tierFor(player), currentSkin(f))
 	end
+end
+
+function Fighters.refresh(player)
+	refreshWeapon(player)
 end
 
 function Fighters.init(remotes)
@@ -9428,7 +9539,7 @@ function Fighters.setTier(player, tier)	local f = fighters[player]
 	end
 	f.tier = tier
 	if player.Character then
-		Swords.equip(player.Character, Fighters.tierFor(player))
+		Swords.equip(player.Character, Fighters.tierFor(player), currentSkin(f))
 	end
 end
 
@@ -11720,6 +11831,8 @@ local function blank()
 		title = "", -- the title they picked; "" means "wear the best one"
 		lastDaily = 0, -- UTC day number of the last daily reward
 		streak = 0, -- consecutive days claimed
+		skins = {}, -- owned skins, "tierId:skinId"
+		skinChoice = {}, -- tierId -> skinId
 	}
 end
 
@@ -11764,6 +11877,12 @@ function PlayerData.load(player)
 	end
 	if type(data.streak) ~= "number" then
 		data.streak = 0
+	end
+	if type(data.skins) ~= "table" then
+		data.skins = {}
+	end
+	if type(data.skinChoice) ~= "table" then
+		data.skinChoice = {}
 	end
 	if type(data.clears) ~= "table" then
 		data.clears = {}
@@ -11923,6 +12042,7 @@ local ShopEquipRemote = remotes:WaitForChild("ShopEquip")
 local ShopOpenRemote = remotes:WaitForChild("ShopOpen")
 local LeaderboardRemote = remotes:WaitForChild("Leaderboard")
 local PickTitleRemote = remotes:WaitForChild("PickTitle")
+local BuySkinRemote = remotes:WaitForChild("BuySkin")
 local SelectDungeonRemote = remotes:WaitForChild("SelectDungeon")
 local SelectDifficultyRemote = remotes:WaitForChild("SelectDifficulty")
 local HitRemote = remotes:WaitForChild("Hit")
@@ -12704,6 +12824,63 @@ end
 titleButton.Activated:Connect(function()
 	playSfx("ui")
 	titlePanel.Visible = not titlePanel.Visible
+end)
+
+-- SKINS: three per sword tier, bought with coins. Purely cosmetic; the server
+-- owns the purchase and the chosen skin, this panel just lists and sends.
+local skinButton = Instance.new("TextButton")
+skinButton.Size = UDim2.fromOffset(64, 46)
+skinButton.AnchorPoint = Vector2.new(1, 0)
+skinButton.Position = UDim2.new(1, -248, 0, 16)
+skinButton.BackgroundColor3 = STONE
+skinButton.BackgroundTransparency = 0.15
+skinButton.Text = "SKINS"
+skinButton.TextColor3 = GOLD
+skinButton.Font = Enum.Font.GothamBold
+skinButton.TextSize = 11
+skinButton.BorderSizePixel = 0
+skinButton.Parent = gui
+corner(skinButton, 10)
+stroke(skinButton, GOLD, 1.3)
+
+local skinPanel = makeFrame(gui, UDim2.fromOffset(430, 520), UDim2.new(0.5, 0, 0.5, 0), STONE, 0.04, 14)
+skinPanel.AnchorPoint = Vector2.new(0.5, 0.5)
+skinPanel.Visible = false
+stroke(skinPanel, GOLD, 1.6)
+local skinHeader = makeLabel(skinPanel, "BLADE SKINS   (K to close)", UDim2.new(1, -32, 0, 30), UDim2.fromOffset(16, 10), 18, GOLD, Enum.Font.Antique)
+skinHeader.TextXAlignment = Enum.TextXAlignment.Left
+
+local skinRows = {}
+local rowIndex = 0
+for _, tierDef in ipairs(GameConfig.Swords) do
+	for _, skin in ipairs(GameConfig.skinsFor(tierDef.id)) do
+		rowIndex = rowIndex + 1
+		local key = tierDef.id .. ":" .. skin.id
+		local row = Instance.new("TextButton")
+		row.Size = UDim2.new(1, -32, 0, 28)
+		row.Position = UDim2.fromOffset(16, 46 + (rowIndex - 1) * 31)
+		row.BackgroundColor3 = Color3.fromRGB(32, 27, 23)
+		row.BackgroundTransparency = 0.2
+		row.Text = ""
+		row.BorderSizePixel = 0
+		row.TextXAlignment = Enum.TextXAlignment.Left
+		row.Font = Enum.Font.GothamBold
+		row.TextSize = 11
+		row.TextColor3 = PARCHMENT
+		row.Parent = skinPanel
+		corner(row, 7)
+		local rowStroke = stroke(row, MUTED, 1.1)
+		row.Activated:Connect(function()
+			playSfx("ui")
+			BuySkinRemote:FireServer(key)
+		end)
+		skinRows[rowIndex] = { row = row, stroke = rowStroke, key = key, tier = tierDef, skin = skin }
+	end
+end
+
+skinButton.Activated:Connect(function()
+	playSfx("ui")
+	skinPanel.Visible = not skinPanel.Visible
 end)
 
 -- game pass banner: long bar on the left edge (the right edge is the ability column),
@@ -13582,7 +13759,36 @@ StateRemote.OnClientEvent:Connect(function(state)
 
 	classesButton.Visible = state.phase ~= "Fight"
 	titleButton.Visible = state.phase ~= "Fight"
+	skinButton.Visible = state.phase ~= "Fight"
 	crouchLabel.Visible = state.crouched == true
+
+	do
+		local ownedSet = {}
+		for _, key in ipairs(state.skins or {}) do
+			ownedSet[key] = true
+		end
+		local choices = state.skinChoice or {}
+		for _, entry in ipairs(skinRows) do
+			local owned = ownedSet[entry.key] == true
+			local worn = choices[entry.tier.id] == entry.skin.id
+			if worn then
+				entry.row.Text = "  " .. string.upper(entry.tier.name) .. "  -  " .. entry.skin.name .. "   WORN"
+				entry.row.TextColor3 = GOLD
+				entry.row.BackgroundTransparency = 0.02
+				entry.stroke.Color = GOLD
+			elseif owned then
+				entry.row.Text = "  " .. string.upper(entry.tier.name) .. "  -  " .. entry.skin.name .. "   OWNED"
+				entry.row.TextColor3 = PARCHMENT
+				entry.row.BackgroundTransparency = 0.15
+				entry.stroke.Color = MUTED
+			else
+				entry.row.Text = "  " .. string.upper(entry.tier.name) .. "  -  " .. entry.skin.name .. "   " .. entry.skin.price .. " coins"
+				entry.row.TextColor3 = MUTED
+				entry.row.BackgroundTransparency = 0.45
+				entry.stroke.Color = MUTED
+			end
+		end
+	end
 
 	for _, entry in ipairs(difficultyButtons) do
 		local selected = state.difficulty == entry.id
@@ -13818,6 +14024,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		dungeonPanel.Visible = not dungeonPanel.Visible
 	elseif input.KeyCode == Enum.KeyCode.Y then
 		titlePanel.Visible = not titlePanel.Visible
+	elseif input.KeyCode == Enum.KeyCode.K then
+		skinPanel.Visible = not skinPanel.Visible
 	elseif input.KeyCode == Enum.KeyCode.T then
 		Action:FireServer("reload", nil)
 	end

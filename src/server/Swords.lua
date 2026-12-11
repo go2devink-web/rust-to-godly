@@ -103,8 +103,9 @@ end
 -- Builds the whole sword into `model` around `base` (the blade's centre) and
 -- returns the blade. Everything is welded to the blade, so the Motor6D only has
 -- to hold one part.
-local function buildSwordModel(model, base, sword, tier, spec, trailColor)
-	local steel = sword.color
+local function buildSwordModel(model, base, sword, tier, spec, trailColor, skin)
+	local steel = (skin and skin.color) or sword.color
+	local glow = (skin and skin.glow) or sword.glow
 	local gold = Color3.fromRGB(224, 188, 96)
 	local groove = steel:Lerp(Color3.new(0, 0, 0), 0.45)
 	local leather = Color3.fromRGB(74, 48, 34)
@@ -150,10 +151,10 @@ local function buildSwordModel(model, base, sword, tier, spec, trailColor)
 
 	if tier >= 2 then
 		piece("Edge", Vector3.new(spec.thick * 1.08, spec.len * 0.5, spec.width * 0.08),
-			base * CFrame.new(0, -spec.len * 0.24, 0), sword.glow, Enum.Material.Neon)
+			base * CFrame.new(0, -spec.len * 0.24, 0), glow, Enum.Material.Neon)
 
 		local light = Instance.new("PointLight")
-		light.Color = sword.glow
+		light.Color = glow
 		light.Range = 10 + tier * 4
 		light.Brightness = 0.8 + tier * 0.5
 		light.Parent = blade
@@ -187,7 +188,7 @@ local function buildSwordModel(model, base, sword, tier, spec, trailColor)
 	if tier >= 3 then
 		piece("PommelGem", Vector3.new(spec.len * 0.1, spec.len * 0.1, spec.len * 0.1),
 			base * CFrame.new(0, -spec.pommelY - spec.len * 0.05, 0),
-			sword.glow, Enum.Material.Neon, Enum.PartType.Ball)
+			glow, Enum.Material.Neon, Enum.PartType.Ball)
 	end
 
 	for _, p in ipairs(pieces) do
@@ -363,7 +364,7 @@ function Swords.equipBow(character)
 	return model
 end
 
-function Swords.equipGreatsword(character, tier)
+function Swords.equipGreatsword(character, tier, skinId)
 	Swords.remove(character)
 	local hand = findHand(character)
 	local mount = hand or findMount(character)
@@ -372,6 +373,7 @@ function Swords.equipGreatsword(character, tier)
 	end
 
 	local sword = Config.swordForTier(tier)
+	local skin = skinId and Config.skinFor(sword.id, skinId) or nil
 	local spec = swordSpec(7.6)
 	local base = hand and heldBase(character, hand, spec.hold) or swordBase(mount, 4.8)
 	if hand then
@@ -384,7 +386,7 @@ function Swords.equipGreatsword(character, tier)
 	model.Name = "EquippedSword"
 	model.Parent = character
 
-	local blade = buildSwordModel(model, base, sword, tier, spec, trailColor)
+	local blade = buildSwordModel(model, base, sword, tier, spec, trailColor, skin)
 
 	local motor = Instance.new("Motor6D")
 	motor.Name = "SwordMotor"
@@ -468,8 +470,8 @@ function Swords.equipAngelicArmor(character)
 	return model
 end
 
-function Swords.equipAngelicGreatsword(character, tier)
-	local model = Swords.equipGreatsword(character, tier)
+function Swords.equipAngelicGreatsword(character, tier, skinId)
+	local model = Swords.equipGreatsword(character, tier, skinId)
 	local blade = model and model:FindFirstChild("Blade")
 	if blade then
 		blade.Color = Color3.fromRGB(255, 245, 205)
@@ -767,7 +769,7 @@ function Swords.bowRecoil(character)	local state = bows[character]
 	}):Play()
 end
 
-function Swords.equip(character, tier)
+function Swords.equip(character, tier, skinId)
 	Swords.remove(character)
 	local hand = findHand(character)
 	local mount = hand or findMount(character)
@@ -776,6 +778,7 @@ function Swords.equip(character, tier)
 	end
 
 	local sword = Config.swordForTier(tier)
+	local skin = skinId and Config.skinFor(sword.id, skinId) or nil
 	local spec = swordSpec(4.8)
 	local base = hand and heldBase(character, hand, spec.hold) or swordBase(mount, 3.4)
 	if hand then
@@ -788,7 +791,7 @@ function Swords.equip(character, tier)
 	model.Name = "EquippedSword"
 	model.Parent = character
 
-	local blade = buildSwordModel(model, base, sword, tier, spec, trailColor)
+	local blade = buildSwordModel(model, base, sword, tier, spec, trailColor, skin)
 
 	local motor = Instance.new("Motor6D")
 	motor.Name = "SwordMotor"

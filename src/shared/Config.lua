@@ -780,6 +780,49 @@ Config.Rewards = {
 	},
 }
 
+-- Skins: three per sword tier, bought with coins. Purely cosmetic - same stats,
+-- different blade colour, glow and metal.
+Config.Skins = {
+	rusty = {
+		{ id = "blood", name = "BLOOD IRON", price = 200, color = Color3.fromRGB(148, 58, 52), glow = Color3.fromRGB(255, 70, 60) },
+		{ id = "frost", name = "FROSTBITTEN", price = 250, color = Color3.fromRGB(186, 216, 232), glow = Color3.fromRGB(150, 225, 255) },
+		{ id = "obsidian", name = "OBSIDIAN", price = 300, color = Color3.fromRGB(44, 40, 54), glow = Color3.fromRGB(190, 130, 255) },
+	},
+	silver = {
+		{ id = "moon", name = "MOONSTEEL", price = 300, color = Color3.fromRGB(206, 220, 244), glow = Color3.fromRGB(180, 210, 255) },
+		{ id = "gilded", name = "GILDED", price = 350, color = Color3.fromRGB(236, 206, 128), glow = Color3.fromRGB(255, 226, 150) },
+		{ id = "ember", name = "EMBERFORGED", price = 400, color = Color3.fromRGB(226, 148, 96), glow = Color3.fromRGB(255, 140, 60) },
+	},
+	diamond = {
+		{ id = "glacier", name = "GLACIER", price = 400, color = Color3.fromRGB(198, 240, 255), glow = Color3.fromRGB(140, 230, 255) },
+		{ id = "toxic", name = "TOXIC", price = 450, color = Color3.fromRGB(168, 240, 120), glow = Color3.fromRGB(130, 255, 70) },
+		{ id = "amethyst", name = "AMETHYST", price = 500, color = Color3.fromRGB(196, 156, 255), glow = Color3.fromRGB(190, 130, 255) },
+	},
+	radioactive = {
+		{ id = "plague", name = "PLAGUE", price = 500, color = Color3.fromRGB(146, 226, 96), glow = Color3.fromRGB(190, 255, 90) },
+		{ id = "solar", name = "SOLAR", price = 600, color = Color3.fromRGB(255, 236, 170), glow = Color3.fromRGB(255, 220, 120) },
+		{ id = "void", name = "VOID", price = 700, color = Color3.fromRGB(52, 42, 68), glow = Color3.fromRGB(200, 130, 255) },
+	},
+	godly = {
+		{ id = "ashen", name = "ASHEN GOLD", price = 800, color = Color3.fromRGB(238, 214, 150), glow = Color3.fromRGB(255, 226, 150) },
+		{ id = "celestial", name = "CELESTIAL", price = 900, color = Color3.fromRGB(250, 252, 255), glow = Color3.fromRGB(210, 240, 255) },
+		{ id = "crimson", name = "CRIMSON GOD", price = 1000, color = Color3.fromRGB(226, 96, 96), glow = Color3.fromRGB(255, 90, 80) },
+	},
+}
+
+function Config.skinsFor(swordId)
+	return Config.Skins[swordId] or {}
+end
+
+function Config.skinFor(swordId, skinId)
+	for _, skin in ipairs(Config.skinsFor(swordId)) do
+		if skin.id == skinId then
+			return skin
+		end
+	end
+	return nil
+end
+
 -- The Abyss: endless mode. After the boss room the gate keeps opening, rooms get
 -- harder forever, and a death ends the run instead of restarting the room. The
 -- floor you reached is saved and ranked.

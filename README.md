@@ -351,6 +351,23 @@ walk at 45% speed with the camera lowered. Two honest caveats:
 
 Tuning: `blind`, `hearing` and `reach` on the `IceWarden` entry in `Enemies.lua`.
 
+## Blade skins
+
+Three cosmetic skins per sword tier - **15 in total** - bought with coins. Same stats, different
+blade colour, glow and edge light. Press **`K`** (or the **SKINS** button) to open the list; click a
+skin to buy it, click it again to wear it.
+
+| Tier | Skins |
+|---|---|
+| Rusty | Blood Iron 200, Frostbitten 250, Obsidian 300 |
+| Silver | Moonsteel 300, Gilded 350, Emberforged 400 |
+| Diamond | Glacier 400, Toxic 450, Amethyst 500 |
+| Radioactive | Plague 500, Solar 600, Void 700 |
+| Godly | Ashen Gold 800, Celestial 900, Crimson God 1000 |
+
+They exist because coins had nowhere to go once every class was owned. A skin you buy is yours
+forever, worn automatically for that tier, and only applies to the blade you are carrying.
+
 ## The Class Chest (coins)
 
 Beating the boss awards **120 coins**, saved to your account. The class panel opens from the

@@ -50,6 +50,7 @@ local ShopEquip = makeRemote("ShopEquip")
 local BuySword = makeRemote("BuySword")
 local SelectDungeon = makeRemote("SelectDungeon")
 local SelectDifficulty = makeRemote("SelectDifficulty")
+local BuySkin = makeRemote("BuySkin")
 local BuyPass = makeRemote("BuyPass")
 local Sfx = makeRemote("Sfx")
 local SecretCode = makeRemote("SecretCode")
@@ -477,6 +478,8 @@ local function stateFor(player)
 		nextRewardIn = nextPlaytimeSeconds(player),
 		dailyReady = (PlayerData.get(player) and (PlayerData.get(player).lastDaily or 0) or 0) < dayNumber(),
 		chosenTitle = (PlayerData.get(player) and PlayerData.get(player).title) or "",
+		skins = (PlayerData.get(player) and PlayerData.get(player).skins) or {},
+		skinChoice = (PlayerData.get(player) and PlayerData.get(player).skinChoice) or {},
 		titles = (function()
 			local list = {}
 			for _, title in ipairs(Config.Titles) do
@@ -903,6 +906,10 @@ local function joinPlayer(player)	PlayerData.load(player)
 			Fighters.setClass(player, def)
 		end
 	end
+	local fighter = Fighters.get(player)
+	if fighter and data then
+		fighter.skinChoices = data.skinChoice or {}
+	end
 	claimDaily(player)
 	Leaderboard:FireClient(player, boardTop)
 	State:FireClient(player, stateFor(player))
@@ -1318,6 +1325,54 @@ SecretCode.OnServerEvent:Connect(function(player, text)
 	else
 		Toast:FireClient(player, "SECRET CODE ACCEPTED - you already own every class")
 	end
+end)
+
+-- Skins: buy or wear one. Cheapest coin sink in the game, and it is purely visual.
+-- Validated here so the client cannot grant itself a skin it did not pay for.
+BuySkin.OnServerEvent:Connect(function(player, key)
+	if typeof(key) ~= "string" then
+		return
+	end
+	local tierId, skinId = string.match(key, "^(%w+):(%w+)$")
+	if not tierId or not skinId then
+		return
+	end
+	local skin = Config.skinFor(tierId, skinId)
+	if not skin then
+		return
+	end
+
+	local data = PlayerData.get(player)
+	local fighter = Fighters.get(player)
+	if not data or not fighter then
+		return
+	end
+
+	local owned = false
+	for _, entry in ipairs(data.skins or {}) do
+		if entry == key then
+			owned = true
+			break
+		end
+	end
+
+	if not owned then
+		if (data.coins or 0) < skin.price then
+			Toast:FireClient(player, "You need " .. skin.price .. " coins for " .. skin.name)
+			return
+		end
+		data.coins = data.coins - skin.price
+		data.skins = data.skins or {}
+		data.skins[#data.skins + 1] = key
+		Toast:FireClient(player, "BOUGHT " .. skin.name .. "  (-" .. skin.price .. " coins)")
+	end
+
+	data.skinChoice = data.skinChoice or {}
+	data.skinChoice[tierId] = skinId
+	fighter.skinChoices = data.skinChoice
+	PlayerData.save(player)
+	Fighters.refresh(player)
+	State:FireClient(player, stateFor(player))
 end)
 
 SelectDifficulty.OnServerEvent:Connect(function(player, id)
