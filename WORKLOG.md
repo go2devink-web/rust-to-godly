@@ -606,3 +606,21 @@ oAttackUntil.
   coloured arms instead of bare ice skin.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt, enemy preview sheet 5
   added for the wraith.
+
+## 2026-12-11 - four new enemies
+
+- **Goblin Shaman** (Keep, rooms 2+): 48 HP caster in a mossy robe with a bone necklace and a
+  staff orb. Fires green bolts instead of arrows.
+- **Orc** (Keep, rooms 3+): 210 HP armoured axe fighter, 78 damage, iron chest plate and
+  pauldrons, tusks, topknot. The axe head sits at shoulder height, not dragging on the floor.
+- **Ice Golem** (Crypt, rooms 3+): 340 HP, 95 damage, slow (5 studs/s). Ice plates, a glowing
+  core in the chest, crystal horns and oversized fists.
+- **FrostWraith** moved into the early crypt rooms so the crypt does not open with plain
+  skeletons.
+- Rosters rebalanced in Config.DungeonMix: the Keep now mixes shamans and orcs from room 3, the
+  crypt mixes wraiths, golems, knights and archers, and goblins are gone from the crypt
+  entirely.
+- Rendered every new model before shipping and fixed three things the renderer caught: the
+  shaman's staff orb sat inside the torso, the orc's axe head was a slab across the chest, and
+  the golem's crown spikes read as rabbit ears.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.

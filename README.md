@@ -63,6 +63,9 @@ use your abilities, and tapping the world also swings.
   cape and full leg plate; archers have a hood brim, face mask and wrapped bow grip. The
   Castle Ogre carries skull pauldrons, back spines and a bone-studded club; the Bone Lord has
   a tattered robe, crown gems, shoulder spikes and a rune-etched greatblade.
+- Tougher company joins later rooms: **Goblin Shamans** (staff casters throwing green bolts),
+  **Orcs** (armoured axe fighters, 78 damage), **Frost Wraiths** (crypt casters, slow blue
+  bolts) and **Ice Golems** (340 HP walking walls with a glowing core).
 - Hits build a **combo** (shown above the hint bar; hide it from the **SET** button top-right - hiding does not remove the buff). At **20x** your damage becomes **1.5x**
   until you stop hitting things for 3 seconds.
 - **If you die, the current room restarts.** Enemies respawn, the boss resets, everyone is

@@ -103,42 +103,57 @@ local function keepMix(roomNumber, roll)
 		return "Goblin"
 	end
 	if roomNumber == 2 then
-		if roll < 0.22 then
+		if roll < 0.14 then
+			return "GoblinShaman"
+		end
+		if roll < 0.34 then
 			return "GoblinWarrior"
 		end
-		if roll < 0.5 then
+		if roll < 0.56 then
 			return "Skeleton"
 		end
 		return "Goblin"
 	end
 	if roomNumber == 3 then
-		if roll < 0.16 then
+		if roll < 0.12 then
 			return "GoblinBrute"
 		end
-		if roll < 0.38 then
+		if roll < 0.22 then
+			return "Orc"
+		end
+		if roll < 0.36 then
+			return "GoblinShaman"
+		end
+		if roll < 0.52 then
 			return "GoblinWarrior"
 		end
-		if roll < 0.6 then
+		if roll < 0.72 then
 			return "Skeleton"
 		end
-		if roll < 0.76 then
+		if roll < 0.86 then
 			return "Archer"
 		end
 		return "Goblin"
 	end
-	if roll < 0.16 then
+	if roll < 0.14 then
 		return "GoblinBrute"
 	end
-	if roll < 0.32 then
+	if roll < 0.28 then
+		return "Orc"
+	end
+	if roll < 0.4 then
 		return "Knight"
 	end
 	if roll < 0.52 then
+		return "GoblinShaman"
+	end
+	if roll < 0.68 then
 		return "GoblinWarrior"
 	end
-	if roll < 0.74 then
+	if roll < 0.82 then
 		return "Skeleton"
 	end
-	if roll < 0.88 then
+	if roll < 0.92 then
 		return "Archer"
 	end
 	return "Goblin"
@@ -161,30 +176,36 @@ local function cryptMix(roomNumber, roll)
 		return "FrostWraith"
 	end
 	if roomNumber == 3 then
-		if roll < 0.28 then
+		if roll < 0.24 then
 			return "FrostWraith"
 		end
-		if roll < 0.48 then
+		if roll < 0.4 then
 			return "Archer"
 		end
-		if roll < 0.72 then
+		if roll < 0.58 then
 			return "Knight"
+		end
+		if roll < 0.66 then
+			return "IceGolem"
 		end
 		return "Skeleton"
 	end
 	if roll < 0.12 then
-		return "GoblinBrute"
+		return "IceGolem"
 	end
-	if roll < 0.34 then
+	if roll < 0.3 then
 		return "Knight"
 	end
-	if roll < 0.58 then
+	if roll < 0.52 then
 		return "FrostWraith"
 	end
-	if roll < 0.78 then
+	if roll < 0.68 then
 		return "Archer"
 	end
-	return "Skeleton"
+	if roll < 0.82 then
+		return "Skeleton"
+	end
+	return "FrostWraith"
 end
 
 Config.DungeonMix = {
