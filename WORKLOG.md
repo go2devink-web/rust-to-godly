@@ -664,3 +664,16 @@ oAttackUntil.
 - Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
 - Still unplayed: the crystal well sits at the exact centre where players spawn-and-fight, so its
   collision (2.2 studs tall ring) is the first thing to check in-game.
+
+## 2026-12-11 - the Crypt is a bigger arena
+
+- Arena size moved into the theme: `theme.half` is the half-width of the floor, default 90 (the
+  Keep's current size). The Frozen Crypt sets 112, so its floor is 228x228 instead of 184x184 -
+  about 55% more fighting area for the golems to stomp around in.
+- Every wall, merlon, tower, gate, torch, icicle, drift, spire and buttress is now placed
+  relative to that half-width instead of hardcoded 84/86/90, so the whole place scales together
+  with no gaps at the seams.
+- Enemy spawn points scale with the arena too (`World.scale()`), so enemies still appear near the
+  gates instead of popping out of thin air in the middle of the floor.
+- Player spawn, class chest and the crystal well stay where they were: they are all near the
+  centre-south, which is still inside the bigger floor.

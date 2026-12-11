@@ -19,6 +19,8 @@ local GATE_GLOW_COLOR = Color3.fromRGB(255, 90, 90)
 local SPAWN_PAD_COLOR = Color3.fromRGB(196, 168, 110)
 local FLOOR_MATERIAL = Enum.Material.Slate
 local WALL_MATERIAL = Enum.Material.Brick
+-- half-width of the arena floor. Dungeons can override it through theme.half.
+local HALF = 90
 
 local torches = {}
 local gateLights = {}
@@ -54,6 +56,7 @@ local function applyTheme(dungeon)
 	SPAWN_PAD_COLOR = theme.spawnPad
 	FLOOR_MATERIAL = theme.floorMaterial or Enum.Material.Slate
 	WALL_MATERIAL = theme.wallMaterial or Enum.Material.Brick
+	HALF = theme.half or 90
 end
 
 local function setupLighting()
@@ -111,17 +114,17 @@ end
 local function buildFloor(folder)
 	local ground = newPart({
 		Name = "Courtyard",
-		Size = Vector3.new(184, 4, 184),
+		Size = Vector3.new(HALF * 2 + 4, 4, HALF * 2 + 4),
 		Position = Vector3.new(0, -2, 0),
 		Color = FLOOR_COLOR,
 		Material = FLOOR_MATERIAL,
 	})
 	ground.Parent = folder
 
-	for i = -80, 80, 20 do
+	for i = -(HALF - 10), HALF - 10, 20 do
 		local lineA = newPart({
 			Name = "Seam",
-			Size = Vector3.new(184, 0.1, 0.5),
+			Size = Vector3.new(HALF * 2 + 4, 0.1, 0.5),
 			Position = Vector3.new(0, 0.05, i),
 			Color = STONE_DARK,
 			Material = Enum.Material.Slate,
@@ -131,7 +134,7 @@ local function buildFloor(folder)
 		lineA.Parent = folder
 		local lineB = newPart({
 			Name = "Seam",
-			Size = Vector3.new(0.5, 0.1, 184),
+			Size = Vector3.new(0.5, 0.1, HALF * 2 + 4),
 			Position = Vector3.new(i, 0.05, 0),
 			Color = STONE_DARK,
 			Material = Enum.Material.Slate,
@@ -143,11 +146,11 @@ local function buildFloor(folder)
 end
 
 local function buildWalls(folder)
-	local half = 90
+	local half = HALF
 	for _, side in ipairs({ -1, 1 }) do
 		local wallX = newPart({
 			Name = "Wall",
-			Size = Vector3.new(184, 24, 6),
+			Size = Vector3.new(HALF * 2 + 4, 24, 6),
 			Position = Vector3.new(0, 12, half * side),
 			Color = STONE,
 			Material = WALL_MATERIAL,
@@ -156,14 +159,14 @@ local function buildWalls(folder)
 
 		local wallZ = newPart({
 			Name = "Wall",
-			Size = Vector3.new(6, 24, 184),
+			Size = Vector3.new(6, 24, HALF * 2 + 4),
 			Position = Vector3.new(half * side, 12, 0),
 			Color = STONE,
 			Material = WALL_MATERIAL,
 		})
 		wallZ.Parent = folder
 
-		for i = -80, 80, 16 do
+		for i = -(HALF - 10), HALF - 10, 16 do
 			local merlonA = newPart({
 				Name = "Merlon",
 				Size = Vector3.new(8, 4, 6),
@@ -186,8 +189,8 @@ local function buildWalls(folder)
 end
 
 local function buildCornerTowers(folder)
-	for _, x in ipairs({ -84, 84 }) do
-		for _, z in ipairs({ -84, 84 }) do
+	for _, x in ipairs({ -(HALF - 6), HALF - 6 }) do
+		for _, z in ipairs({ -(HALF - 6), HALF - 6 }) do
 			local tower = newPart({
 				Name = "Tower",
 				Size = Vector3.new(40, 16, 16),
@@ -212,7 +215,7 @@ local function buildCornerTowers(folder)
 end
 
 local function buildGates(folder)
-	local half = 86
+	local half = HALF - 4
 	for _, spawn in ipairs(Config.EnemySpawnPoints) do
 		local onZ = math.abs(spawn.Z) > math.abs(spawn.X)
 		local x, z = spawn.X, spawn.Z
@@ -256,15 +259,16 @@ local function buildGates(folder)
 end
 
 local function buildTorches(folder)
+	local reach = HALF / 90
 	local spots = {
-		Vector3.new(-70, 12, 54),
-		Vector3.new(70, 12, 54),
-		Vector3.new(-70, 12, -54),
-		Vector3.new(70, 12, -54),
-		Vector3.new(54, 12, -70),
-		Vector3.new(-54, 12, -70),
-		Vector3.new(54, 12, 70),
-		Vector3.new(-54, 12, 70),
+		Vector3.new(-70 * reach, 12, 54 * reach),
+		Vector3.new(70 * reach, 12, 54 * reach),
+		Vector3.new(-70 * reach, 12, -54 * reach),
+		Vector3.new(70 * reach, 12, -54 * reach),
+		Vector3.new(54 * reach, 12, -70 * reach),
+		Vector3.new(-54 * reach, 12, -70 * reach),
+		Vector3.new(54 * reach, 12, 70 * reach),
+		Vector3.new(-54 * reach, 12, 70 * reach),
 	}
 	for _, spot in ipairs(spots) do
 		local bracket = newPart({
@@ -509,13 +513,13 @@ local function buildIceDecor(folder)
 	local ICE_DEEP = Color3.fromRGB(126, 186, 224)
 
 	for _, side in ipairs({ -1, 1 }) do
-		for i = -78, 78, 13 do
+		for i = -(HALF - 12), HALF - 12, 13 do
 			local length = 4 + (math.abs(i) % 13) * 0.5
 			-- icicles under the north/south walls
 			local icicleA = newPart({
 				Name = "Icicle",
 				Size = Vector3.new(0.9, length, 0.9),
-				Position = Vector3.new(i, 24 - length / 2, side * 86),
+				Position = Vector3.new(i, 24 - length / 2, side * (HALF - 4)),
 				Color = ICE,
 				Material = Enum.Material.Ice,
 				Transparency = 0.18,
@@ -528,7 +532,7 @@ local function buildIceDecor(folder)
 			local icicleB = newPart({
 				Name = "Icicle",
 				Size = Vector3.new(0.9, length * 0.8, 0.9),
-				Position = Vector3.new(side * 86, 24 - length * 0.4, i),
+				Position = Vector3.new(side * (HALF - 4), 24 - length * 0.4, i),
 				Color = ICE,
 				Material = Enum.Material.Ice,
 				Transparency = 0.22,
@@ -539,8 +543,9 @@ local function buildIceDecor(folder)
 		end
 	end
 
+	local spread = HALF / 90
 	for _, spot in ipairs({
-		{ -62, 62 }, { 62, 62 }, { -62, -62 }, { 62, -62 },
+		{ -62 * spread, 62 * spread }, { 62 * spread, 62 * spread }, { -62 * spread, -62 * spread }, { 62 * spread, -62 * spread },
 		{ -30, 8 }, { 30, 8 }, { 0, -48 },
 	}) do
 		for i = 1, 3 do
@@ -564,12 +569,12 @@ local function buildIceDecor(folder)
 		end
 	end
 
-	for i = -80, 80, 32 do
+	for i = -(HALF - 10), HALF - 10, 32 do
 		for _, side in ipairs({ -1, 1 }) do
 			local drift = newPart({
 				Name = "SnowDrift",
 				Size = Vector3.new(24, 1.1, 9),
-				Position = Vector3.new(i, 0.35, side * 79),
+				Position = Vector3.new(i, 0.35, side * (HALF - 11)),
 				Color = Color3.fromRGB(238, 246, 255),
 				Material = Enum.Material.Snow,
 				CanCollide = false,
@@ -586,7 +591,7 @@ local function buildCryptBones(folder)
 	local BONE_DARK = Color3.fromRGB(184, 180, 160)
 	local ICE = Color3.fromRGB(196, 232, 255)
 
-	for _, corner in ipairs({ { -84, -84 }, { 84, -84 }, { -84, 84 }, { 84, 84 } }) do
+	for _, corner in ipairs({ { -(HALF - 6), -(HALF - 6) }, { HALF - 6, -(HALF - 6) }, { -(HALF - 6), HALF - 6 }, { HALF - 6, HALF - 6 } }) do
 		local x, z = corner[1], corner[2]
 		for i = 1, 4 do
 			local height = 34 - i * 6
@@ -607,7 +612,7 @@ local function buildCryptBones(folder)
 			local buttress = newPart({
 				Name = "IceButtress",
 				Size = Vector3.new(4, 18, 3),
-				CFrame = CFrame.new(i, 9, side * 85.5) * CFrame.Angles(0, 0, math.rad(4)),
+				CFrame = CFrame.new(i, 9, side * (HALF - 4.5)) * CFrame.Angles(0, 0, math.rad(4)),
 				Color = ICE,
 				Material = Enum.Material.Ice,
 				Transparency = 0.18,
@@ -617,7 +622,7 @@ local function buildCryptBones(folder)
 			local side2 = newPart({
 				Name = "IceButtress",
 				Size = Vector3.new(3, 15, 4),
-				CFrame = CFrame.new(side * 85.5, 7.5, i) * CFrame.Angles(math.rad(-4), 0, 0),
+				CFrame = CFrame.new(side * (HALF - 4.5), 7.5, i) * CFrame.Angles(math.rad(-4), 0, 0),
 				Color = ICE,
 				Material = Enum.Material.Ice,
 				Transparency = 0.18,
@@ -691,6 +696,11 @@ function World.build(dungeonId)
 		chestPrompt = chestPrompt,
 		spawnCFrame = CFrame.new(Config.PlayerSpawn),
 	}
+end
+
+-- How much bigger this dungeon is than the reference 90-stud half-width.
+function World.scale()
+	return HALF / 90
 end
 
 function World.setRoom(room)

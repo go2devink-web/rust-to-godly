@@ -837,7 +837,9 @@ RunService.Heartbeat:Connect(function(dt)
 		queueElapsed = queueElapsed + dt
 		while queueIndex <= #queue and queueElapsed >= queue[queueIndex].delay do
 			local entry = queue[queueIndex]
-			local spawnPoint = Config.EnemySpawnPoints[rng:NextInteger(1, #Config.EnemySpawnPoints)]
+			local basePoint = Config.EnemySpawnPoints[rng:NextInteger(1, #Config.EnemySpawnPoints)]
+			local scale = World.scale() or 1
+			local spawnPoint = Vector3.new(basePoint.X * scale, basePoint.Y, basePoint.Z * scale)
 			Enemies.spawn(entry.kind, spawnPoint, room)
 			queueIndex = queueIndex + 1
 		end

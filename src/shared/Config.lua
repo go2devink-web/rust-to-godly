@@ -56,6 +56,7 @@ Config.Dungeons = {
 		victoryToast = "THE CRYPT IS CLEARED - VICTORY!",
 		theme = {
 			ice = true,
+			half = 112, -- bigger floor than the keep: 122% width, ~55% more fighting area
 			stone = Color3.fromRGB(78, 88, 108),
 			stoneDark = Color3.fromRGB(40, 48, 64),
 			stoneLight = Color3.fromRGB(148, 166, 192),
