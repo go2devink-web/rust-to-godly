@@ -648,3 +648,19 @@ oAttackUntil.
   fires instead of being discarded, which evens out the rhythm.
 - Reload still blocks firing for its full duration, and emptying the mag while holding starts
   the reload automatically.
+
+## 2026-12-11 - the Crypt stops being a recolour
+
+- The crypt used the keep's exact furniture, only tinted. It now builds its own set:
+  - **Ice spires** growing out of the four corner towers, four stacked tapering segments each.
+  - **Buttresses** of ice along all four inner walls, so the wall line has depth.
+  - **A frozen well** at the centre instead of a brazier: stone ring, glowing rim, a 12-stud
+    crystal rotating slightly off axis, a cyan point light, and five smaller shards around it.
+  - **Bone piles** - skulls and scattered bones - in four corners of the floor, because the
+    adventurers who came before did not make it.
+- Gate glow is now theme aware: cyan-white in the crypt, orange-red in the keep, instead of both
+  dungeons sharing the keep's colours.
+- Everything crypt-only is behind `theme.ice`, so the keep is byte-for-byte the same arena.
+- Verified: 12/12 files parse, no undefined identifiers, place rebuilt.
+- Still unplayed: the crystal well sits at the exact centre where players spawn-and-fight, so its
+  collision (2.2 studs tall ring) is the first thing to check in-game.

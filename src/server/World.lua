@@ -311,6 +311,63 @@ local function buildDais(folder)
 	})
 	dais.Parent = folder
 
+	if theme.ice then
+		-- the crypt's centrepiece is a frozen well with a floating crystal, not a brazier
+		local ring = newPart({
+			Name = "WellRing",
+			Size = Vector3.new(13, 2.2, 13),
+			Position = Vector3.new(0, 1.1, 0),
+			Color = STONE_DARK,
+			Material = Enum.Material.Ice,
+		})
+		ring.Parent = folder
+
+		local inner = newPart({
+			Name = "WellGlow",
+			Size = Vector3.new(10, 0.5, 10),
+			Position = Vector3.new(0, 2.1, 0),
+			Color = GOLD,
+			Material = Enum.Material.Neon,
+			Transparency = 0.35,
+			CanCollide = false,
+		})
+		inner.Parent = folder
+
+		local core = newPart({
+			Name = "WellCrystal",
+			Size = Vector3.new(3.4, 12, 3.4),
+			CFrame = CFrame.new(0, 8, 0) * CFrame.Angles(0, math.rad(18), math.rad(4)),
+			Color = GOLD,
+			Material = Enum.Material.Neon,
+			Transparency = 0.12,
+			CanCollide = false,
+			CanQuery = false,
+		})
+		core.Parent = folder
+
+		local light = Instance.new("PointLight")
+		light.Color = FIRE
+		light.Range = 90
+		light.Brightness = 3
+		light.Shadows = true
+		light.Parent = core
+
+		for i = 1, 5 do
+			local a = (i / 5) * math.pi * 2
+			local shard = newPart({
+				Name = "WellShard",
+				Size = Vector3.new(1.4, 5.5 - i * 0.5, 1.4),
+				CFrame = CFrame.new(math.cos(a) * 4.4, 3.6, math.sin(a) * 4.4)
+					* CFrame.Angles(0, 0, math.rad(math.cos(a) * 14)),
+				Color = GOLD,
+				Material = Enum.Material.Ice,
+				Transparency = 0.2,
+			})
+			shard.Parent = folder
+		end
+		return
+	end
+
 	local brazier = newPart({
 		Name = "Brazier",
 		Size = Vector3.new(4, 3, 4),
@@ -522,6 +579,81 @@ local function buildIceDecor(folder)
 	end
 end
 
+-- Spires, buttresses and old bones: what makes the crypt read as a different place
+-- rather than the keep with different paint.
+local function buildCryptBones(folder)
+	local BONE = Color3.fromRGB(226, 222, 202)
+	local BONE_DARK = Color3.fromRGB(184, 180, 160)
+	local ICE = Color3.fromRGB(196, 232, 255)
+
+	for _, corner in ipairs({ { -84, -84 }, { 84, -84 }, { -84, 84 }, { 84, 84 } }) do
+		local x, z = corner[1], corner[2]
+		for i = 1, 4 do
+			local height = 34 - i * 6
+			local spire = newPart({
+				Name = "IceSpire",
+				Size = Vector3.new(9 - i * 1.6, height, 9 - i * 1.6),
+				CFrame = CFrame.new(x, 30 + (i - 1) * 5, z) * CFrame.Angles(0, 0, math.rad(6 * (i % 2 == 0 and 1 or -1))),
+				Color = ICE,
+				Material = Enum.Material.Ice,
+				Transparency = 0.12,
+			})
+			spire.Parent = folder
+		end
+	end
+
+	for _, side in ipairs({ -1, 1 }) do
+		for i = -64, 64, 32 do
+			local buttress = newPart({
+				Name = "IceButtress",
+				Size = Vector3.new(4, 18, 3),
+				CFrame = CFrame.new(i, 9, side * 85.5) * CFrame.Angles(0, 0, math.rad(4)),
+				Color = ICE,
+				Material = Enum.Material.Ice,
+				Transparency = 0.18,
+			})
+			buttress.Parent = folder
+
+			local side2 = newPart({
+				Name = "IceButtress",
+				Size = Vector3.new(3, 15, 4),
+				CFrame = CFrame.new(side * 85.5, 7.5, i) * CFrame.Angles(math.rad(-4), 0, 0),
+				Color = ICE,
+				Material = Enum.Material.Ice,
+				Transparency = 0.18,
+			})
+			side2.Parent = folder
+		end
+	end
+
+	-- old adventurers who did not make it out
+	for _, pile in ipairs({ { -52, 30 }, { 46, -36 }, { -30, -60 }, { 58, 44 } }) do
+		local x, z = pile[1], pile[2]
+		local skull = newPart({
+			Name = "Skull",
+			Size = Vector3.new(1.8, 1.6, 1.8),
+			Position = Vector3.new(x, 1.1, z),
+			Color = BONE,
+			Material = Enum.Material.Slate,
+			CanCollide = false,
+		})
+		skull.Parent = folder
+
+		for i = 1, 3 do
+			local bone = newPart({
+				Name = "Bone",
+				Size = Vector3.new(0.5, 0.5, 3.2),
+				CFrame = CFrame.new(x + (i - 2) * 1.8, 0.4, z + 1.4)
+					* CFrame.Angles(0, math.rad(i * 34), 0),
+				Color = BONE_DARK,
+				Material = Enum.Material.Slate,
+				CanCollide = false,
+			})
+			bone.Parent = folder
+		end
+	end
+end
+
 function World.build(dungeonId)
 	local dungeon = Config.dungeon(dungeonId)
 	applyTheme(dungeon)
@@ -550,6 +682,7 @@ function World.build(dungeonId)
 	buildSpawnPad(arena)
 	if theme.ice then
 		buildIceDecor(arena)
+		buildCryptBones(arena)
 	end
 	local chestPrompt = buildChest(arena)
 
@@ -564,9 +697,9 @@ function World.setRoom(room)
 	for _, gate in ipairs(gateLights) do
 		if gate.part and gate.part.Parent then
 			if room >= Config.MaxRooms then
-				gate.part.Color = Color3.fromRGB(255, 60, 60)
+				gate.part.Color = GATE_GLOW_COLOR
 			else
-				gate.part.Color = Color3.fromRGB(255, 150, 90)
+				gate.part.Color = GATE_GLOW_COLOR:Lerp(Color3.fromRGB(255, 255, 255), 0.35)
 			end
 		end
 	end
